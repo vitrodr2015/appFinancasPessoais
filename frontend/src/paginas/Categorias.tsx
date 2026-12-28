@@ -1,15 +1,15 @@
 import { inteiroOuTexto } from '../api'
 import { Cadastro } from '../componentes/Cadastro'
 import { Campo, Selecao } from '../componentes/Campo'
+import { TIPOS, type Tipo } from '../lancamento'
 
-const TIPOS = { DESPESA: 'Despesa', RECEITA: 'Receita', GUARDAR: 'Guardar', RETIRAR: 'Retirar' }
 const NATUREZAS = { FIXA: 'Fixa', VARIAVEL: 'Variável' }
 
 type Categoria = {
   id: number
   nome: string
   ativa: boolean
-  tipo: keyof typeof TIPOS
+  tipo: Tipo
   natureza: keyof typeof NATUREZAS
   peso: number
 }

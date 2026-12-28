@@ -138,6 +138,7 @@ a {
 
 input,
 select,
+textarea,
 button {
   font: inherit;
   min-height: 2.6rem;
@@ -145,7 +146,8 @@ button {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--suave);
@@ -254,6 +256,95 @@ button:disabled {
   border: 1px solid var(--suave);
   border-radius: 1rem;
   padding: 0 0.5rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.cabecalho h1 {
+  margin: 0;
+}
+
+a.botao {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 0.4rem 1rem;
+  border-radius: 0.4rem;
+  background: var(--principal);
+  color: #fff;
+  text-decoration: none;
+}
+
+.seletor-de-mes {
+  max-width: 18rem;
+}
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  column-gap: 1rem;
+}
+
+.numero {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.negativo {
+  color: var(--perigo);
+}
+
+.valor {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.observacao {
+  white-space: pre-line;
+}
+
+.titulo-item small {
+  overflow-wrap: anywhere;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+
+.resumo .linha {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.resumo dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resumo dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
 }
 
 .meses {

@@ -149,3 +149,111 @@ describe('campo de número inteiro', () => {
     expect(inteiroOuTexto('99999999999999999999')).toBe('99999999999999999999')
   })
 })
+
+const meses = {
+  hoje: '2027-03-10',
+  atual: '2027-03',
+  meses: [
+    { valor: '2027-03', rotulo: 'março de 2027' },
+    { valor: '2027-04', rotulo: 'abril de 2027' },
+  ],
+}
+const feira = {
+  id: 1,
+  data: '2027-03-05',
+  descricao: 'Feira',
+  categoriaId: 7,
+  categoria: 'Mercado',
+  formaPagamentoId: 3,
+  formaPagamento: 'Pix',
+  tipo: 'DESPESA',
+  valor: '10.00',
+  observacao: null,
+}
+const painel = (valor: string, recentes: unknown[] = []) => ({
+  receitas: '0.00',
+  despesas: valor,
+  guardado: '0.00',
+  retirado: '0.00',
+  reservaDoMes: '0.00',
+  saldo: valor === '0.00' ? valor : `-${valor}`,
+  quantidade: recentes.length,
+  recentes,
+})
+const doMes = { lancamentos: [], porCategoria: [], porFormaPagamento: [] }
+
+function cadastros({ caminho }: Chamada): Resposta | null {
+  if (caminho === '/meses') return [200, meses]
+  if (caminho === '/categorias') return [200, [mercado]]
+  if (caminho === '/formas-pagamento') return [200, [{ id: 3, nome: 'Pix', ativa: true }]]
+  return null
+}
+
+describe('visão geral', () => {
+  it('começa no mês atual do servidor e troca de mês', async () => {
+    logado()
+    const chamadas = servidor(
+      (c) =>
+        cadastros(c) ?? [
+          200,
+          c.caminho.startsWith('/lancamentos')
+            ? doMes
+            : c.caminho.endsWith('2027-03')
+              ? painel('10.00', [feira])
+              : painel('0.00'),
+        ],
+    )
+    const usuario = abrir('/visao-geral')
+    expect(await screen.findByText('Feira')).toBeInTheDocument()
+    expect(screen.getByLabelText('Mês')).toHaveValue('2027-03')
+    expect(screen.getByRole('region', { name: 'Saldo após a reserva' })).toHaveTextContent('Valor negativo')
+
+    await usuario.selectOptions(screen.getByLabelText('Mês'), 'abril de 2027')
+    expect(await screen.findByText(/Nenhum lançamento neste mês/)).toBeInTheDocument()
+    expect(screen.queryByText('Feira')).not.toBeInTheDocument()
+    expect(chamadas.at(-1)?.caminho).toBe('/painel?mes=2027-04')
+
+    // a escolha vale também para os lançamentos
+    await usuario.click(screen.getByRole('link', { name: 'Lançamentos' }))
+    await screen.findByRole('heading', { name: 'Novo lançamento' })
+    expect(screen.getByLabelText('Mês')).toHaveValue('2027-04')
+    expect(screen.getByLabelText('Data')).toHaveValue('')
+  })
+})
+
+describe('lançamentos', () => {
+  it('envia o valor como texto, exatamente o digitado, sem tipo', async () => {
+    logado()
+    const chamadas = servidor(
+      (c) => cadastros(c) ?? (c.metodo === 'POST' ? [201, { ...feira, data: '2027-04-01' }] : [200, doMes]),
+    )
+    const usuario = abrir('/lancamentos')
+    await screen.findByRole('heading', { name: 'Novo lançamento' })
+    expect(screen.getByLabelText('Data')).toHaveValue('2027-03-10')
+
+    await usuario.type(screen.getByLabelText('Descrição'), 'Feira')
+    await usuario.selectOptions(screen.getByLabelText('Categoria'), 'Mercado (Despesa)')
+    await usuario.selectOptions(screen.getByLabelText('Forma de pagamento'), 'Pix')
+    await usuario.type(screen.getByLabelText('Valor (R$)'), '9.999.999.999.999,99')
+    expect(screen.getByLabelText('Valor (R$)')).toHaveAccessibleDescription(/R\$\s9\.999\.999\.999\.999,99/)
+    await usuario.click(screen.getByRole('button', { name: 'Adicionar' }))
+
+    expect(await screen.findByText(/foi salvo em 04\/2027/)).toBeInTheDocument()
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({
+      data: '2027-03-10',
+      descricao: 'Feira',
+      categoriaId: 7,
+      formaPagamentoId: 3,
+      valor: '9999999999999.99',
+      observacao: '',
+    })
+  })
+
+  it('explica o que fazer sem categoria ou forma de pagamento', async () => {
+    logado()
+    servidor((c) => (c.caminho === '/meses' ? [200, meses] : [200, c.caminho.startsWith('/lanc') ? doMes : []]))
+    abrir('/lancamentos')
+    expect(await screen.findByText(/é preciso ter ao menos uma/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Adicionar' })).not.toBeInTheDocument()
+  })
+})

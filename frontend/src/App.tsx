@@ -6,8 +6,11 @@ import { Conta } from './paginas/Conta'
 import { CriarConta } from './paginas/CriarConta'
 import { Entrar } from './paginas/Entrar'
 import { FormasDePagamento } from './paginas/FormasDePagamento'
+import { Lancamentos } from './paginas/Lancamentos'
 import { RecuperarSenha } from './paginas/RecuperarSenha'
 import { RedefinirSenha } from './paginas/RedefinirSenha'
+import { VisaoGeral } from './paginas/VisaoGeral'
+import { ProvedorDoMes } from './mes'
 import { ProvedorDeSessao } from './sessao'
 
 export function App() {
@@ -21,12 +24,14 @@ export function App() {
         </Route>
         <Route path="/redefinir-senha" element={<RedefinirSenha />} />
         <Route element={<AreaLogada />}>
+          <Route path="/visao-geral" element={<VisaoGeral />} />
+          <Route path="/lancamentos" element={<Lancamentos />} />
           <Route path="/categorias" element={<Categorias />} />
           <Route path="/formas-de-pagamento" element={<FormasDePagamento />} />
           <Route path="/configuracoes" element={<Configuracoes />} />
           <Route path="/conta" element={<Conta />} />
         </Route>
-        <Route path="*" element={<Navigate to="/categorias" replace />} />
+        <Route path="*" element={<Navigate to="/visao-geral" replace />} />
       </Routes>
     </ProvedorDeSessao>
   )
@@ -50,6 +55,8 @@ function AreaLogada() {
           Sair
         </button>
         <nav aria-label="Principal">
+          <NavLink to="/visao-geral">Visão geral</NavLink>
+          <NavLink to="/lancamentos">Lançamentos</NavLink>
           <NavLink to="/categorias">Categorias</NavLink>
           <NavLink to="/formas-de-pagamento">Formas de pagamento</NavLink>
           <NavLink to="/configuracoes">Configurações</NavLink>
@@ -57,7 +64,9 @@ function AreaLogada() {
         </nav>
       </header>
       <main>
-        <Outlet />
+        <ProvedorDoMes>
+          <Outlet />
+        </ProvedorDoMes>
       </main>
     </div>
   )

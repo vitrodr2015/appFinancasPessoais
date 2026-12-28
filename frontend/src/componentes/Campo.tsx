@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 
 type Moldura = {
   rotulo: string
@@ -63,7 +63,8 @@ export function Selecao({
   ...resto
 }: Moldura & {
   aoMudar: (valor: string) => void
-  opcoes: Record<string, string>
+  /** Em lista quando a ordem importa e as chaves são números, que um objeto reordenaria. */
+  opcoes: Record<string, string> | [string, string][]
 } & SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <Moldado rotulo={rotulo} erro={erro} dica={dica}>
@@ -75,12 +76,34 @@ export function Selecao({
           onChange={(e) => aoMudar(e.target.value)}
           {...resto}
         >
-          {Object.entries(opcoes).map(([valor, texto]) => (
+          {(Array.isArray(opcoes) ? opcoes : Object.entries(opcoes)).map(([valor, texto]) => (
             <option key={valor} value={valor}>
               {texto}
             </option>
           ))}
         </select>
+      )}
+    </Moldado>
+  )
+}
+
+export function AreaDeTexto({
+  rotulo,
+  erro,
+  dica,
+  aoMudar,
+  ...resto
+}: Moldura & { aoMudar: (valor: string) => void } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <Moldado rotulo={rotulo} erro={erro} dica={dica}>
+      {(id, descricao) => (
+        <textarea
+          id={id}
+          aria-describedby={descricao}
+          aria-invalid={erro ? true : undefined}
+          onChange={(e) => aoMudar(e.target.value)}
+          {...resto}
+        />
       )}
     </Moldado>
   )
