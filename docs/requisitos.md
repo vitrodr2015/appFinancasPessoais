@@ -100,21 +100,21 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 
 ### Acesso
 
-- [ ] **ACE-01** Criar conta com nome, e-mail e senha, em cadastro aberto a qualquer pessoa
-- [ ] **ACE-02** Entrar com e-mail e senha
-- [ ] **ACE-03** Mostrar a cada usuário somente os próprios dados
-- [ ] **ACE-04** Recuperar a senha por e-mail
+- [x] **ACE-01** Criar conta com nome, e-mail e senha, em cadastro aberto a qualquer pessoa
+- [x] **ACE-02** Entrar com e-mail e senha
+- [x] **ACE-03** Mostrar a cada usuário somente os próprios dados
+- [x] **ACE-04** Recuperar a senha por e-mail
 
 ### Categorias e Configurações
 
-- [ ] **CAD-01** Cadastrar categorias sem nome repetido, com tipo (Despesa, Receita, Guardar ou Retirar) e natureza (Fixa ou Variável)
-- [ ] **CAD-02** Cadastrar e editar formas de pagamento
+- [x] **CAD-01** Cadastrar categorias sem nome repetido, com tipo (Despesa, Receita, Guardar ou Retirar) e natureza (Fixa ou Variável)
+- [x] **CAD-02** Cadastrar e editar formas de pagamento
 - [ ] **CAD-03** Cadastrar até 5 cartões, com dia de fechamento e dia de vencimento
 - [ ] **CAD-04** Mostrar o total da fatura do mês de cada cartão
-- [ ] **CAD-05** Configurar o limite de atenção da meta (padrão 85%)
-- [ ] **CAD-06** Configurar o ano inicial da lista de meses (36 meses)
-- [ ] **CAD-07** Definir o peso de cada categoria de despesa, com padrão 1 (RN11)
-- [ ] **CAD-08** Bloquear a exclusão de categoria ou forma de pagamento já usada e permitir desativá-la
+- [x] **CAD-05** Configurar o limite de atenção da meta (padrão 85%)
+- [x] **CAD-06** Configurar o ano inicial da lista de meses (36 meses)
+- [x] **CAD-07** Definir o peso de cada categoria de despesa, com padrão 1 (RN11)
+- [x] **CAD-08** Bloquear a exclusão de categoria ou forma de pagamento já usada e permitir desativá-la
 
 ### Lançamentos
 

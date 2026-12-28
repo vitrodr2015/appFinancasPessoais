@@ -4,7 +4,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 
 | Entrega | Conteúdo | Estado | Rodadas de ajuste | Aprovada em |
 | --- | --- | --- | --- | --- |
-| 1 | Autenticação, categorias, formas de pagamento e configurações | em desenvolvimento | 0 | |
+| 1 | Autenticação, categorias, formas de pagamento e configurações | aprovada | 0 | 28/12/2026 |
 | 2 | Lançamentos e resumo do mês | não iniciada | 0 | |
 | 3 | Cartões e regra de fatura | não iniciada | 0 | |
 | 4 | Fixos e parcelamentos | não iniciada | 0 | |
@@ -36,6 +36,7 @@ Entrega 1 (28/12/2026), todas fáceis de mudar:
 - Cartão (indicador, fechamento e vencimento) fica para a entrega 3, junto de CAD-03.
 - CAD-08: como ainda não há lançamentos, o bloqueio é garantido por chave estrangeira no banco e testado com uso simulado. As entregas 2 a 5 precisam conferir de novo com uso real.
 - Excluir a conta (RT08) pede a senha.
+- Escolhas do desenvolvedor que aceitei: senha de 8 caracteres a 72 bytes; login vale 8 h e o link de recuperação 1 h (configuráveis); nome do usuário até 100 caracteres, categoria e forma até 60; o ano inicial é gravado no cadastro e não muda sozinho na virada do ano; fuso padrão America/Sao_Paulo.
 
 ## Depende do Vitor
 
@@ -43,7 +44,27 @@ Entrega 1 (28/12/2026), todas fáceis de mudar:
 - Contratar um serviço de e-mail e informar os dados de SMTP antes de publicar o app.
 - Revisar o texto da política de privacidade antes de abrir o cadastro.
 - Consultar o autor da planilha ou um advogado antes de abrir o cadastro ao público.
+- Antes de abrir o cadastro, decidir sobre proteções que os requisitos não pedem e que não existem: limite de tentativas de login e de pedidos de recuperação; "Sair" revogar o token no servidor (hoje ele fica no navegador e vale até expirar).
+- Seguir o README no Windows e dizer se algo falhar: só foi testado no Linux.
+
+## Pendências para as próximas entregas
+
+- CAD-08: conferir o bloqueio com uso real (lançamentos, fixos, parcelamentos e metas).
+- Entrega 2: decidir se o tipo de uma categoria já usada pode mudar, porque isso alteraria o histórico (RN01).
+- Toda tabela nova precisa de `usuario_id`, implementar `DadosDoUsuario` e entrar em `ExclusaoDeContaTest` (RT08).
 
 ## Registro
 
 Uma entrada por validação: data, entrega, o que foi testado, falhas devolvidas, casos não testados.
+
+### 28/12/2026, entrega 1: aprovada na primeira validação
+
+- Diff lido (backend, telas, testes, scripts): consultas filtradas pelo usuário; nenhum teste pulado; `docs/` e `testes-aceitacao/` não foram alterados pelo desenvolvedor.
+- `bash scripts/verificar.sh`: código 0. Backend 99 testes (0 pulados), frontend 8, Playwright 6 em 390 e 1280 px.
+- App subido de um clone limpo pelos passos do README (no Linux).
+- API: 222 verificações dos casos A a J, com conferência no banco, sem falha. CAD-08 testado com tabela temporária que referencia categoria e forma.
+- Telas: 94 verificações em 390 e 1280 px, 32 capturas olhadas e console sem erros inesperados, sem falha.
+- B04: sem `APP_JWT_SEGREDO` o servidor não sobe e informa a variável.
+- Nenhuma regra RN com cálculo nesta entrega. O desenvolvedor informou que só o teste de comparação de nomes foi escrito antes do código.
+- Não testado: execução no Windows (PowerShell, `mvnw.cmd`, Git Bash); envio por um SMTP real com autenticação e STARTTLS.
+- Falhas devolvidas: nenhuma.
