@@ -7,7 +7,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | 1 | Autenticação, categorias, formas de pagamento e configurações | aprovada | 0 | 28/12/2026 |
 | 2 | Lançamentos e resumo do mês | aprovada | 0 | 28/12/2026 |
 | 3 | Cartões e regra de fatura | aprovada | 0 | 28/12/2026 |
-| 4 | Fixos e parcelamentos | não iniciada | 0 | |
+| 4 | Fixos e parcelamentos | em desenvolvimento | 0 | |
 | 5 | Metas, reserva e conferência | não iniciada | 0 | |
 | 6 | Painel, relatórios anuais e ajuda | não iniciada | 0 | |
 
