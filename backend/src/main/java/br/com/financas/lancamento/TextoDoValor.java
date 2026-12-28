@@ -9,7 +9,7 @@ import tools.jackson.databind.ValueDeserializer;
  * Aceita o valor como número ou texto do JSON e guarda exatamente o que foi escrito, sem passar por
  * {@code double}. Quem julga o conteúdo é {@link ValorEmDinheiro}.
  */
-class TextoDoValor extends ValueDeserializer<String> {
+public class TextoDoValor extends ValueDeserializer<String> {
 
     @Override
     public String deserialize(JsonParser leitor, DeserializationContext contexto) {

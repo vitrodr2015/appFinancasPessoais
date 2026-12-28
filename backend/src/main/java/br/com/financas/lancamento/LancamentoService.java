@@ -1,13 +1,12 @@
 package br.com.financas.lancamento;
 
+import br.com.financas.cadastro.EscolhaDeCadastros;
 import br.com.financas.categoria.Categoria;
-import br.com.financas.categoria.CategoriaRepository;
 import br.com.financas.categoria.UsoDeCategoria;
 import br.com.financas.comum.DadosDoUsuario;
 import br.com.financas.comum.ErroDaApi;
 import br.com.financas.fatura.RegraDeFatura;
 import br.com.financas.formapagamento.FormaPagamento;
-import br.com.financas.formapagamento.FormaPagamentoRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -22,18 +21,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class LancamentoService implements DadosDoUsuario, UsoDeCategoria {
 
     private final LancamentoRepository lancamentos;
-    private final CategoriaRepository categorias;
-    private final FormaPagamentoRepository formas;
+    private final EscolhaDeCadastros cadastros;
 
-    LancamentoService(LancamentoRepository lancamentos, CategoriaRepository categorias,
-            FormaPagamentoRepository formas) {
+    LancamentoService(LancamentoRepository lancamentos, EscolhaDeCadastros cadastros) {
         this.lancamentos = lancamentos;
-        this.categorias = categorias;
-        this.formas = formas;
+        this.cadastros = cadastros;
     }
 
     /**
-     * Os lançamentos que contam no mês, mais novos primeiro. É o único lugar que define o que entra no mês:
+     * Os lançamentos que contam no mês, mais novos primeiro. É o único lugar que define quais entram:
      * no cartão, o vencimento da fatura (RN02); fora dele, a data. Por isso a busca começa meses antes.
      */
     @Transactional(readOnly = true)
@@ -78,24 +74,8 @@ public class LancamentoService implements DadosDoUsuario, UsoDeCategoria {
     }
 
     private LancamentoDto gravar(Lancamento lancamento, Long usuarioId, LancamentoController.Pedido pedido) {
-        // categoria e forma são procuradas entre as do usuário: a de outra pessoa é como se não existisse
-        Categoria categoria = categorias.findByIdAndUsuarioId(pedido.categoriaId(), usuarioId)
-                .orElseThrow(() -> ErroDaApi.campoInvalido("categoriaId", "Escolha uma categoria da sua lista."));
-        boolean mesmaCategoria = lancamento.getCategoria() != null
-                && lancamento.getCategoria().getId().equals(categoria.getId());
-        if (!categoria.isAtiva() && !mesmaCategoria) {
-            throw ErroDaApi.campoInvalido("categoriaId",
-                    "Esta categoria está desativada. Escolha outra ou reative-a.");
-        }
-        FormaPagamento forma = formas.findByIdAndUsuarioId(pedido.formaPagamentoId(), usuarioId)
-                .orElseThrow(() -> ErroDaApi.campoInvalido("formaPagamentoId",
-                        "Escolha uma forma de pagamento da sua lista."));
-        boolean mesmaForma = lancamento.getFormaPagamento() != null
-                && lancamento.getFormaPagamento().getId().equals(forma.getId());
-        if (!forma.isAtiva() && !mesmaForma) {
-            throw ErroDaApi.campoInvalido("formaPagamentoId",
-                    "Esta forma de pagamento está desativada. Escolha outra ou reative-a.");
-        }
+        Categoria categoria = cadastros.categoria(usuarioId, pedido.categoriaId(), lancamento.getCategoria());
+        FormaPagamento forma = cadastros.forma(usuarioId, pedido.formaPagamentoId(), lancamento.getFormaPagamento());
         lancamento.classificar(categoria);
         lancamento.pagarCom(forma);
         // o pedido já foi validado: no máximo 2 casas, então setScale nunca arredonda

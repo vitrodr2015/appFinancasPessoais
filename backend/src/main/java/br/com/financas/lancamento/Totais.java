@@ -11,15 +11,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** LAN-05: totais por categoria e por forma de pagamento, em ordem de nome. */
-final class Totais {
+public final class Totais {
 
     /** A categoria tem um tipo só, então basta um total. */
-    record PorCategoria(Long id, String nome, TipoCategoria tipo,
+    public record PorCategoria(Long id, String nome, TipoCategoria tipo,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal total) {
     }
 
     /** A mesma forma paga e recebe: somar tipos diferentes não faria sentido. */
-    record PorForma(Long id, String nome, boolean cartao,
+    public record PorForma(Long id, String nome, boolean cartao,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal receitas,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal despesas,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal guardado,
@@ -29,11 +29,11 @@ final class Totais {
     private Totais() {
     }
 
-    static List<PorCategoria> porCategoria(List<LancamentoDto> lancamentos) {
-        return agrupar(lancamentos, LancamentoDto::categoriaId).stream()
+    public static List<PorCategoria> porCategoria(List<? extends ItemDoMes> itens) {
+        return agrupar(itens, ItemDoMes::categoriaId).stream()
                 .map(grupo -> {
-                    LancamentoDto primeiro = grupo.getFirst();
-                    BigDecimal total = grupo.stream().map(LancamentoDto::valor)
+                    ItemDoMes primeiro = grupo.getFirst();
+                    BigDecimal total = grupo.stream().map(ItemDoMes::valor)
                             .reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
                     return new PorCategoria(primeiro.categoriaId(), primeiro.categoria(), primeiro.tipo(), total);
                 })
@@ -41,10 +41,10 @@ final class Totais {
                 .toList();
     }
 
-    static List<PorForma> porForma(List<LancamentoDto> lancamentos) {
-        return agrupar(lancamentos, LancamentoDto::formaPagamentoId).stream()
+    public static List<PorForma> porForma(List<? extends ItemDoMes> itens) {
+        return agrupar(itens, ItemDoMes::formaPagamentoId).stream()
                 .map(grupo -> {
-                    LancamentoDto primeiro = grupo.getFirst();
+                    ItemDoMes primeiro = grupo.getFirst();
                     ResumoDoMes r = ResumoDoMes.de(grupo);
                     return new PorForma(primeiro.formaPagamentoId(), primeiro.formaPagamento(),
                             primeiro.faturaVenceEm() != null, r.receitas(), r.despesas(), r.guardado(),
@@ -54,8 +54,8 @@ final class Totais {
                 .toList();
     }
 
-    private static Collection<List<LancamentoDto>> agrupar(List<LancamentoDto> lancamentos,
-            Function<LancamentoDto, Long> chave) {
-        return lancamentos.stream().collect(Collectors.groupingBy(chave)).values();
+    private static Collection<List<ItemDoMes>> agrupar(List<? extends ItemDoMes> itens,
+            Function<ItemDoMes, Long> chave) {
+        return itens.stream().map(ItemDoMes.class::cast).collect(Collectors.groupingBy(chave)).values();
     }
 }
