@@ -5,6 +5,7 @@ import br.com.financas.categoria.CategoriaRepository;
 import br.com.financas.categoria.UsoDeCategoria;
 import br.com.financas.comum.DadosDoUsuario;
 import br.com.financas.comum.ErroDaApi;
+import br.com.financas.fatura.RegraDeFatura;
 import br.com.financas.formapagamento.FormaPagamento;
 import br.com.financas.formapagamento.FormaPagamentoRepository;
 import java.math.BigDecimal;
@@ -32,13 +33,15 @@ public class LancamentoService implements DadosDoUsuario, UsoDeCategoria {
     }
 
     /**
-     * Os lançamentos que contam no mês, mais novos primeiro. É o único lugar que define em que mês um
-     * lançamento conta: hoje, o mês da data. A fatura do cartão (RN02, entrega 3) muda só aqui.
+     * Os lançamentos que contam no mês, mais novos primeiro. É o único lugar que define o que entra no mês:
+     * no cartão, o vencimento da fatura (RN02); fora dele, a data. Por isso a busca começa meses antes.
      */
     @Transactional(readOnly = true)
     public List<LancamentoDto> doMes(Long usuarioId, YearMonth mes) {
-        return lancamentos.entreDatas(usuarioId, mes.atDay(1), mes.atEndOfMonth()).stream()
+        LocalDate inicio = mes.minusMonths(RegraDeFatura.MESES_DE_DEFASAGEM).atDay(1);
+        return lancamentos.entreDatas(usuarioId, inicio, mes.atEndOfMonth()).stream()
                 .map(LancamentoDto::de)
+                .filter(l -> l.contaEm().equals(mes))
                 .toList();
     }
 

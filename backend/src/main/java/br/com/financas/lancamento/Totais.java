@@ -19,7 +19,7 @@ final class Totais {
     }
 
     /** A mesma forma paga e recebe: somar tipos diferentes não faria sentido. */
-    record PorForma(Long id, String nome,
+    record PorForma(Long id, String nome, boolean cartao,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal receitas,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal despesas,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal guardado,
@@ -46,8 +46,9 @@ final class Totais {
                 .map(grupo -> {
                     LancamentoDto primeiro = grupo.getFirst();
                     ResumoDoMes r = ResumoDoMes.de(grupo);
-                    return new PorForma(primeiro.formaPagamentoId(), primeiro.formaPagamento(), r.receitas(),
-                            r.despesas(), r.guardado(), r.retirado());
+                    return new PorForma(primeiro.formaPagamentoId(), primeiro.formaPagamento(),
+                            primeiro.faturaVenceEm() != null, r.receitas(), r.despesas(), r.guardado(),
+                            r.retirado());
                 })
                 .sorted(Comparator.comparing((PorForma t) -> Nomes.comparavel(t.nome())))
                 .toList();
