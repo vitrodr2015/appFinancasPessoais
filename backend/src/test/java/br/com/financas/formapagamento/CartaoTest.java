@@ -143,9 +143,14 @@ class CartaoTest extends TesteDeIntegracao {
                 pedidos.add(() -> {
                     largada.await();
                     var corpo = cartao("Extra " + n, 5, 12);
-                    return transformandoFormasComuns
-                            ? put(URL + "/" + comuns.get(n), ana, corpo).status()
-                            : post(URL, ana, corpo).status();
+                    var r = transformandoFormasComuns
+                            ? put(URL + "/" + comuns.get(n), ana, corpo)
+                            : post(URL, ana, corpo);
+                    // a recusa tem de ser a do limite, não um erro qualquer do banco
+                    if (r.status() == 409) {
+                        assertThat(r.campo("cartao")).contains("5 cartões");
+                    }
+                    return r.status();
                 });
             }
             List<Integer> status = new ArrayList<>();
