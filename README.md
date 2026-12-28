@@ -3,11 +3,21 @@
 Controle financeiro pessoal: site em React e API em Spring Boot com MySQL.
 O que o app deve fazer está em [`docs/requisitos.md`](docs/requisitos.md).
 
-Pronto até agora (entregas 1 e 2): criar conta, entrar, recuperar a senha, categorias, formas de pagamento,
-configurações, exclusão da conta, lançamentos com totais por categoria e forma de pagamento, e a visão geral
-do mês (receitas, despesas, saldo após a reserva, reserva do mês e lançamentos recentes).
+Pronto até agora (entregas 1 a 3): criar conta, entrar, recuperar a senha, categorias, formas de pagamento,
+cartões, configurações, exclusão da conta, lançamentos com totais por categoria e forma de pagamento, e a visão
+geral do mês (receitas, despesas, saldo após a reserva, reserva do mês, faturas e lançamentos recentes).
 
-Cartão e fatura ainda não existem: por enquanto, todo lançamento conta no mês da sua data.
+## Cartões e fatura
+
+Em **Formas de pagamento**, marque "É um cartão de crédito" e informe os dias de fechamento e de vencimento (1 a
+31). São no máximo 5 cartões, contando os desativados.
+
+- Compra no dia do fechamento ou depois vai para o ciclo seguinte. Se o dia de vencimento é menor ou igual ao de
+  fechamento, soma mais um mês. Dia que não existe no mês vale como o último.
+- O lançamento em cartão conta no mês em que a fatura vence; fora do cartão, no mês da data.
+- A fatura nunca é gravada: mudar os dias do cartão (ou transformar a forma em cartão, ou o contrário) recalcula
+  todos os meses, inclusive os passados.
+- O total da fatura soma só as despesas. Cartão desativado aparece apenas nos meses em que tem lançamento.
 
 ## Rodar no Windows
 
@@ -120,16 +130,19 @@ Base `/api/v1`. Fora as quatro rotas marcadas como abertas, todas pedem `Authori
 | `GET`, `POST /categorias` | `{nome, tipo, natureza, peso?}` | `{id, nome, tipo, natureza, peso, ativa}` |
 | `GET`, `PUT`, `DELETE /categorias/{id}` | idem no `PUT` | |
 | `PATCH /categorias/{id}/situacao` | `{ativa}` | |
-| `GET`, `POST /formas-pagamento` | `{nome}` | `{id, nome, ativa}` |
+| `GET`, `POST /formas-pagamento` | `{nome, cartao?, diaFechamento?, diaVencimento?}` | `{id, nome, ativa, cartao, diaFechamento, diaVencimento}` |
 | `GET`, `PUT`, `DELETE /formas-pagamento/{id}` | idem no `PUT` | |
 | `PATCH /formas-pagamento/{id}/situacao` | `{ativa}` | |
 | `GET`, `PUT /configuracoes` | `{limiteAtencao, anoInicial}` | `{limiteAtencao, anoInicial, meses: [{valor, rotulo}]}` |
-
 | `GET /meses` | | `{hoje, atual, meses: [{valor, rotulo}]}`: os 36 meses da configuração, mais o atual |
-| `GET /lancamentos?mes=AAAA-MM` | | `{mes, lancamentos, porCategoria, porFormaPagamento}` |
+| `GET /lancamentos?mes=AAAA-MM` | | `{mes, lancamentos, porCategoria, porFormaPagamento}` dos que **contam** no mês |
 | `POST /lancamentos` | `{data, descricao, categoriaId, formaPagamentoId, valor, observacao?}` | 201 lançamento |
-| `GET`, `PUT`, `DELETE /lancamentos/{id}` | idem no `PUT` | `{id, data, descricao, categoriaId, categoria, formaPagamentoId, formaPagamento, tipo, valor, observacao}` |
-| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes}` (5 mais novos) |
+| `GET`, `PUT`, `DELETE /lancamentos/{id}` | idem no `PUT` | `{id, data, descricao, categoriaId, categoria, formaPagamentoId, formaPagamento, tipo, valor, observacao, faturaVenceEm, contaEm}` |
+| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, faturas}` (5 mais novos; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
+
+Os dias do cartão são inteiros, obrigatórios com `cartao: true` e ignorados com `false`. No `PUT`, sem o campo
+`cartao` o cadastro do cartão não muda. O sexto cartão é recusado (409). `contaEm` é `AAAA-MM` e
+`faturaVenceEm` é `null` fora do cartão.
 
 Sem `mes`, vale o mês atual do servidor. `data` é `AAAA-MM-DD`, com o ano de 2000 a 2102. O `tipo` não é
 enviado: vem da categoria. Os valores em dinheiro voltam como texto (`"1234.56"`), para nenhum cliente perder
