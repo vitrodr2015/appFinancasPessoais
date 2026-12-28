@@ -5,7 +5,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,7 +15,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.annotation.JsonDeserialize;
@@ -55,23 +53,10 @@ class LancamentoController {
         }
     }
 
-    record DoMes(String mes, List<LancamentoDto> lancamentos, List<Totais.PorCategoria> porCategoria,
-            List<Totais.PorForma> porFormaPagamento) {
-    }
-
     private final LancamentoService lancamentos;
-    private final MesDaConsulta meses;
 
-    LancamentoController(LancamentoService lancamentos, MesDaConsulta meses) {
+    LancamentoController(LancamentoService lancamentos) {
         this.lancamentos = lancamentos;
-        this.meses = meses;
-    }
-
-    @GetMapping
-    DoMes listar(@AuthenticationPrincipal Long usuarioId, @RequestParam(required = false) String mes) {
-        var escolhido = meses.ler(mes);
-        List<LancamentoDto> lista = lancamentos.doMes(usuarioId, escolhido);
-        return new DoMes(escolhido.toString(), lista, Totais.porCategoria(lista), Totais.porForma(lista));
     }
 
     @GetMapping("/{id}")

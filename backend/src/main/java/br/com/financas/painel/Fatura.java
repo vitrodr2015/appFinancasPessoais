@@ -1,7 +1,7 @@
 package br.com.financas.painel;
 
 import br.com.financas.formapagamento.FormaPagamento;
-import br.com.financas.lancamento.LancamentoDto;
+import br.com.financas.lancamento.ItemDoMes;
 import br.com.financas.lancamento.ResumoDoMes;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.math.BigDecimal;
@@ -16,13 +16,13 @@ record Fatura(Long formaPagamentoId, String cartao, LocalDate venceEm,
 
     /**
      * Uma fatura por cartão, na ordem recebida. Só despesas somam: receita no cartão não é gasto.
-     * O cartão desativado aparece apenas nos meses em que tem lançamento.
+     * O cartão desativado aparece apenas nos meses em que tem algum valor.
      */
-    static List<Fatura> doMes(List<FormaPagamento> formas, List<LancamentoDto> doMes, YearMonth mes) {
+    static List<Fatura> doMes(List<FormaPagamento> formas, List<ItemDoMes> doMes, YearMonth mes) {
         return formas.stream()
                 .filter(FormaPagamento::isCartao)
                 .flatMap(cartao -> {
-                    List<LancamentoDto> itens = doMes.stream()
+                    List<ItemDoMes> itens = doMes.stream()
                             .filter(l -> l.formaPagamentoId().equals(cartao.getId()))
                             .toList();
                     return cartao.isAtiva() || !itens.isEmpty()
