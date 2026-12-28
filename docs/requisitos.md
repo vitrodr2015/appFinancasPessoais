@@ -109,8 +109,8 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 
 - [x] **CAD-01** Cadastrar categorias sem nome repetido, com tipo (Despesa, Receita, Guardar ou Retirar) e natureza (Fixa ou Variável)
 - [x] **CAD-02** Cadastrar e editar formas de pagamento
-- [ ] **CAD-03** Cadastrar até 5 cartões, com dia de fechamento e dia de vencimento
-- [ ] **CAD-04** Mostrar o total da fatura do mês de cada cartão
+- [x] **CAD-03** Cadastrar até 5 cartões, com dia de fechamento e dia de vencimento
+- [x] **CAD-04** Mostrar o total da fatura do mês de cada cartão
 - [x] **CAD-05** Configurar o limite de atenção da meta (padrão 85%)
 - [x] **CAD-06** Configurar o ano inicial da lista de meses (36 meses)
 - [x] **CAD-07** Definir o peso de cada categoria de despesa, com padrão 1 (RN11)
@@ -121,7 +121,7 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **LAN-01** Cadastrar, editar e excluir lançamento com data, descrição, categoria, forma de pagamento, valor e observação
 - [x] **LAN-02** Definir o tipo automaticamente pela categoria (RN01)
 - [x] **LAN-03** Validar campos obrigatórios e valor maior que zero, com aviso no próprio lançamento
-- [ ] **LAN-04** Mostrar em que mês ou fatura o lançamento entra (RN02)
+- [x] **LAN-04** Mostrar em que mês ou fatura o lançamento entra (RN02)
 - [x] **LAN-05** Totalizar por categoria e por forma de pagamento ou cartão
 - [ ] **LAN-06** Listar os fixos e as parcelas incluídos automaticamente no mês
 

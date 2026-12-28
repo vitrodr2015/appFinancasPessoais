@@ -6,7 +6,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | --- | --- | --- | --- | --- |
 | 1 | Autenticação, categorias, formas de pagamento e configurações | aprovada | 0 | 28/12/2026 |
 | 2 | Lançamentos e resumo do mês | aprovada | 0 | 28/12/2026 |
-| 3 | Cartões e regra de fatura | em desenvolvimento | 0 | |
+| 3 | Cartões e regra de fatura | aprovada | 0 | 28/12/2026 |
 | 4 | Fixos e parcelamentos | não iniciada | 0 | |
 | 5 | Metas, reserva e conferência | não iniciada | 0 | |
 | 6 | Painel, relatórios anuais e ajuda | não iniciada | 0 | |
@@ -47,6 +47,13 @@ Entrega 2 (28/12/2026):
 - Valor com mais de 2 casas é recusado, não arredondado.
 - O mês atual aparece no seletor mesmo que esteja fora da lista de 36 meses.
 
+Entrega 3:
+
+- Forma comum pode virar cartão e vice-versa, mesmo já usada; os meses são recalculados, inclusive os passados.
+- A fatura soma só despesas; receita ou estorno no cartão não soma nem abate.
+- Cartão desativado só aparece nas faturas dos meses em que tem lançamento.
+- Compra no fim de 2102 conta em 2103, fora do seletor; é salva sem erro.
+
 ## Depende do Vitor
 
 - Confirmar os itens da tabela acima.
@@ -86,4 +93,15 @@ Uma entrada por validação: data, entrega, o que foi testado, falhas devolvidas
 - RN08 à mão: 5.000 − 3.200 − (500 − 100) = 1.400. RN07: guardar 500 não muda despesas nem receitas. RN01: tipo enviado pelo cliente é ignorado.
 - Aceito: o campo de data é o nativo do navegador e segue o idioma dele (no Chromium em inglês aparece mm/dd/aaaa); as listas mostram dd/mm/aaaa. "1.234" digitado vale mil duzentos e trinta e quatro, e a tela mostra o que será gravado.
 - Não testado: campo de data num navegador em português; Windows.
+- Falhas devolvidas: nenhuma.
+
+### 28/12/2026, entrega 3: aprovada na primeira validação
+
+- Diff lido (backend, telas, testes): filtro por usuário em todas as consultas; nenhum teste removido, pulado ou afrouxado (um dado simulado ganhou `contaEm`).
+- `bash scripts/verificar.sh`: código 0. Frontend 25 testes, Playwright 10 em 390 e 1280 px.
+- API: 163 verificações, incluindo os 6 casos de RN02, 8 bordas, limite de 5 cartões sob concorrência e isolamento. Os 173 da entrega 2 repetidos, sem falha e sem erro no log.
+- Telas: cartões, faturas e mês em que conta em 390 e 1280 px, e o roteiro da entrega 2 repetido (100 verificações), com console limpo.
+- RN02 à mão: compra em 05/03/2027, fecha 5, vence 12: a fatura vence em 12/04/2027.
+- Aceito: dia digitado com letras mostra, no próprio campo, a mensagem geral de formato; o intervalo de 1 a 31 está na dica do campo.
+- Não testado: Windows.
 - Falhas devolvidas: nenhuma.
