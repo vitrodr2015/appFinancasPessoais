@@ -5,7 +5,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | Entrega | Conteúdo | Estado | Rodadas de ajuste | Aprovada em |
 | --- | --- | --- | --- | --- |
 | 1 | Autenticação, categorias, formas de pagamento e configurações | aprovada | 0 | 28/12/2026 |
-| 2 | Lançamentos e resumo do mês | não iniciada | 0 | |
+| 2 | Lançamentos e resumo do mês | em desenvolvimento | 0 | |
 | 3 | Cartões e regra de fatura | não iniciada | 0 | |
 | 4 | Fixos e parcelamentos | não iniciada | 0 | |
 | 5 | Metas, reserva e conferência | não iniciada | 0 | |
@@ -38,6 +38,15 @@ Entrega 1 (28/12/2026), todas fáceis de mudar:
 - Excluir a conta (RT08) pede a senha.
 - Escolhas do desenvolvedor que aceitei: senha de 8 caracteres a 72 bytes; login vale 8 h e o link de recuperação 1 h (configuráveis); nome do usuário até 100 caracteres, categoria e forma até 60; o ano inicial é gravado no cadastro e não muda sozinho na virada do ano; fuso padrão America/Sao_Paulo.
 
+Entrega 2 (28/12/2026):
+
+- A sessão seguinte à entrega 1 começou em `claude/tender-franklin-yq165m`, avançado (fast-forward) até o fim de `claude/kind-feynman-xyr5aq`, onde estava a entrega 1. O `main` não foi alterado.
+- O tipo de uma categoria já usada não pode mudar, para não alterar o histórico (RN01). Nome, natureza e peso continuam editáveis.
+- Forma de pagamento é obrigatória no lançamento, em todos os tipos.
+- Categoria ou forma desativada não aceita lançamento novo; o lançamento antigo que já a usa continua editável.
+- Valor com mais de 2 casas é recusado, não arredondado.
+- O mês atual aparece no seletor mesmo que esteja fora da lista de 36 meses.
+
 ## Depende do Vitor
 
 - Confirmar os itens da tabela acima.
@@ -50,7 +59,6 @@ Entrega 1 (28/12/2026), todas fáceis de mudar:
 ## Pendências para as próximas entregas
 
 - CAD-08: conferir o bloqueio com uso real (lançamentos, fixos, parcelamentos e metas).
-- Entrega 2: decidir se o tipo de uma categoria já usada pode mudar, porque isso alteraria o histórico (RN01).
 - Toda tabela nova precisa de `usuario_id`, implementar `DadosDoUsuario` e entrar em `ExclusaoDeContaTest` (RT08).
 
 ## Registro
