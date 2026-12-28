@@ -3,8 +3,11 @@
 Controle financeiro pessoal: site em React e API em Spring Boot com MySQL.
 O que o app deve fazer está em [`docs/requisitos.md`](docs/requisitos.md).
 
-Pronto até agora (entrega 1): criar conta, entrar, recuperar a senha, categorias, formas de pagamento,
-configurações e exclusão da conta.
+Pronto até agora (entregas 1 e 2): criar conta, entrar, recuperar a senha, categorias, formas de pagamento,
+configurações, exclusão da conta, lançamentos com totais por categoria e forma de pagamento, e a visão geral
+do mês (receitas, despesas, saldo após a reserva, reserva do mês e lançamentos recentes).
+
+Cartão e fatura ainda não existem: por enquanto, todo lançamento conta no mês da sua data.
 
 ## Rodar no Windows
 
@@ -121,6 +124,17 @@ Base `/api/v1`. Fora as quatro rotas marcadas como abertas, todas pedem `Authori
 | `GET`, `PUT`, `DELETE /formas-pagamento/{id}` | idem no `PUT` | |
 | `PATCH /formas-pagamento/{id}/situacao` | `{ativa}` | |
 | `GET`, `PUT /configuracoes` | `{limiteAtencao, anoInicial}` | `{limiteAtencao, anoInicial, meses: [{valor, rotulo}]}` |
+
+| `GET /meses` | | `{hoje, atual, meses: [{valor, rotulo}]}`: os 36 meses da configuração, mais o atual |
+| `GET /lancamentos?mes=AAAA-MM` | | `{mes, lancamentos, porCategoria, porFormaPagamento}` |
+| `POST /lancamentos` | `{data, descricao, categoriaId, formaPagamentoId, valor, observacao?}` | 201 lançamento |
+| `GET`, `PUT`, `DELETE /lancamentos/{id}` | idem no `PUT` | `{id, data, descricao, categoriaId, categoria, formaPagamentoId, formaPagamento, tipo, valor, observacao}` |
+| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes}` (5 mais novos) |
+
+Sem `mes`, vale o mês atual do servidor. `data` é `AAAA-MM-DD`, com o ano de 2000 a 2102. O `tipo` não é
+enviado: vem da categoria. Os valores em dinheiro voltam como texto (`"1234.56"`), para nenhum cliente perder
+centavos; no envio valem texto ou número, maior que zero, com no máximo 2 casas e até `9999999999999.99`.
+O tipo de uma categoria já usada não pode mudar (409).
 
 `tipo`: `DESPESA`, `RECEITA`, `GUARDAR` ou `RETIRAR`. `natureza`: `FIXA` ou `VARIAVEL`.
 
