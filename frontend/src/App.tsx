@@ -5,8 +5,10 @@ import { Configuracoes } from './paginas/Configuracoes'
 import { Conta } from './paginas/Conta'
 import { CriarConta } from './paginas/CriarConta'
 import { Entrar } from './paginas/Entrar'
+import { Fixos } from './paginas/Fixos'
 import { FormasDePagamento } from './paginas/FormasDePagamento'
 import { Lancamentos } from './paginas/Lancamentos'
+import { Parcelamentos } from './paginas/Parcelamentos'
 import { RecuperarSenha } from './paginas/RecuperarSenha'
 import { RedefinirSenha } from './paginas/RedefinirSenha'
 import { VisaoGeral } from './paginas/VisaoGeral'
@@ -26,6 +28,8 @@ export function App() {
         <Route element={<AreaLogada />}>
           <Route path="/visao-geral" element={<VisaoGeral />} />
           <Route path="/lancamentos" element={<Lancamentos />} />
+          <Route path="/fixos" element={<Fixos />} />
+          <Route path="/parcelamentos" element={<Parcelamentos />} />
           <Route path="/categorias" element={<Categorias />} />
           <Route path="/formas-de-pagamento" element={<FormasDePagamento />} />
           <Route path="/configuracoes" element={<Configuracoes />} />
@@ -57,6 +61,8 @@ function AreaLogada() {
         <nav aria-label="Principal">
           <NavLink to="/visao-geral">Visão geral</NavLink>
           <NavLink to="/lancamentos">Lançamentos</NavLink>
+          <NavLink to="/fixos">Fixos</NavLink>
+          <NavLink to="/parcelamentos">Parcelamentos</NavLink>
           <NavLink to="/categorias">Categorias</NavLink>
           <NavLink to="/formas-de-pagamento">Formas de pagamento</NavLink>
           <NavLink to="/configuracoes">Configurações</NavLink>

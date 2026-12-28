@@ -24,3 +24,29 @@ export type Lancamento = {
   /** AAAA-MM: o mês em que o lançamento entra. */
   contaEm: string
 }
+
+export type Categoria = { id: number; nome: string; tipo: Tipo; ativa: boolean }
+
+export type Forma = {
+  id: number
+  nome: string
+  ativa: boolean
+  cartao: boolean
+  diaFechamento: number | null
+  diaVencimento: number | null
+}
+
+/** LAN-06: fixo ou parcela que conta no mês sem lançamento. */
+export type ItemAutomatico = {
+  origem: 'FIXO' | 'PARCELA'
+  origemId: number
+  descricao: string
+  data: string
+  categoria: string
+  formaPagamento: string
+  tipo: Tipo
+  valor: string
+  faturaVenceEm: string | null
+  contaEm: string
+  atrasada: boolean
+}
