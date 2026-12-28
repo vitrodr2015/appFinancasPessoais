@@ -19,4 +19,8 @@ export type Lancamento = {
   tipo: Tipo
   valor: string
   observacao: string | null
+  /** Só no cartão. */
+  faturaVenceEm: string | null
+  /** AAAA-MM: o mês em que o lançamento entra. */
+  contaEm: string
 }

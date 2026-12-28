@@ -169,6 +169,8 @@ const feira = {
   tipo: 'DESPESA',
   valor: '10.00',
   observacao: null,
+  faturaVenceEm: null,
+  contaEm: '2027-03',
 }
 const painel = (valor: string, recentes: unknown[] = []) => ({
   receitas: '0.00',
@@ -179,6 +181,7 @@ const painel = (valor: string, recentes: unknown[] = []) => ({
   saldo: valor === '0.00' ? valor : `-${valor}`,
   quantidade: recentes.length,
   recentes,
+  faturas: [],
 })
 const doMes = { lancamentos: [], porCategoria: [], porFormaPagamento: [] }
 
@@ -225,7 +228,7 @@ describe('lançamentos', () => {
   it('envia o valor como texto, exatamente o digitado, sem tipo', async () => {
     logado()
     const chamadas = servidor(
-      (c) => cadastros(c) ?? (c.metodo === 'POST' ? [201, { ...feira, data: '2027-04-01' }] : [200, doMes]),
+      (c) => cadastros(c) ?? (c.metodo === 'POST' ? [201, { ...feira, data: '2027-04-01', contaEm: '2027-04' }] : [200, doMes]),
     )
     const usuario = abrir('/lancamentos')
     await screen.findByRole('heading', { name: 'Novo lançamento' })
@@ -255,5 +258,52 @@ describe('lançamentos', () => {
     abrir('/lancamentos')
     expect(await screen.findByText(/é preciso ter ao menos uma/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Adicionar' })).not.toBeInTheDocument()
+  })
+})
+
+describe('cartões (CAD-03, CAD-04, LAN-04)', () => {
+  const azul = { id: 4, nome: 'Azul', ativa: true, cartao: true, diaFechamento: 5, diaVencimento: 12 }
+
+  it('só pede os dias quando é cartão, envia e mostra o erro de cada campo', async () => {
+    logado()
+    const chamadas = servidor(({ metodo }) =>
+      metodo === 'GET'
+        ? [200, [azul]]
+        : [400, { mensagem: 'Corrija os campos indicados.', campos: { diaVencimento: 'De 1 a 31.' } }],
+    )
+    const usuario = abrir('/formas-de-pagamento')
+    expect(await screen.findByText('Cartão · fecha dia 5 · vence dia 12')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Dia do fechamento')).not.toBeInTheDocument()
+
+    await usuario.click(screen.getByLabelText('É um cartão de crédito'))
+    await usuario.type(screen.getByLabelText('Nome'), 'Roxo')
+    await usuario.type(screen.getByLabelText('Dia do fechamento'), '28')
+    await usuario.click(screen.getByRole('button', { name: 'Adicionar' }))
+
+    await waitFor(() => expect(screen.getByLabelText('Dia do vencimento')).toBeInvalid())
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({
+      nome: 'Roxo',
+      cartao: true,
+      diaFechamento: 28,
+      diaVencimento: null,
+    })
+  })
+
+  it('avisa em que fatura e mês a compra salva entra', async () => {
+    logado()
+    const salvo = { ...feira, data: '2027-03-10', faturaVenceEm: '2027-04-12', contaEm: '2027-04' }
+    servidor((c) => {
+      if (c.caminho === '/formas-pagamento') return [200, [azul]]
+      return cadastros(c) ?? (c.metodo === 'POST' ? [201, salvo] : [200, doMes])
+    })
+    const usuario = abrir('/lancamentos')
+    await screen.findByRole('heading', { name: 'Novo lançamento' })
+    await usuario.selectOptions(screen.getByLabelText('Forma de pagamento'), 'Azul')
+    expect(screen.getByLabelText('Forma de pagamento')).toHaveAccessibleDescription(/fecha dia 5 e vence dia 12/)
+    await usuario.click(screen.getByRole('button', { name: 'Adicionar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      '"Feira" foi salvo na fatura que vence em 12/04/2027 e conta em 04/2027. Escolha esse mês para vê-lo.',
+    )
   })
 })

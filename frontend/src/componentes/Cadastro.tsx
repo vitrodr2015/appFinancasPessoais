@@ -115,7 +115,7 @@ export function Cadastro<T extends Registro, F>(props: Props<T, F>) {
               <div className="titulo-item">
                 <strong>{registro.nome}</strong>
                 {!registro.ativa && <span className="selo">Inativa</span>}
-                {detalhes && <small>{detalhes(registro)}</small>}
+                {detalhes?.(registro) && <small>{detalhes(registro)}</small>}
               </div>
               {erroNaLista?.id === registro.id && <Erro mensagem={erroNaLista.mensagem} />}
               {excluindo === registro.id ? (

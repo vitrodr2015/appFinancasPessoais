@@ -12,7 +12,14 @@ import { useCarregar, useEnvio } from '../ganchos'
 import { TIPOS, type Lancamento, type Tipo } from '../lancamento'
 
 type Categoria = { id: number; nome: string; tipo: Tipo; ativa: boolean }
-type Forma = { id: number; nome: string; ativa: boolean }
+type Forma = {
+  id: number
+  nome: string
+  ativa: boolean
+  cartao: boolean
+  diaFechamento: number | null
+  diaVencimento: number | null
+}
 
 type DoMes = {
   lancamentos: Lancamento[]
@@ -20,6 +27,7 @@ type DoMes = {
   porFormaPagamento: {
     id: number
     nome: string
+    cartao: boolean
     receitas: string
     despesas: string
     guardado: string
@@ -106,12 +114,7 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
           aoCancelar={() => setEditando(null)}
           aoSalvar={(salvo) => {
             setEditando(null)
-            const mesSalvo = salvo.data.slice(0, 7)
-            setSucesso(
-              mesSalvo === mes
-                ? `"${salvo.descricao}" foi salvo.`
-                : `"${salvo.descricao}" foi salvo em ${formatarMes(mesSalvo)}. Escolha esse mês para vê-lo.`,
-            )
+            setSucesso(avisoDeSalvo(salvo, mes))
             doMes.recarregar()
           }}
         />
@@ -191,7 +194,10 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
             <dl className="resumo">
               {porFormaPagamento.map((t) => (
                 <div key={t.id} className="linha">
-                  <dt>{t.nome}</dt>
+                  <dt>
+                    {t.nome}
+                    {t.cartao && ' (cartão)'}
+                  </dt>
                   <dd>
                     {(
                       [
@@ -216,6 +222,18 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
       )}
     </>
   )
+}
+
+/** LAN-04: quando o lançamento entra em outro mês, diz qual. */
+function avisoDeSalvo(salvo: Lancamento, mesNaTela: string) {
+  const { descricao, data, contaEm, faturaVenceEm } = salvo
+  const fora = contaEm !== mesNaTela
+  const escolha = fora ? ' Escolha esse mês para vê-lo.' : ''
+  if (faturaVenceEm && (fora || !data.startsWith(contaEm))) {
+    const vence = formatarData(faturaVenceEm)
+    return `"${descricao}" foi salvo na fatura que vence em ${vence} e conta em ${formatarMes(contaEm)}.${escolha}`
+  }
+  return fora ? `"${descricao}" foi salvo em ${formatarMes(contaEm)}.${escolha}` : `"${descricao}" foi salvo.`
 }
 
 type PropsDoFormulario = {
@@ -279,6 +297,7 @@ function Formulario(props: PropsDoFormulario) {
   ]
 
   const categoria = categorias.find((c) => String(c.id) === campos.categoriaId)
+  const forma = formas.find((f) => String(f.id) === campos.formaPagamentoId)
   const valor = valorParaEnvio(campos.valor)
   // mostra o que será gravado antes de salvar, porque "1.234" e "12.34" se leem de jeitos diferentes
   const previa = valor && /^\d{1,13}(\.\d{1,2})?$/.test(valor) ? `Será gravado ${formatarReais(valor)}.` : null
@@ -337,6 +356,11 @@ function Formulario(props: PropsDoFormulario) {
           value={campos.formaPagamentoId}
           opcoes={oferecidas(formas, editando?.formaPagamentoId, (f) => f.nome)}
           erro={envio.campos.formaPagamentoId}
+          dica={
+            forma?.cartao
+              ? `Cartão que fecha dia ${forma.diaFechamento} e vence dia ${forma.diaVencimento}.`
+              : undefined
+          }
           aoMudar={(formaPagamentoId) => mudar({ formaPagamentoId })}
         />
         <Campo

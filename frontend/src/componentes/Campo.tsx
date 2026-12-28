@@ -108,3 +108,39 @@ export function AreaDeTexto({
     </Moldado>
   )
 }
+
+export function Marcacao({
+  rotulo,
+  erro,
+  dica,
+  aoMudar,
+  ...resto
+}: Moldura & { aoMudar: (marcado: boolean) => void } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId()
+  const descricao = [dica && `${id}-dica`, erro && `${id}-erro`].filter(Boolean).join(' ') || undefined
+  return (
+    <div className="campo">
+      <div className="marcacao">
+        <input
+          id={id}
+          type="checkbox"
+          aria-describedby={descricao}
+          aria-invalid={erro ? true : undefined}
+          onChange={(e) => aoMudar(e.target.checked)}
+          {...resto}
+        />
+        <label htmlFor={id}>{rotulo}</label>
+      </div>
+      {dica && (
+        <small id={`${id}-dica`} className="dica">
+          {dica}
+        </small>
+      )}
+      {erro && (
+        <small id={`${id}-erro`} className="erro-campo">
+          {erro}
+        </small>
+      )}
+    </div>
+  )
+}

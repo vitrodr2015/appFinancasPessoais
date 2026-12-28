@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { Carregando, FalhaAoCarregar } from '../componentes/Avisos'
 import { ComMes } from '../componentes/ComMes'
 import { ItemDeLancamento } from '../componentes/ItemDeLancamento'
-import { formatarReais } from '../formatos'
+import { formatarData, formatarReais } from '../formatos'
 import { useCarregar } from '../ganchos'
 import type { Lancamento } from '../lancamento'
 
@@ -15,6 +15,7 @@ type Painel = {
   saldo: string
   quantidade: number
   recentes: Lancamento[]
+  faturas: { formaPagamentoId: number; cartao: string; venceEm: string; total: string }[]
 }
 
 export function VisaoGeral() {
@@ -56,6 +57,27 @@ function Resumo({ mes }: { mes: string }) {
           <dt>Retirado da reserva</dt>
           <dd>{formatarReais(painel.retirado)}</dd>
         </dl>
+      </section>
+
+      <section className="cartao" aria-labelledby="titulo-faturas">
+        <h2 id="titulo-faturas">Faturas do mês</h2>
+        {painel.faturas.length === 0 ? (
+          <p className="vazio">
+            Nenhum cartão. Para acompanhar faturas, <Link to="/formas-de-pagamento">cadastre um cartão</Link>.
+          </p>
+        ) : (
+          <dl className="resumo">
+            {painel.faturas.map((f) => (
+              <div key={f.formaPagamentoId} className="linha">
+                <dt>
+                  {f.cartao}
+                  <small className="dica"> vence em {formatarData(f.venceEm)}</small>
+                </dt>
+                <dd>{formatarReais(f.total)}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </section>
 
       <section aria-labelledby="titulo-recentes">

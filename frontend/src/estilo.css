@@ -334,6 +334,11 @@ a.botao {
   gap: 0 1rem;
 }
 
+/* nome comprido empurra o valor para a linha de baixo, ainda à direita */
+.resumo .linha dd {
+  margin-left: auto;
+}
+
 .resumo dt {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -354,4 +359,18 @@ a.botao {
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+.marcacao {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+}
+
+.marcacao input {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  flex: none;
 }
