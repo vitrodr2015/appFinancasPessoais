@@ -1,10 +1,14 @@
 package br.com.financas.formapagamento;
 
+import br.com.financas.auth.UsuarioRepository;
 import br.com.financas.comum.DadosDoUsuario;
 import br.com.financas.comum.ErroDaApi;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,10 +17,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class FormaPagamentoService implements DadosDoUsuario {
 
-    private final FormaPagamentoRepository formas;
+    /** CAD-03: os desativados também contam. */
+    static final int MAXIMO_DE_CARTOES = 5;
 
-    FormaPagamentoService(FormaPagamentoRepository formas) {
+    private final FormaPagamentoRepository formas;
+    private final UsuarioRepository usuarios;
+
+    FormaPagamentoService(FormaPagamentoRepository formas, UsuarioRepository usuarios) {
         this.formas = formas;
+        this.usuarios = usuarios;
     }
 
     @Transactional(readOnly = true)
@@ -29,16 +38,14 @@ public class FormaPagamentoService implements DadosDoUsuario {
         return formas.findByIdAndUsuarioId(id, usuarioId).orElseThrow(ErroDaApi::naoEncontrado);
     }
 
-    FormaPagamento criar(Long usuarioId, String nome) {
-        FormaPagamento forma = new FormaPagamento(usuarioId);
-        forma.renomear(nome);
-        return gravar(forma);
+    FormaPagamento criar(Long usuarioId, FormaPagamentoController.Pedido pedido) {
+        prepararCartao(usuarioId, pedido);
+        return preencherEGravar(new FormaPagamento(usuarioId), usuarioId, pedido);
     }
 
-    FormaPagamento editar(Long usuarioId, Long id, String nome) {
-        FormaPagamento forma = consultar(usuarioId, id);
-        forma.renomear(nome);
-        return gravar(forma);
+    FormaPagamento editar(Long usuarioId, Long id, FormaPagamentoController.Pedido pedido) {
+        prepararCartao(usuarioId, pedido);
+        return preencherEGravar(consultar(usuarioId, id), usuarioId, pedido);
     }
 
     FormaPagamento definirAtiva(Long usuarioId, Long id, boolean ativa) {
@@ -63,6 +70,47 @@ public class FormaPagamentoService implements DadosDoUsuario {
     @Override
     public void apagarDoUsuario(Long usuarioId) {
         formas.apagarTodas(usuarioId);
+    }
+
+    /**
+     * Confere os dias e trava o usuário até o fim da transação, para duas criações ao mesmo tempo não
+     * passarem do limite. Precisa ser a primeira leitura: assim a contagem enxerga o que os outros gravaram.
+     */
+    private void prepararCartao(Long usuarioId, FormaPagamentoController.Pedido pedido) {
+        if (!Boolean.TRUE.equals(pedido.cartao())) {
+            return;
+        }
+        Map<String, String> erros = new LinkedHashMap<>();
+        if (!diaValido(pedido.diaFechamento())) {
+            erros.put("diaFechamento", "Informe o dia do fechamento, de 1 a 31.");
+        }
+        if (!diaValido(pedido.diaVencimento())) {
+            erros.put("diaVencimento", "Informe o dia do vencimento, de 1 a 31.");
+        }
+        if (!erros.isEmpty()) {
+            throw new ErroDaApi(HttpStatus.BAD_REQUEST, "Corrija os campos indicados.", erros);
+        }
+        usuarios.travar(usuarioId).orElseThrow(ErroDaApi::naoEncontrado);
+    }
+
+    private static boolean diaValido(Integer dia) {
+        return dia != null && dia >= 1 && dia <= 31;
+    }
+
+    /** Sem o campo {@code cartao}, o cadastro continua como está: só o nome muda. */
+    private FormaPagamento preencherEGravar(FormaPagamento forma, Long usuarioId,
+            FormaPagamentoController.Pedido pedido) {
+        if (Boolean.TRUE.equals(pedido.cartao())) {
+            if (!forma.isCartao() && formas.countByUsuarioIdAndCartaoTrue(usuarioId) >= MAXIMO_DE_CARTOES) {
+                throw ErroDaApi.conflitoNoCampo("cartao", "Você já tem " + MAXIMO_DE_CARTOES
+                        + " cartões, contando os desativados. Exclua um sem uso ou edite um dos que existem.");
+            }
+            forma.tornarCartao(pedido.diaFechamento(), pedido.diaVencimento());
+        } else if (Boolean.FALSE.equals(pedido.cartao())) {
+            forma.tornarComum();
+        }
+        forma.renomear(pedido.nome());
+        return gravar(forma);
     }
 
     private FormaPagamento gravar(FormaPagamento forma) {

@@ -26,7 +26,10 @@ class FormaPagamentoController {
     record Pedido(
             @NotBlank(message = "Informe o nome.")
             @Size(max = 60, message = "O nome pode ter no máximo 60 caracteres.")
-            String nome) {
+            String nome,
+            Boolean cartao,
+            Integer diaFechamento,
+            Integer diaVencimento) {
 
         Pedido {
             nome = Nomes.limpar(nome);
@@ -52,13 +55,13 @@ class FormaPagamentoController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     FormaPagamento criar(@AuthenticationPrincipal Long usuarioId, @Valid @RequestBody Pedido pedido) {
-        return formas.criar(usuarioId, pedido.nome());
+        return formas.criar(usuarioId, pedido);
     }
 
     @PutMapping("/{id}")
     FormaPagamento editar(@AuthenticationPrincipal Long usuarioId, @PathVariable Long id,
             @Valid @RequestBody Pedido pedido) {
-        return formas.editar(usuarioId, id, pedido.nome());
+        return formas.editar(usuarioId, id, pedido);
     }
 
     @PatchMapping("/{id}/situacao")
