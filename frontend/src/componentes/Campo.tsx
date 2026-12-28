@@ -1,0 +1,87 @@
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+
+type Moldura = {
+  rotulo: string
+  erro?: string
+  dica?: string
+}
+
+function Moldado({
+  rotulo,
+  erro,
+  dica,
+  children,
+}: Moldura & { children: (id: string, descricao: string | undefined) => ReactNode }) {
+  const id = useId()
+  const descricao = [dica && `${id}-dica`, erro && `${id}-erro`].filter(Boolean).join(' ') || undefined
+  return (
+    <div className="campo">
+      <label htmlFor={id}>{rotulo}</label>
+      {children(id, descricao)}
+      {dica && (
+        <small id={`${id}-dica`} className="dica">
+          {dica}
+        </small>
+      )}
+      {erro && (
+        <small id={`${id}-erro`} className="erro-campo">
+          {erro}
+        </small>
+      )}
+    </div>
+  )
+}
+
+export function Campo({
+  rotulo,
+  erro,
+  dica,
+  aoMudar,
+  ...resto
+}: Moldura & { aoMudar: (valor: string) => void } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <Moldado rotulo={rotulo} erro={erro} dica={dica}>
+      {(id, descricao) => (
+        <input
+          id={id}
+          aria-describedby={descricao}
+          aria-invalid={erro ? true : undefined}
+          onChange={(e) => aoMudar(e.target.value)}
+          {...resto}
+        />
+      )}
+    </Moldado>
+  )
+}
+
+export function Selecao({
+  rotulo,
+  erro,
+  dica,
+  aoMudar,
+  opcoes,
+  ...resto
+}: Moldura & {
+  aoMudar: (valor: string) => void
+  opcoes: Record<string, string>
+} & SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <Moldado rotulo={rotulo} erro={erro} dica={dica}>
+      {(id, descricao) => (
+        <select
+          id={id}
+          aria-describedby={descricao}
+          aria-invalid={erro ? true : undefined}
+          onChange={(e) => aoMudar(e.target.value)}
+          {...resto}
+        >
+          {Object.entries(opcoes).map(([valor, texto]) => (
+            <option key={valor} value={valor}>
+              {texto}
+            </option>
+          ))}
+        </select>
+      )}
+    </Moldado>
+  )
+}
