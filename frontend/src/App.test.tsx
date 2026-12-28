@@ -182,8 +182,10 @@ const painel = (valor: string, recentes: unknown[] = []) => ({
   quantidade: recentes.length,
   recentes,
   faturas: [],
+  automaticos: [],
+  divida: { contratos: 0, parcelasRestantes: 0, atrasadas: 0, saldo: '0.00', quitacao: null, meses: [] },
 })
-const doMes = { lancamentos: [], porCategoria: [], porFormaPagamento: [] }
+const doMes = { lancamentos: [], automaticos: [], porCategoria: [], porFormaPagamento: [] }
 
 function cadastros({ caminho }: Chamada): Resposta | null {
   if (caminho === '/meses') return [200, meses]

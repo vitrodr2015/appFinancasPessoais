@@ -1,10 +1,12 @@
 import { Link } from 'react-router'
 import { Carregando, FalhaAoCarregar } from '../componentes/Avisos'
 import { ComMes } from '../componentes/ComMes'
+import { DividaParcelada, type Divida } from '../componentes/DividaParcelada'
 import { ItemDeLancamento } from '../componentes/ItemDeLancamento'
+import { ItensAutomaticos } from '../componentes/ItensAutomaticos'
 import { formatarData, formatarReais } from '../formatos'
 import { useCarregar } from '../ganchos'
-import type { Lancamento } from '../lancamento'
+import type { ItemAutomatico, Lancamento } from '../lancamento'
 
 type Painel = {
   receitas: string
@@ -15,6 +17,8 @@ type Painel = {
   saldo: string
   quantidade: number
   recentes: Lancamento[]
+  automaticos: ItemAutomatico[]
+  divida: Divida
   faturas: { formaPagamentoId: number; cartao: string; venceEm: string; total: string }[]
 }
 
@@ -79,6 +83,10 @@ function Resumo({ mes }: { mes: string }) {
           </dl>
         )}
       </section>
+
+      <ItensAutomaticos itens={painel.automaticos} />
+
+      <DividaParcelada divida={painel.divida} />
 
       <section aria-labelledby="titulo-recentes">
         <h2 id="titulo-recentes">Lançamentos recentes</h2>

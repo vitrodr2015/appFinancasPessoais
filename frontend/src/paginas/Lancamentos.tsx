@@ -2,27 +2,21 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { comoErroDeApi } from '../api'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from '../componentes/Avisos'
+import { dicaDoValor, opcoesDeCadastro } from '../cadastros'
+import { AcoesDoItem } from '../componentes/AcoesDoItem'
 import { AreaDeTexto, Campo, Selecao } from '../componentes/Campo'
 import { ComMes } from '../componentes/ComMes'
 import { ItemDeLancamento } from '../componentes/ItemDeLancamento'
+import { ItensAutomaticos } from '../componentes/ItensAutomaticos'
 import { useSessao } from '../contextoDaSessao'
 import type { Meses } from '../contextoDoMes'
 import { formatarData, formatarMes, formatarReais, valorParaCampo, valorParaEnvio } from '../formatos'
 import { useCarregar, useEnvio } from '../ganchos'
-import { TIPOS, type Lancamento, type Tipo } from '../lancamento'
-
-type Categoria = { id: number; nome: string; tipo: Tipo; ativa: boolean }
-type Forma = {
-  id: number
-  nome: string
-  ativa: boolean
-  cartao: boolean
-  diaFechamento: number | null
-  diaVencimento: number | null
-}
+import { TIPOS, type Categoria, type Forma, type ItemAutomatico, type Lancamento, type Tipo } from '../lancamento'
 
 type DoMes = {
   lancamentos: Lancamento[]
+  automaticos: ItemAutomatico[]
   porCategoria: { id: number; nome: string; tipo: Tipo; total: string }[]
   porFormaPagamento: {
     id: number
@@ -71,7 +65,7 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
   if (!categorias.dados || !formas.dados || !doMes.dados) return <Carregando />
 
   const falta = !categorias.dados.some((c) => c.ativa) || !formas.dados.some((f) => f.ativa)
-  const { lancamentos, porCategoria, porFormaPagamento } = doMes.dados
+  const { lancamentos, automaticos, porCategoria, porFormaPagamento } = doMes.dados
 
   function limparMensagens() {
     setSucesso('')
@@ -131,42 +125,21 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
               const qual = `${l.descricao}, ${formatarData(l.data)}`
               return (
                 <ItemDeLancamento key={l.id} lancamento={l}>
-                  {excluindo === l.id ? (
-                    <div className="botoes" role="group" aria-label={`Confirmar exclusão de ${qual}`}>
-                      <span>Excluir de vez?</span>
-                      <button type="button" className="perigo" disabled={ocupado} onClick={() => void excluir(l)}>
-                        Sim, excluir
-                      </button>
-                      <button type="button" className="secundario" onClick={() => setExcluindo(null)}>
-                        Cancelar
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="botoes">
-                      <button
-                        type="button"
-                        className="secundario"
-                        aria-label={`Editar ${qual}`}
-                        onClick={() => {
-                          limparMensagens()
-                          setEditando(l)
-                        }}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        type="button"
-                        className="secundario"
-                        aria-label={`Excluir ${qual}`}
-                        onClick={() => {
-                          limparMensagens()
-                          setExcluindo(l.id)
-                        }}
-                      >
-                        Excluir
-                      </button>
-                    </div>
-                  )}
+                  <AcoesDoItem
+                    nome={qual}
+                    confirmando={excluindo === l.id}
+                    ocupado={ocupado}
+                    aoEditar={() => {
+                      limparMensagens()
+                      setEditando(l)
+                    }}
+                    aoPedirExclusao={() => {
+                      limparMensagens()
+                      setExcluindo(l.id)
+                    }}
+                    aoExcluir={() => void excluir(l)}
+                    aoCancelar={() => setExcluindo(null)}
+                  />
                 </ItemDeLancamento>
               )
             })}
@@ -174,7 +147,9 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
         )}
       </section>
 
-      {lancamentos.length > 0 && (
+      <ItensAutomaticos itens={automaticos} />
+
+      {porCategoria.length > 0 && (
         <>
           <section className="cartao" aria-labelledby="titulo-por-categoria">
             <h2 id="titulo-por-categoria">Totais por categoria</h2>
@@ -284,24 +259,8 @@ function Formulario(props: PropsDoFormulario) {
     if (pediuNovo) setParametros({}, { replace: true })
   }, [editando, pediuNovo, setParametros])
 
-  // as desativadas só aparecem no lançamento que já as usa
-  const oferecidas = <T extends { id: number; nome: string; ativa: boolean }>(
-    lista: T[],
-    atual: number | undefined,
-    texto: (item: T) => string,
-  ): [string, string][] => [
-    ['', 'Escolha...'],
-    ...lista
-      .filter((item) => item.ativa || item.id === atual)
-      .map((item): [string, string] => [String(item.id), texto(item) + (item.ativa ? '' : ' (desativada)')]),
-  ]
-
   const categoria = categorias.find((c) => String(c.id) === campos.categoriaId)
   const forma = formas.find((f) => String(f.id) === campos.formaPagamentoId)
-  const valor = valorParaEnvio(campos.valor)
-  // mostra o que será gravado antes de salvar, porque "1.234" e "12.34" se leem de jeitos diferentes
-  const previa = valor && /^\d{1,13}(\.\d{1,2})?$/.test(valor) ? `Será gravado ${formatarReais(valor)}.` : null
-
   function salvar(evento: FormEvent) {
     evento.preventDefault()
     aoComecar()
@@ -311,7 +270,7 @@ function Formulario(props: PropsDoFormulario) {
         descricao: campos.descricao,
         categoriaId: campos.categoriaId ? Number(campos.categoriaId) : null,
         formaPagamentoId: campos.formaPagamentoId ? Number(campos.formaPagamentoId) : null,
-        valor,
+        valor: valorParaEnvio(campos.valor),
         observacao: campos.observacao,
       }
       const salvo = editando
@@ -346,7 +305,7 @@ function Formulario(props: PropsDoFormulario) {
         <Selecao
           rotulo="Categoria"
           value={campos.categoriaId}
-          opcoes={oferecidas(categorias, editando?.categoriaId, (c) => `${c.nome} (${TIPOS[c.tipo]})`)}
+          opcoes={opcoesDeCadastro(categorias, editando?.categoriaId, (c) => `${c.nome} (${TIPOS[c.tipo]})`)}
           erro={envio.campos.categoriaId}
           dica={categoria ? `Tipo: ${TIPOS[categoria.tipo]}, definido pela categoria.` : undefined}
           aoMudar={(categoriaId) => mudar({ categoriaId })}
@@ -354,7 +313,7 @@ function Formulario(props: PropsDoFormulario) {
         <Selecao
           rotulo="Forma de pagamento"
           value={campos.formaPagamentoId}
-          opcoes={oferecidas(formas, editando?.formaPagamentoId, (f) => f.nome)}
+          opcoes={opcoesDeCadastro(formas, editando?.formaPagamentoId, (f) => f.nome)}
           erro={envio.campos.formaPagamentoId}
           dica={
             forma?.cartao
@@ -368,7 +327,7 @@ function Formulario(props: PropsDoFormulario) {
           inputMode="decimal"
           value={campos.valor}
           erro={envio.campos.valor}
-          dica={previa ?? 'Por exemplo: 1.234,56.'}
+          dica={dicaDoValor(campos.valor)}
           aoMudar={(valor) => mudar({ valor })}
         />
         <AreaDeTexto

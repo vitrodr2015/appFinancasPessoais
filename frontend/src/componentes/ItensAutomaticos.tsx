@@ -1,0 +1,42 @@
+import { formatarData, formatarReais } from '../formatos'
+import { TIPOS, type ItemAutomatico } from '../lancamento'
+
+/** LAN-06: os fixos e as parcelas incluídos no mês. */
+export function ItensAutomaticos({ itens }: { itens: ItemAutomatico[] }) {
+  return (
+    <section aria-labelledby="titulo-automaticos">
+      <h2 id="titulo-automaticos">Fixos e parcelas do mês</h2>
+      {itens.length === 0 ? (
+        <p className="cartao vazio">
+          Nenhum fixo ou parcela conta neste mês. O que for trocado por um lançamento também não aparece aqui.
+        </p>
+      ) : (
+        <ul className="lista">
+          {itens.map((item) => (
+            <li key={`${item.origem}-${item.origemId}-${item.data}`} className="cartao">
+              <div className="titulo-item">
+                <strong>{item.descricao}</strong>
+                <span className="selo">{item.origem === 'FIXO' ? 'Fixo' : 'Parcela'}</span>
+                {item.atrasada && <span className="selo atraso">Atrasada</span>}
+                <small>
+                  {item.categoria} ({TIPOS[item.tipo]}) · {item.formaPagamento}
+                </small>
+                <small>{quando(item)}</small>
+              </div>
+              <span className="valor">{formatarReais(item.valor)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function quando({ origem, data, faturaVenceEm }: ItemAutomatico) {
+  if (origem === 'PARCELA') {
+    return faturaVenceEm ? `Na fatura que vence em ${formatarData(data)}` : `Vence em ${formatarData(data)}`
+  }
+  return faturaVenceEm
+    ? `Dia ${formatarData(data)}, na fatura que vence em ${formatarData(faturaVenceEm)}`
+    : `Dia ${formatarData(data)}`
+}
