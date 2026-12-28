@@ -1,0 +1,48 @@
+# Todo valor que muda de máquina para máquina vem de variável de ambiente.
+# Ao rodar na pasta backend, o arquivo ../.env também é lido (variáveis de ambiente têm prioridade).
+spring:
+  config:
+    import: "optional:file:${APP_ARQUIVO_ENV:../.env}[.properties]"
+  application:
+    name: financas
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORTA:3306}/${MYSQL_BANCO:financas}
+    username: ${MYSQL_USUARIO:financas}
+    password: ${MYSQL_SENHA:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORTA:1025}
+    username: ${SMTP_USUARIO:}
+    password: ${SMTP_SENHA:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
+server:
+  port: ${SERVIDOR_PORTA:8080}
+
+app:
+  jwt:
+    segredo: ${APP_JWT_SEGREDO:}
+    validade: ${APP_JWT_VALIDADE:PT8H}
+  recuperacao:
+    validade: ${APP_RECUPERACAO_VALIDADE:PT1H}
+  url-do-site: ${APP_URL:http://localhost:5173}
+  remetente: ${APP_EMAIL_REMETENTE:nao-responda@financas.local}
+  fuso: ${APP_FUSO:America/Sao_Paulo}
