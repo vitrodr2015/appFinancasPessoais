@@ -1,6 +1,7 @@
 package br.com.financas.formapagamento;
 
 import br.com.financas.comum.Nomes;
+import br.com.financas.fatura.DiasDoCartao;
 import br.com.financas.fatura.RegraDeFatura;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -49,6 +50,11 @@ public class FormaPagamento {
         this.cartao = false;
         this.diaFechamento = null;
         this.diaVencimento = null;
+    }
+
+    /** {@code null} fora do cartão. */
+    public DiasDoCartao diasDoCartao() {
+        return cartao ? new DiasDoCartao(diaFechamento, diaVencimento) : null;
     }
 
     /** RN02: quando vence a fatura de uma compra feita nesta data. {@code null} fora do cartão. */

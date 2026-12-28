@@ -5,7 +5,7 @@ import java.time.YearMonth;
 
 /**
  * RN02, a regra da fatura do cartão, sem nada de banco ou de tela. O gasto conta no mês do vencimento
- * devolvido. Lançamentos usam hoje; fixos e parcelas usarão a mesma conta.
+ * devolvido. Vale para lançamentos, fixos e parcelas.
  */
 public final class RegraDeFatura {
 
