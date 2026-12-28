@@ -6,7 +6,6 @@ import br.com.financas.apoio.TesteDeIntegracao;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
-import java.util.List;
 import java.util.Map;
 import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
@@ -172,7 +171,7 @@ class AutenticacaoTest extends TesteDeIntegracao {
         assertThat(delete("/api/v1/categorias", ana).status()).isEqualTo(405);
         assertThat(get("/api/v1/categorias/abc", ana).status()).isEqualTo(400);
         assertThat(get("/api/v1/categorias/99999999999999999999", ana).status()).isEqualTo(400);
-        assertThat(List.of(get("/api/v1/nao-existe", ana).mensagem())).allMatch(m -> !m.isBlank());
+        assertThat(get("/api/v1/nao-existe", ana).mensagem()).isNotBlank();
     }
 
     private static NimbusJwtEncoder codificador(String segredo) {

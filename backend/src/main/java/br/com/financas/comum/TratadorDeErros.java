@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.DatabindException;
 
 @RestControllerAdvice
 public class TratadorDeErros extends ResponseEntityExceptionHandler {
@@ -74,11 +73,8 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     }
 
     private static String campoComErro(Throwable causa) {
-        if (causa instanceof DatabindException || causa instanceof JacksonException) {
-            var caminho = ((JacksonException) causa).getPath();
-            if (!caminho.isEmpty()) {
-                return caminho.getFirst().getPropertyName();
-            }
+        if (causa instanceof JacksonException jackson && !jackson.getPath().isEmpty()) {
+            return jackson.getPath().getFirst().getPropertyName();
         }
         return null;
     }
