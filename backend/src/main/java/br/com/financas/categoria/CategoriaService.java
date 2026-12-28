@@ -15,8 +15,11 @@ public class CategoriaService implements DadosDoUsuario {
 
     private final CategoriaRepository categorias;
 
-    CategoriaService(CategoriaRepository categorias) {
+    private final List<UsoDeCategoria> usos;
+
+    CategoriaService(CategoriaRepository categorias, List<UsoDeCategoria> usos) {
         this.categorias = categorias;
+        this.usos = usos;
     }
 
     @Transactional(readOnly = true)
@@ -36,7 +39,12 @@ public class CategoriaService implements DadosDoUsuario {
     }
 
     Categoria editar(Long usuarioId, Long id, CategoriaController.Pedido pedido) {
-        Categoria categoria = consultar(usuarioId, id);
+        Categoria categoria = categorias.travar(id, usuarioId).orElseThrow(ErroDaApi::naoEncontrado);
+        // mudar o tipo de uma categoria usada reescreveria o histórico (RN01)
+        if (pedido.tipo() != categoria.getTipo() && usos.stream().anyMatch(u -> u.usaCategoria(usuarioId, id))) {
+            throw ErroDaApi.conflitoNoCampo("tipo",
+                    "Esta categoria já foi usada e o tipo não pode mudar. Crie outra categoria com o tipo desejado.");
+        }
         categoria.preencher(pedido.nome(), pedido.tipo(), pedido.natureza(), pedido.peso());
         return gravar(categoria);
     }

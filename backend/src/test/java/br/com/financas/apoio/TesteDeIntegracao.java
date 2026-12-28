@@ -113,7 +113,7 @@ public abstract class TesteDeIntegracao {
             pedido.contentType(MediaType.APPLICATION_JSON).content(corpo.getBytes(StandardCharsets.UTF_8));
         }
         // o MockMvc não preenche o servletPath sozinho, e o filtro de segurança o usa
-        pedido.servletPath(caminho);
+        pedido.servletPath(URI.create(caminho).getPath());
         try {
             var resposta = mvc.perform(pedido).andReturn().getResponse();
             String texto = resposta.getContentAsString(StandardCharsets.UTF_8);

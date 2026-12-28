@@ -19,9 +19,14 @@ class ExclusaoDeContaTest extends TesteDeIntegracao {
     /** Cria pelo menos uma linha em cada tabela. Tabela nova precisa entrar aqui. */
     private Pessoa pessoaComTudo() {
         Pessoa p = novaPessoa();
-        assertThat(post("/api/v1/categorias", p,
-                Map.of("nome", "Mercado", "tipo", "DESPESA", "natureza", "VARIAVEL")).status()).isEqualTo(201);
-        assertThat(post("/api/v1/formas-pagamento", p, Map.of("nome", "Pix")).status()).isEqualTo(201);
+        var categoria = post("/api/v1/categorias", p,
+                Map.of("nome", "Mercado", "tipo", "DESPESA", "natureza", "VARIAVEL"));
+        assertThat(categoria.status()).isEqualTo(201);
+        var forma = post("/api/v1/formas-pagamento", p, Map.of("nome", "Pix"));
+        assertThat(forma.status()).isEqualTo(201);
+        assertThat(post("/api/v1/lancamentos", p, Map.of("data", "2027-03-10", "descricao", "Compra",
+                "categoriaId", categoria.corpo().path("id").asLong(),
+                "formaPagamentoId", forma.corpo().path("id").asLong(), "valor", "10.00")).status()).isEqualTo(201);
         post("/api/v1/auth/recuperar-senha", null, Map.of("email", p.email()));
         esperarEmails();
         return p;
