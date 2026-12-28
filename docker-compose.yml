@@ -1,0 +1,28 @@
+# Banco e servidor de e-mail para desenvolvimento. Os valores vêm do arquivo .env.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_BANCO:-financas}
+      MYSQL_USER: ${MYSQL_USUARIO:-financas}
+      MYSQL_PASSWORD: ${MYSQL_SENHA:?defina MYSQL_SENHA no arquivo .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:${MYSQL_PORTA:-3306}:3306"
+    volumes:
+      - dados-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  # Servidor de e-mail de mentira: nada é entregue de verdade; leia em http://localhost:8025
+  email:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:${SMTP_PORTA:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_PORTA_WEB:-8025}:8025"
+
+volumes:
+  dados-mysql:
