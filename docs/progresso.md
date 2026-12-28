@@ -4,7 +4,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 
 | Entrega | Conteúdo | Estado | Rodadas de ajuste | Aprovada em |
 | --- | --- | --- | --- | --- |
-| 1 | Autenticação, categorias, formas de pagamento e configurações | não iniciada | 0 | |
+| 1 | Autenticação, categorias, formas de pagamento e configurações | em desenvolvimento | 0 | |
 | 2 | Lançamentos e resumo do mês | não iniciada | 0 | |
 | 3 | Cartões e regra de fatura | não iniciada | 0 | |
 | 4 | Fixos e parcelamentos | não iniciada | 0 | |
@@ -27,7 +27,15 @@ Item `não liberado` não é construído.
 
 ## Decisões tomadas sem o Vitor
 
-Nenhuma.
+Entrega 1 (28/12/2026), todas fáceis de mudar:
+
+- Nomes de categoria e de forma de pagamento são únicos por usuário, ignorando maiúsculas, acentos e espaços extras (mesma comparação de RN04).
+- Peso da categoria (CAD-07) é um inteiro de 0 a 1000, padrão 1.
+- Limite de atenção (CAD-05) é um inteiro de 1 a 100.
+- Ano inicial (CAD-06) começa no ano atual; a lista tem 36 meses a partir de janeiro dele.
+- Cartão (indicador, fechamento e vencimento) fica para a entrega 3, junto de CAD-03.
+- CAD-08: como ainda não há lançamentos, o bloqueio é garantido por chave estrangeira no banco e testado com uso simulado. As entregas 2 a 5 precisam conferir de novo com uso real.
+- Excluir a conta (RT08) pede a senha.
 
 ## Depende do Vitor
 
