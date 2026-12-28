@@ -1,0 +1,77 @@
+package br.com.financas.auth;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import br.com.financas.apoio.TesteDeIntegracao;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
+
+/** RT08. */
+class ExclusaoDeContaTest extends TesteDeIntegracao {
+
+    private int excluir(Pessoa p, String senha) {
+        return chamar(HttpMethod.DELETE, "/api/v1/auth/conta", p.token(),
+                json.writeValueAsString(Map.of("senha", senha))).status();
+    }
+
+    /** Cria pelo menos uma linha em cada tabela. Tabela nova precisa entrar aqui. */
+    private Pessoa pessoaComTudo() {
+        Pessoa p = novaPessoa();
+        assertThat(post("/api/v1/categorias", p,
+                Map.of("nome", "Mercado", "tipo", "DESPESA", "natureza", "VARIAVEL")).status()).isEqualTo(201);
+        assertThat(post("/api/v1/formas-pagamento", p, Map.of("nome", "Pix")).status()).isEqualTo(201);
+        post("/api/v1/auth/recuperar-senha", null, Map.of("email", p.email()));
+        esperarEmails();
+        return p;
+    }
+
+    private List<String> tabelas() {
+        return jdbc.queryForList("""
+                SELECT table_name FROM information_schema.tables
+                WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'
+                  AND table_name NOT IN ('usuario', 'flyway_schema_history')
+                """, String.class);
+    }
+
+    private long linhas(String tabela, long usuarioId) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM " + tabela + " WHERE usuario_id = ?", Long.class, usuarioId);
+    }
+
+    @Test
+    void senhaErradaOuAusenteNaoApagaNada() {
+        Pessoa ana = pessoaComTudo();
+        assertThat(excluir(ana, "senha-errada")).isEqualTo(400);
+        assertThat(excluir(ana, "")).isEqualTo(400);
+        assertThat(chamar(HttpMethod.DELETE, "/api/v1/auth/conta", ana.token(), null).status()).isEqualTo(400);
+        assertThat(get("/api/v1/categorias", ana).corpo().size()).isEqualTo(1);
+    }
+
+    @Test
+    void naoSobraNenhumDadoDoUsuarioENadaDosOutrosMuda() {
+        Pessoa ana = pessoaComTudo();
+        Pessoa bruno = pessoaComTudo();
+        for (String tabela : tabelas()) {
+            assertThat(linhas(tabela, ana.id()))
+                    .as("a tabela %s precisa de usuario_id e de um registro em pessoaComTudo()", tabela)
+                    .isPositive();
+        }
+
+        assertThat(excluir(ana, SENHA)).isEqualTo(204);
+
+        for (String tabela : tabelas()) {
+            assertThat(linhas(tabela, ana.id())).as(tabela).isZero();
+            assertThat(linhas(tabela, bruno.id())).as(tabela).isPositive();
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM usuario WHERE id = ?", Long.class, ana.id())).isZero();
+        assertThat(get("/api/v1/categorias", ana).status()).isEqualTo(401);
+        assertThat(post("/api/v1/auth/entrar", null, Map.of("email", ana.email(), "senha", SENHA)).status())
+                .isEqualTo(401);
+
+        var nova = post("/api/v1/auth/cadastro", null, Map.of("nome", "Ana", "email", ana.email(), "senha", SENHA));
+        assertThat(nova.status()).isEqualTo(201);
+        assertThat(chamar(HttpMethod.GET, "/api/v1/categorias", nova.corpo().path("token").asString(), null)
+                .corpo().size()).isZero();
+    }
+}
