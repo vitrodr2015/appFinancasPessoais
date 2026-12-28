@@ -5,7 +5,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | Entrega | Conteúdo | Estado | Rodadas de ajuste | Aprovada em |
 | --- | --- | --- | --- | --- |
 | 1 | Autenticação, categorias, formas de pagamento e configurações | aprovada | 0 | 28/12/2026 |
-| 2 | Lançamentos e resumo do mês | em desenvolvimento | 0 | |
+| 2 | Lançamentos e resumo do mês | aprovada | 0 | 28/12/2026 |
 | 3 | Cartões e regra de fatura | não iniciada | 0 | |
 | 4 | Fixos e parcelamentos | não iniciada | 0 | |
 | 5 | Metas, reserva e conferência | não iniciada | 0 | |
@@ -75,4 +75,15 @@ Uma entrada por validação: data, entrega, o que foi testado, falhas devolvidas
 - B04: sem `APP_JWT_SEGREDO` o servidor não sobe e informa a variável.
 - Nenhuma regra RN com cálculo nesta entrega. O desenvolvedor informou que só o teste de comparação de nomes foi escrito antes do código.
 - Não testado: execução no Windows (PowerShell, `mvnw.cmd`, Git Bash); envio por um SMTP real com autenticação e STARTTLS.
+- Falhas devolvidas: nenhuma.
+
+### 28/12/2026, entrega 2: aprovada na primeira validação
+
+- Diff lido (backend, telas, testes): consultas filtradas pelo usuário; categoria e forma procuradas só entre as do usuário; nenhum teste removido, pulado ou afrouxado.
+- `bash scripts/verificar.sh`: código 0. Frontend 23 testes, Playwright 8 em 390 e 1280 px.
+- API: 173 verificações dos casos A a H, com conferência no banco, sem falha e sem erro no log.
+- Telas: 100 verificações em 390 e 1280 px, capturas olhadas, console sem erros inesperados.
+- RN08 à mão: 5.000 − 3.200 − (500 − 100) = 1.400. RN07: guardar 500 não muda despesas nem receitas. RN01: tipo enviado pelo cliente é ignorado.
+- Aceito: o campo de data é o nativo do navegador e segue o idioma dele (no Chromium em inglês aparece mm/dd/aaaa); as listas mostram dd/mm/aaaa. "1.234" digitado vale mil duzentos e trinta e quatro, e a tela mostra o que será gravado.
+- Não testado: campo de data num navegador em português; Windows.
 - Falhas devolvidas: nenhuma.

@@ -118,11 +118,11 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 
 ### Lançamentos
 
-- [ ] **LAN-01** Cadastrar, editar e excluir lançamento com data, descrição, categoria, forma de pagamento, valor e observação
-- [ ] **LAN-02** Definir o tipo automaticamente pela categoria (RN01)
-- [ ] **LAN-03** Validar campos obrigatórios e valor maior que zero, com aviso no próprio lançamento
+- [x] **LAN-01** Cadastrar, editar e excluir lançamento com data, descrição, categoria, forma de pagamento, valor e observação
+- [x] **LAN-02** Definir o tipo automaticamente pela categoria (RN01)
+- [x] **LAN-03** Validar campos obrigatórios e valor maior que zero, com aviso no próprio lançamento
 - [ ] **LAN-04** Mostrar em que mês ou fatura o lançamento entra (RN02)
-- [ ] **LAN-05** Totalizar por categoria e por forma de pagamento ou cartão
+- [x] **LAN-05** Totalizar por categoria e por forma de pagamento ou cartão
 - [ ] **LAN-06** Listar os fixos e as parcelas incluídos automaticamente no mês
 
 ### Fixos
@@ -157,17 +157,17 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 
 ### Visão geral
 
-- [ ] **VIS-01** Selecionar o mês, com o atual como padrão
-- [ ] **VIS-02** Mostrar cartões de receitas, despesas, saldo após a reserva e reserva do mês (RN08)
+- [x] **VIS-01** Selecionar o mês, com o atual como padrão
+- [x] **VIS-02** Mostrar cartões de receitas, despesas, saldo após a reserva e reserva do mês (RN08)
 - [ ] **VIS-03** Mostrar a variação de receitas e despesas em relação ao mês anterior
 - [ ] **VIS-04** Mostrar gráfico de receitas e despesas ao longo dos meses
 - [ ] **VIS-05** Mostrar despesas por categoria
 - [ ] **VIS-06** Mostrar indicadores da meta de gastos, da reserva de emergência e das metas por categoria
 - [ ] **VIS-07** Comparar meta e realizado dos gastos fixos e variáveis
-- [ ] **VIS-08** Mostrar lançamentos recentes e resumo do mês
+- [x] **VIS-08** Mostrar lançamentos recentes e resumo do mês
 - [ ] **VIS-09** Mostrar a dívida parcelada: saldo, parcelas restantes, data de quitação e parcelas dos próximos 12 meses
 - [ ] **VIS-10** Mostrar avisos de dados de exemplo e de primeiro uso
-- [ ] **VIS-11** Oferecer atalho para novo lançamento
+- [x] **VIS-11** Oferecer atalho para novo lançamento
 
 ### Relatórios
 
