@@ -3,9 +3,10 @@
 Controle financeiro pessoal: site em React e API em Spring Boot com MySQL.
 O que o app deve fazer está em [`docs/requisitos.md`](docs/requisitos.md).
 
-Pronto até agora (entregas 1 a 3): criar conta, entrar, recuperar a senha, categorias, formas de pagamento,
-cartões, configurações, exclusão da conta, lançamentos com totais por categoria e forma de pagamento, e a visão
-geral do mês (receitas, despesas, saldo após a reserva, reserva do mês, faturas e lançamentos recentes).
+Pronto até agora (entregas 1 a 4): criar conta, entrar, recuperar a senha, categorias, formas de pagamento,
+cartões, configurações, exclusão da conta, lançamentos com totais por categoria e forma de pagamento, fixos,
+parcelamentos e a visão geral do mês (receitas, despesas, saldo após a reserva, reserva do mês, faturas, fixos e
+parcelas do mês, dívida parcelada e lançamentos recentes).
 
 ## Cartões e fatura
 
@@ -18,6 +19,19 @@ Em **Formas de pagamento**, marque "É um cartão de crédito" e informe os dias
 - A fatura nunca é gravada: mudar os dias do cartão (ou transformar a forma em cartão, ou o contrário) recalcula
   todos os meses, inclusive os passados.
 - O total da fatura soma só as despesas. Cartão desativado aparece apenas nos meses em que tem lançamento.
+
+## Fixos e parcelamentos
+
+- **Fixos**: receita ou despesa mensal, do mês de início até o de fim (opcional). Dia que não existe no mês vale
+  como o último. Em cartão, cada ocorrência segue a regra da fatura e conta no mês do vencimento.
+- **Parcelamentos**: só despesas, com o valor de cada parcela e de 1 a 60 parcelas. No cartão, a data é a da
+  compra; nas outras formas, a do primeiro vencimento. "Já pagas" é uma quantidade: valem as primeiras. Vencida
+  antes de hoje e não paga aparece como atrasada, e continua no mês do vencimento.
+- **Trocar por lançamento**: um lançamento cuja descrição é o nome do fixo, ou "nome 7/12" no caso da parcela, e
+  que conta no mesmo mês, fica no lugar dele. Maiúsculas, acentos e espaços extras são ignorados. Isso não marca a
+  parcela como paga.
+- Ocorrências, parcelas, saldo e dívida nunca são gravados: mudar o fixo, o contrato ou o cartão recalcula todos
+  os meses, inclusive os passados.
 
 ## Rodar no Windows
 
@@ -135,10 +149,20 @@ Base `/api/v1`. Fora as quatro rotas marcadas como abertas, todas pedem `Authori
 | `PATCH /formas-pagamento/{id}/situacao` | `{ativa}` | |
 | `GET`, `PUT /configuracoes` | `{limiteAtencao, anoInicial}` | `{limiteAtencao, anoInicial, meses: [{valor, rotulo}]}` |
 | `GET /meses` | | `{hoje, atual, meses: [{valor, rotulo}]}`: os 36 meses da configuração, mais o atual |
-| `GET /lancamentos?mes=AAAA-MM` | | `{mes, lancamentos, porCategoria, porFormaPagamento}` dos que **contam** no mês |
+| `GET /lancamentos?mes=AAAA-MM` | | `{mes, lancamentos, automaticos, porCategoria, porFormaPagamento}` do que **conta** no mês; os totais incluem os automáticos |
 | `POST /lancamentos` | `{data, descricao, categoriaId, formaPagamentoId, valor, observacao?}` | 201 lançamento |
 | `GET`, `PUT`, `DELETE /lancamentos/{id}` | idem no `PUT` | `{id, data, descricao, categoriaId, categoria, formaPagamentoId, formaPagamento, tipo, valor, observacao, faturaVenceEm, contaEm}` |
-| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, faturas}` (5 mais novos; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
+| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, automaticos, faturas, divida}` (`quantidade` e `recentes`, 5 mais novos, só de lançamentos; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
+| `GET /fixos?mes=AAAA-MM` | | `{mes, fixos}`; cada um com `noMes: {situacao, data, faturaVenceEm, contaEm}` |
+| `POST /fixos` | `{nome, categoriaId, formaPagamentoId, valor, dia, inicio, fim?}` | 201 fixo |
+| `GET`, `PUT`, `DELETE /fixos/{id}` | idem no `PUT` | |
+| `GET`, `POST /parcelamentos` | `{nome, categoriaId, formaPagamentoId, valorParcela, quantidade, data, jaPagas}` | contrato com `vencidas, atrasadas, restantes, saldo, quitacao, proxima, parcelas` |
+| `GET`, `PUT`, `DELETE /parcelamentos/{id}` | idem no `PUT` | |
+
+`inicio` e `fim` são `AAAA-MM`. `situacao` (da ocorrência gerada no mês consultado): `CONTA`, `TROCADO`,
+`FATURA_SEGUINTE` ou `FORA_DO_PERIODO`. `automaticos`: `{origem (FIXO ou PARCELA), origemId, descricao, data,
+categoria, formaPagamento, tipo, valor, faturaVenceEm, contaEm, atrasada}`. `divida` é sempre a partir de hoje:
+`{contratos, parcelasRestantes, atrasadas, saldo, quitacao, meses}`, com os 12 meses a partir do atual.
 
 Os dias do cartão são inteiros, obrigatórios com `cartao: true` e ignorados com `false`. No `PUT`, sem o campo
 `cartao` o cadastro do cartão não muda. O sexto cartão é recusado (409). `contaEm` é `AAAA-MM` e
@@ -160,3 +184,6 @@ Todo módulo novo que grave dados de usuário precisa de uma tabela com `usuario
 `DadosDoUsuario` (para a exclusão da conta) e entrar em `ExclusaoDeContaTest`, que falha se faltar.
 Tabelas que usam categoria ou forma de pagamento devem ter chave estrangeira sem `ON DELETE CASCADE`,
 o que mantém o bloqueio de exclusão (CAD-08).
+
+O que conta em um mês (lançamentos, fixos e parcelas, já sem os trocados) é montado só em
+`mes/MontadorDoMes`; quem precisar de totais do mês deve partir dele.
