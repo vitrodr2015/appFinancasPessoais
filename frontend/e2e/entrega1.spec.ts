@@ -93,7 +93,9 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Configurações' }).click()
   await expect(page.getByLabel('Limite de atenção da meta (%)')).toHaveValue('85')
-  await expect(page.getByLabel('Ano inicial')).toHaveValue(String(new Date().getFullYear()))
+  // o ano é o do fuso do app, que na virada do ano difere do UTC
+  const ano = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(new Date())
+  await expect(page.getByLabel('Ano inicial')).toHaveValue(ano)
   await page.getByLabel('Limite de atenção da meta (%)').fill('101')
   await page.getByRole('button', { name: 'Salvar' }).click()
   await expect(page.getByLabel('Limite de atenção da meta (%)')).toHaveAccessibleDescription(/de 1 a 100\./)

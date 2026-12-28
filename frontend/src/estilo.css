@@ -60,9 +60,10 @@ main {
 }
 
 .quem {
-  margin-left: auto;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: right;
   color: var(--suave);
-  max-width: 10rem;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
