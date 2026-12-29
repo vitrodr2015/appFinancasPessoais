@@ -41,6 +41,16 @@ public class LancamentoService implements DadosDoUsuario, UsoDeCategoria {
                 .toList();
     }
 
+    /** CON-04: os lançamentos de Guardar e Retirar que contam até o fim do mês. */
+    @Transactional(readOnly = true)
+    public List<LancamentoDto> daReservaAte(Long usuarioId, YearMonth mes) {
+        // nada conta antes da própria data, então a busca pode parar no fim do mês
+        return lancamentos.daReservaAte(usuarioId, mes.atEndOfMonth()).stream()
+                .map(LancamentoDto::de)
+                .filter(l -> !l.contaEm().isAfter(mes))
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     LancamentoDto consultar(Long usuarioId, Long id) {
         return LancamentoDto.de(buscar(usuarioId, id));

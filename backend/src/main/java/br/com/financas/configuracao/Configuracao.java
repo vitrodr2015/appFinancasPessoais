@@ -27,7 +27,7 @@ public class Configuracao {
         this.anoInicial = anoInicial;
     }
 
-    int getLimiteAtencao() {
+    public int getLimiteAtencao() {
         return limiteAtencao;
     }
 

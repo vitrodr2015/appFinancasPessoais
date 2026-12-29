@@ -18,6 +18,14 @@ interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
     List<Lancamento> entreDatas(@Param("usuarioId") Long usuarioId, @Param("inicio") LocalDate inicio,
             @Param("fim") LocalDate fim);
 
+    /** Guardar e retirar até a data, para o saldo da reserva. */
+    @Query("""
+            select l from Lancamento l join fetch l.categoria c join fetch l.formaPagamento
+            where l.usuarioId = :usuarioId and l.data <= :fim
+              and c.tipo in (br.com.financas.categoria.TipoCategoria.GUARDAR,
+                             br.com.financas.categoria.TipoCategoria.RETIRAR)""")
+    List<Lancamento> daReservaAte(@Param("usuarioId") Long usuarioId, @Param("fim") LocalDate fim);
+
     Optional<Lancamento> findByIdAndUsuarioId(Long id, Long usuarioId);
 
     boolean existsByUsuarioIdAndCategoriaId(Long usuarioId, Long categoriaId);
