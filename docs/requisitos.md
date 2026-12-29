@@ -139,21 +139,21 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 
 ### Metas
 
-- [ ] **MET-01** Informar renda, valor a guardar e valor já guardado
-- [ ] **MET-02** Guardar valor fixo ou percentual
-- [ ] **MET-03** Escolher o modo “contas primeiro” ou “reserva primeiro” (RN10)
-- [ ] **MET-04** Definir a reserva ideal em meses de despesa (RN12)
-- [ ] **MET-05** Sugerir meta por categoria e por mês, com edição manual (RN11)
-- [ ] **MET-06** Totalizar metas por mês e por ano
-- [ ] **MET-07** Mostrar as parcelas já comprometidas em cada mês
+- [x] **MET-01** Informar renda, valor a guardar e valor já guardado
+- [x] **MET-02** Guardar valor fixo ou percentual
+- [x] **MET-03** Escolher o modo “contas primeiro” ou “reserva primeiro” (RN10)
+- [x] **MET-04** Definir a reserva ideal em meses de despesa (RN12)
+- [x] **MET-05** Sugerir meta por categoria e por mês, com edição manual (RN11)
+- [x] **MET-06** Totalizar metas por mês e por ano
+- [x] **MET-07** Mostrar as parcelas já comprometidas em cada mês
 
 ### Conferência
 
-- [ ] **CON-01** Verificar se renda, reserva e metas fecham, com mensagem que explique a diferença
-- [ ] **CON-02** Mostrar por categoria a meta, a média de 3 meses, o realizado, o percentual e o estado (RN13)
-- [ ] **CON-03** Mostrar quanto de cada meta está tomado por parcelas e quanto está livre
-- [ ] **CON-04** Mostrar da reserva a meta, o valor guardado, quanto falta, os meses para completar, a previsão e a cobertura em meses
-- [ ] **CON-05** Comparar meta e realizado dos gastos fixos e variáveis
+- [x] **CON-01** Verificar se renda, reserva e metas fecham, com mensagem que explique a diferença
+- [x] **CON-02** Mostrar por categoria a meta, a média de 3 meses, o realizado, o percentual e o estado (RN13)
+- [x] **CON-03** Mostrar quanto de cada meta está tomado por parcelas e quanto está livre
+- [x] **CON-04** Mostrar da reserva a meta, o valor guardado, quanto falta, os meses para completar, a previsão e a cobertura em meses
+- [x] **CON-05** Comparar meta e realizado dos gastos fixos e variáveis
 
 ### Visão geral
 

@@ -8,7 +8,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | 2 | Lançamentos e resumo do mês | aprovada | 0 | 28/12/2026 |
 | 3 | Cartões e regra de fatura | aprovada | 0 | 28/12/2026 |
 | 4 | Fixos e parcelamentos | aprovada | 0 | 28/12/2026 |
-| 5 | Metas, reserva e conferência | em desenvolvimento | 0 | |
+| 5 | Metas, reserva e conferência | aprovada | 0 | 28/12/2026 |
 | 6 | Painel, relatórios anuais e ajuda | não iniciada | 0 | |
 
 ## Itens marcados (proposta) nos requisitos
@@ -61,6 +61,18 @@ Entrega 4:
 - Um lançamento com o nome de um fixo ou de uma parcela troca todos os itens com esse nome no mês em que conta, e não marca a parcela como paga.
 - Em cartão pode haver duas ocorrências do mesmo fixo numa fatura (fecha dia 31, vence dia 10); segue a RN02.
 - Dívida (VIS-09) é sempre a partir de hoje; os 12 meses somam as não pagas, e as atrasadas de meses passados entram só no saldo.
+
+Entrega 5:
+
+- Renda, sobra e parcelas do mês usam o valor que de fato conta: se um lançamento trocou um fixo ou uma parcela, vale o do lançamento, com a categoria dele.
+- A meta sugerida é calculada na consulta e só a editada é gravada; dá para voltar à sugerida. A divisão fecha exatamente no disponível (maiores restos), e só categorias ativas recebem parte.
+- A média de RN12 usa, entre os 3 meses anteriores, só os que têm despesa; sem nenhum, mostra "—".
+- Guardado = já guardado + guardar − retirar até o mês selecionado. Meses para completar arredonda para cima.
+- Plano começa zerado, com 6 meses (de 1 a 60).
+
+Entrega 6 (antes de delegar):
+
+- Dados de exemplo (RN14 e VIS-10): são opcionais, criados por um botão no primeiro uso, marcados como exemplo, fora de todo cálculo e removidos de uma vez. Conta nova não os recebe sozinha.
 
 ## Depende do Vitor
 
@@ -122,4 +134,15 @@ Uma entrada por validação: data, entrega, o que foi testado, falhas devolvidas
 - Telas: fixos, parcelamentos, lista do mês e dívida em 390 e 1280 px, com erro e carregando nas telas novas; roteiros das entregas 2 e 3 repetidos; console limpo.
 - À mão: RN16, 12 parcelas de 200 com 5 pagas = saldo 1.400; RN03, dia 31 cai em 28/02/2027 e 30/04/2027; RN04, "Água" 150 trocada por "agua" 172 conta 172.
 - Não testado: Windows; campo de mês em Firefox e Safari.
+- Falhas devolvidas: nenhuma.
+
+### 29/12/2026, entrega 5: aprovada na primeira validação
+
+- Diff lido (backend, telas, testes): filtro por usuário em todas as consultas; só metas editadas e o plano são gravados; nenhum teste removido, pulado ou afrouxado.
+- `bash scripts/verificar.sh`: código 0. Frontend 25 testes, Playwright 14 em 390 e 1280 px.
+- API: 135 verificações com os exemplos de RN09 a RN13, conta à mão de CON-02 a CON-05, isolamento, exclusão e envios simultâneos (sem erro 500). Entregas 2 (177), 3 (163) e 4 (177) repetidas, sem falha.
+- Telas: metas e conferência em 390 e 1280 px (54 verificações), ano de metas e parcelas conferido à parte, roteiros anteriores repetidos, console limpo.
+- À mão: RN09 usa 5.000 do salário fixo e não os 4.500 informados; RN10 500 e 200; RN11 2.000, 1.500 e 1.000; RN12 6 × 3.000 = 18.000; RN13 850 Dentro, 851 e 1.000 Atenção, 1.001 Estourou.
+- Pendência passada à entrega 6: o teste de tela da entrega 4 preenche "Nome" logo após navegar e pode falhar por corrida.
+- Não testado: Windows; navegadores além do Chromium.
 - Falhas devolvidas: nenhuma.
