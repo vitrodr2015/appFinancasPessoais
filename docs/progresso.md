@@ -8,7 +8,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | 2 | Lançamentos e resumo do mês | aprovada | 0 | 28/12/2026 |
 | 3 | Cartões e regra de fatura | aprovada | 0 | 28/12/2026 |
 | 4 | Fixos e parcelamentos | aprovada | 0 | 28/12/2026 |
-| 5 | Metas, reserva e conferência | não iniciada | 0 | |
+| 5 | Metas, reserva e conferência | em desenvolvimento | 0 | |
 | 6 | Painel, relatórios anuais e ajuda | não iniciada | 0 | |
 
 ## Itens marcados (proposta) nos requisitos
