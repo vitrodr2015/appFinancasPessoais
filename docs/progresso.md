@@ -9,7 +9,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | 3 | Cartões e regra de fatura | aprovada | 0 | 28/12/2026 |
 | 4 | Fixos e parcelamentos | aprovada | 0 | 28/12/2026 |
 | 5 | Metas, reserva e conferência | aprovada | 0 | 28/12/2026 |
-| 6 | Painel, relatórios anuais e ajuda | em desenvolvimento | 0 | |
+| 6 | Painel, relatórios anuais e ajuda | aprovada | 0 | 29/12/2026 |
 
 ## Itens marcados (proposta) nos requisitos
 
@@ -73,20 +73,23 @@ Entrega 5:
 Entrega 6 (antes de delegar):
 
 - Dados de exemplo (RN14 e VIS-10): são opcionais, criados por um botão no primeiro uso, marcados como exemplo, fora de todo cálculo e removidos de uma vez. Conta nova não os recebe sozinha.
+- Primeiro uso é não ter categoria nem forma de pagamento própria. O aviso aparece na Visão geral; a conta nova continua abrindo em Categorias.
+- Exemplo não se edita nem se exclui um a um, nem pode ser usado em registro real; saem todos juntos.
+- Relatórios: percentuais com 1 casa, meses futuros com o previsto, anos conforme a lista de 36 meses.
+- Indicador de meta de gastos: soma das metas contra o realizado das categorias de despesa, com o estado da RN13.
 
 ## Depende do Vitor
 
 - Confirmar os itens da tabela acima.
 - Contratar um serviço de e-mail e informar os dados de SMTP antes de publicar o app.
-- Revisar o texto da política de privacidade antes de abrir o cadastro.
+- Informar o responsável pelo app e um canal de contato: a política de privacidade avisa na tela que ainda faltam. Revisar também o texto dela e o dos termos antes de abrir o cadastro.
 - Consultar o autor da planilha ou um advogado antes de abrir o cadastro ao público.
 - Antes de abrir o cadastro, decidir sobre proteções que os requisitos não pedem e que não existem: limite de tentativas de login e de pedidos de recuperação; "Sair" revogar o token no servidor (hoje ele fica no navegador e vale até expirar).
 - Seguir o README no Windows e dizer se algo falhar: só foi testado no Linux.
 
 ## Pendências para as próximas entregas
 
-- CAD-08: conferir o bloqueio com uso real (lançamentos, fixos, parcelamentos e metas).
-- Toda tabela nova precisa de `usuario_id`, implementar `DadosDoUsuario` e entrar em `ExclusaoDeContaTest` (RT08).
+Nenhuma das anteriores: CAD-08 foi conferido com uso real e as tabelas novas entram na exclusão da conta. As 6 entregas previstas estão aprovadas.
 
 ## Registro
 
@@ -145,4 +148,15 @@ Uma entrada por validação: data, entrega, o que foi testado, falhas devolvidas
 - À mão: RN09 usa 5.000 do salário fixo e não os 4.500 informados; RN10 500 e 200; RN11 2.000, 1.500 e 1.000; RN12 6 × 3.000 = 18.000; RN13 850 Dentro, 851 e 1.000 Atenção, 1.001 Estourou.
 - Pendência passada à entrega 6: o teste de tela da entrega 4 preenche "Nome" logo após navegar e pode falhar por corrida.
 - Não testado: Windows; navegadores além do Chromium.
+- Falhas devolvidas: nenhuma.
+
+### 29/12/2026, entrega 6: aprovada na primeira validação
+
+- Diff lido (servidor, migração V11, telas, textos, testes): consultas novas filtradas pelo usuário; relatórios e gráficos calculados na consulta; nenhum teste removido, pulado ou afrouxado. Os testes de tela antigos passaram a esperar o título da tela antes de preencher, com as mesmas verificações.
+- `bash scripts/verificar.sh`: código 0 em duas execuções seguidas. Playwright 20 em 390 e 1280 px.
+- API: 244 verificações (variação, 12 meses, gráficos iguais à conferência, relatório anual, exemplos, isolamento, 401, exclusão da conta, 8 envios simultâneos de exemplos), sem erro no log. Entregas 2 (177), 3 (163), 4 (177) e 5 (135) repetidas, sem falha.
+- Telas: 86 verificações em 390 e 1280 px (termos e privacidade sem login, primeiro uso, exemplos, painel, relatórios, ajuda), capturas olhadas, console limpo; erro e nova tentativa nos botões de exemplo; nenhum acesso a site externo e nenhum cookie. Roteiros 2 a 5 repetidos: só as 4 diferenças já conhecidas, que são expectativas erradas dos meus roteiros (mensagem genérica de formato no dia do cartão; 3 parcelas atrasadas, e não 2).
+- À mão: total de 2026 = soma dos 12 meses (receitas 15.500, despesas 2.300, reserva −500, saldo 13.700); RN15 (500 − 100) ÷ 5.000 = 8,0%, sem receita "—", retirada maior −90,0%; RN14 usuário com exemplos vê todos os totais em zero.
+- Manual, termos e privacidade conferidos com o que o app faz.
+- Não testado: Windows; navegadores além do Chromium; desempenho com muitos dados (o painel monta cerca de 17 meses por consulta; com poucos dados levou 0,09 s).
 - Falhas devolvidas: nenhuma.

@@ -159,28 +159,28 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 
 - [x] **VIS-01** Selecionar o mês, com o atual como padrão
 - [x] **VIS-02** Mostrar cartões de receitas, despesas, saldo após a reserva e reserva do mês (RN08)
-- [ ] **VIS-03** Mostrar a variação de receitas e despesas em relação ao mês anterior
-- [ ] **VIS-04** Mostrar gráfico de receitas e despesas ao longo dos meses
-- [ ] **VIS-05** Mostrar despesas por categoria
-- [ ] **VIS-06** Mostrar indicadores da meta de gastos, da reserva de emergência e das metas por categoria
-- [ ] **VIS-07** Comparar meta e realizado dos gastos fixos e variáveis
+- [x] **VIS-03** Mostrar a variação de receitas e despesas em relação ao mês anterior
+- [x] **VIS-04** Mostrar gráfico de receitas e despesas ao longo dos meses
+- [x] **VIS-05** Mostrar despesas por categoria
+- [x] **VIS-06** Mostrar indicadores da meta de gastos, da reserva de emergência e das metas por categoria
+- [x] **VIS-07** Comparar meta e realizado dos gastos fixos e variáveis
 - [x] **VIS-08** Mostrar lançamentos recentes e resumo do mês
 - [x] **VIS-09** Mostrar a dívida parcelada: saldo, parcelas restantes, data de quitação e parcelas dos próximos 12 meses
-- [ ] **VIS-10** Mostrar avisos de dados de exemplo e de primeiro uso
+- [x] **VIS-10** Mostrar avisos de dados de exemplo e de primeiro uso
 - [x] **VIS-11** Oferecer atalho para novo lançamento
 
 ### Relatórios
 
-- [ ] **REL-01** Escolher o ano
-- [ ] **REL-02** Mostrar por mês receitas, despesas, saldo, percentual poupado (RN15) e reserva
-- [ ] **REL-03** Mostrar despesas por categoria no ano: realizado, meta e diferença
-- [ ] **REL-04** Comparar meta e realizado dos gastos fixos e variáveis
-- [ ] **REL-05** Mostrar gráficos de receitas e despesas e do saldo da reserva
+- [x] **REL-01** Escolher o ano
+- [x] **REL-02** Mostrar por mês receitas, despesas, saldo, percentual poupado (RN15) e reserva
+- [x] **REL-03** Mostrar despesas por categoria no ano: realizado, meta e diferença
+- [x] **REL-04** Comparar meta e realizado dos gastos fixos e variáveis
+- [x] **REL-05** Mostrar gráficos de receitas e despesas e do saldo da reserva
 
 ### Ajuda e termos de uso
 
-- [ ] **AJU-01** Oferecer manual de uso com texto próprio
-- [ ] **AJU-02** Mostrar os termos de uso do app com texto próprio
+- [x] **AJU-01** Oferecer manual de uso com texto próprio
+- [x] **AJU-02** Mostrar os termos de uso do app com texto próprio
 
 ## Modelo de dados e API
 
