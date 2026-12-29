@@ -1,4 +1,4 @@
-import { criarConta, expect, semRolagemHorizontal, SENHA, test } from './apoio'
+import { abrirTela, criarConta, expect, semRolagemHorizontal, SENHA, test } from './apoio'
 import type { Page } from '@playwright/test'
 
 const EMAILS = `http://127.0.0.1:${process.env.MAILPIT_PORTA_WEB ?? '18025'}/api/v1`
@@ -43,7 +43,7 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
   await page.getByRole('button', { name: 'Reativar Água' }).click()
   await expect(page.getByText('Inativa', { exact: true })).toBeHidden()
 
-  await page.getByRole('link', { name: 'Formas de pagamento' }).click()
+  await abrirTela(page, 'Formas de pagamento')
   await page.getByLabel('Nome').fill('Pix')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByRole('button', { name: 'Editar Pix' })).toBeVisible()
@@ -55,7 +55,7 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Editar Dinheiro' })).toBeHidden()
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Configurações' }).click()
+  await abrirTela(page, 'Configurações')
   await expect(page.getByLabel('Limite de atenção da meta (%)')).toHaveValue('85')
   // o ano é o do fuso do app, que na virada do ano difere do UTC
   const ano = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -120,7 +120,7 @@ test('recupera a senha pelo e-mail e exclui a conta', async ({ page, request }) 
   await expect(page.getByRole('alert')).toContainText('E-mail ou senha incorretos.')
   await entrar(page, email, 'senha-nova-456')
 
-  await page.getByRole('link', { name: 'Minha conta' }).click()
+  await abrirTela(page, 'Minha conta')
   await semRolagemHorizontal(page)
   await page.getByLabel('Sua senha').fill('errada-123')
   await page.getByRole('button', { name: 'Excluir minha conta' }).click()
@@ -137,7 +137,7 @@ test('recupera a senha pelo e-mail e exclui a conta', async ({ page, request }) 
 test('avisa quando o servidor não responde', async ({ page }) => {
   await criarConta(page, 'Dani')
   await page.route('**/api/v1/**', (rota) => rota.abort())
-  await page.getByRole('link', { name: 'Formas de pagamento' }).click()
+  await abrirTela(page, 'Formas de pagamento')
   await expect(page.getByRole('alert')).toContainText('Não foi possível falar com o servidor')
   await page.unroute('**/api/v1/**')
   await page.getByRole('button', { name: 'Tentar de novo' }).click()

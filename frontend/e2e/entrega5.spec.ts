@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { criarConta, expect, semRolagemHorizontal, test } from './apoio'
+import { abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
 
 /** As datas são relativas a hoje, no fuso do app, para o teste valer em qualquer dia. */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -42,28 +42,26 @@ test('plano, metas e conferência do mês', async ({ page }) => {
   const longa = `Moradia ${'muitolongo'.repeat(4)}`
 
   // telas vazias
-  await page.getByRole('link', { name: 'Metas', exact: true }).click()
+  await abrirTela(page, 'Metas')
   await expect(page.getByLabel('Renda mensal (R$)')).toHaveValue('0,00')
   await expect(page.getByLabel('Meses de despesa na reserva')).toHaveValue('6')
   await expect(page.getByText('Nenhuma categoria de despesa.')).toBeVisible()
   await semRolagemHorizontal(page)
-  await page.getByRole('link', { name: 'Conferência', exact: true }).click()
+  await abrirTela(page, 'Conferência')
   await expect(page.getByText('Nenhuma categoria de despesa para conferir.')).toBeVisible()
   await expect(linha(regiao(page, 'Reserva de emergência'), 'Média de despesa')).toContainText('—')
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Categorias', exact: true }).click()
+  await abrirTela(page, 'Categorias')
   await cadastrar(page, 'Mercado', 'Despesa')
   await cadastrar(page, longa, 'Despesa', 'Fixa')
-  await page.getByRole('link', { name: 'Formas de pagamento' }).click()
-  // o campo "Nome" também existe na tela anterior: só preencher depois da troca
-  await expect(page.getByRole('heading', { name: 'Formas de pagamento', level: 1 })).toBeVisible()
+  await abrirTela(page, 'Formas de pagamento')
   await page.getByLabel('Nome', { exact: true }).fill('Pix')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByRole('button', { name: 'Editar Pix' })).toBeVisible()
 
   // MET-01 a MET-04: erros por campo, depois o plano certo
-  await page.getByRole('link', { name: 'Metas', exact: true }).click()
+  await abrirTela(page, 'Metas')
   await page.getByLabel('Guardar por mês').selectOption('Um percentual')
   await page.getByLabel('Percentual a guardar (%)').fill('101')
   await page.getByLabel('Meses de despesa na reserva').fill('0')
@@ -116,12 +114,12 @@ test('plano, metas e conferência do mês', async ({ page }) => {
   await expect(linha(doMes, 'Metas')).toContainText(reais('2.100,00'))
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Lançamentos', exact: true }).click()
+  await abrirTela(page, 'Lançamentos')
   await lancar(page, 'Antiga', `${mesAnterior(mes)}-01`, 'Mercado (Despesa)', '300')
   await lancar(page, 'Feira', hoje(), 'Mercado (Despesa)', '90')
 
   // CON-01 a CON-05
-  await page.getByRole('link', { name: 'Conferência', exact: true }).click()
+  await abrirTela(page, 'Conferência')
   const fechamento = regiao(page, 'As contas fecham?')
   await expect(fechamento).toContainText(/Sobram R\$\s1\.900,00 sem destino/)
   const item = regiao(page, 'Por categoria').getByRole('listitem').filter({ hasText: 'Mercado' })
@@ -140,11 +138,11 @@ test('plano, metas e conferência do mês', async ({ page }) => {
   await semRolagemHorizontal(page)
 
   // RN13: meta zero sem gasto é "Sem meta"
-  await page.getByRole('link', { name: 'Metas', exact: true }).first().click()
+  await abrirTela(page, 'Metas')
   await page.getByLabel(`Meta de ${longa} (R$)`).fill('0')
   await page.getByRole('button', { name: `Salvar meta de ${longa}` }).click()
   await expect(page.getByText(`Meta de ${longa} salva.`)).toBeVisible()
-  await page.getByRole('link', { name: 'Conferência', exact: true }).click()
+  await abrirTela(page, 'Conferência')
   const semMeta = regiao(page, 'Por categoria').getByRole('listitem').filter({ hasText: longa })
   await expect(semMeta).toContainText('Sem meta')
   await expect(linha(semMeta, 'Percentual da meta')).toContainText('—')
@@ -155,7 +153,7 @@ test('plano, metas e conferência do mês', async ({ page }) => {
     ['Metas', '**/api/v1/metas?**'],
     ['Conferência', '**/api/v1/conferencia**'],
   ] as const) {
-    await page.getByRole('link', { name: 'Visão geral' }).click()
+    await abrirTela(page, 'Visão geral')
     let soltar = () => {}
     const preso = new Promise<void>((resolver) => (soltar = resolver))
     await page.route(caminho, async (rota) => {

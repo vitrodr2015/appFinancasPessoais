@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { criarConta, expect, semRolagemHorizontal, test } from './apoio'
+import { abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
 
 /** Hoje no fuso do app, que na virada do mês difere do UTC. */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -32,7 +32,7 @@ async function lancar(page: Page, descricao: string, categoria: string, valor: s
 test('lançamentos e resumo do mês', async ({ page }) => {
   await criarConta(page, 'Elisa')
 
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   await expect(page.getByLabel('Mês', { exact: true })).toHaveValue(hoje().slice(0, 7))
   for (const nome of ['Receitas', 'Despesas', 'Saldo após a reserva', 'Reserva do mês']) {
     await expect(indicador(page, nome)).toContainText(reais('0,00'))
@@ -44,15 +44,15 @@ test('lançamentos e resumo do mês', async ({ page }) => {
   await expect(page.getByText('é preciso ter ao menos uma')).toBeVisible()
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Categorias', exact: true }).first().click()
+  await abrirTela(page, 'Categorias')
   await cadastrar(page, 'Salário', 'Receita')
   await cadastrar(page, 'Mercado', 'Despesa')
   await cadastrar(page, 'Guardei', 'Guardar')
   await cadastrar(page, 'Saque', 'Retirar')
-  await page.getByRole('link', { name: 'Formas de pagamento' }).click()
+  await abrirTela(page, 'Formas de pagamento')
   await cadastrar(page, 'Pix')
 
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   await page.getByRole('link', { name: 'Novo lançamento' }).click()
   await expect(page.getByLabel('Data', { exact: true })).toBeFocused()
   await expect(page.getByLabel('Data', { exact: true })).toHaveValue(hoje())
@@ -85,7 +85,7 @@ test('lançamentos e resumo do mês', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Totais por forma de pagamento' })).toContainText(reais('5.000,00'))
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   await expect(indicador(page, 'Receitas')).toContainText(reais('5.000,00'))
   await expect(indicador(page, 'Despesas')).toContainText(reais('3.200,00'))
   await expect(indicador(page, 'Saldo após a reserva')).toContainText(reais('1.400,00'))
@@ -95,7 +95,7 @@ test('lançamentos e resumo do mês', async ({ page }) => {
   // edição: valor exato, textos longos e mudança de mês
   const longa = 'Supermercado'.repeat(8)
   const seguinte = proximoMes(hoje())
-  await page.getByRole('link', { name: 'Lançamentos', exact: true }).click()
+  await abrirTela(page, 'Lançamentos')
   await page.getByRole('button', { name: /^Editar Feira/ }).click()
   await expect(page.getByLabel('Valor (R$)', { exact: true })).toHaveValue('3.200,00')
   await page.getByLabel('Descrição', { exact: true }).fill(longa)
@@ -104,11 +104,11 @@ test('lançamentos e resumo do mês', async ({ page }) => {
   await page.getByRole('button', { name: 'Salvar alterações' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: longa })).toContainText(reais('9.999.999.999.999,99'))
   await semRolagemHorizontal(page)
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   await expect(indicador(page, 'Saldo após a reserva')).toContainText('Valor negativo')
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Lançamentos', exact: true }).click()
+  await abrirTela(page, 'Lançamentos')
   await page.getByRole('button', { name: new RegExp(`^Editar ${longa}`) }).click()
   await page.getByLabel('Data', { exact: true }).fill(`${seguinte}-01`)
   await page.getByRole('button', { name: 'Salvar alterações' }).click()
@@ -119,18 +119,18 @@ test('lançamentos e resumo do mês', async ({ page }) => {
   await page.getByLabel('Mês', { exact: true }).selectOption(seguinte)
   await expect(page.getByRole('button', { name: new RegExp(`^Editar ${longa}`) })).toBeVisible()
   await expect(page.getByLabel('Data', { exact: true })).toHaveValue('')
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   await expect(page.getByLabel('Mês', { exact: true })).toHaveValue(seguinte)
   await expect(indicador(page, 'Despesas')).toContainText(reais('9.999.999.999.999,99'))
 
-  await page.getByRole('link', { name: 'Lançamentos', exact: true }).click()
+  await abrirTela(page, 'Lançamentos')
   await page.getByRole('button', { name: new RegExp(`^Excluir ${longa}`) }).click()
   await page.getByRole('button', { name: 'Sim, excluir' }).click()
   await expect(page.getByText(`"${longa}" foi excluído.`)).toBeVisible()
   await expect(page.getByText('Nenhum lançamento neste mês.')).toBeVisible()
 
   // o tipo de uma categoria usada não muda
-  await page.getByRole('link', { name: 'Categorias', exact: true }).click()
+  await abrirTela(page, 'Categorias')
   await page.getByRole('button', { name: 'Editar Salário' }).click()
   await page.getByLabel('Tipo', { exact: true }).selectOption('Despesa')
   await page.getByRole('button', { name: 'Salvar alterações' }).click()
@@ -143,7 +143,7 @@ test('lançamentos e resumo do mês', async ({ page }) => {
     await preso
     await rota.abort()
   })
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   await expect(page.getByText('Carregando...')).toBeVisible()
   soltar()
   await expect(page.getByRole('alert')).toContainText('Não foi possível falar com o servidor')

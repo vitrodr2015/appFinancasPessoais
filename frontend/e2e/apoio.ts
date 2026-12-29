@@ -29,6 +29,12 @@ export async function semRolagemHorizontal(page: Page) {
   expect(sobra, `rolagem horizontal em ${page.url()}`).toBeLessThanOrEqual(0)
 }
 
+/** Segue o link do menu e só volta com a tela nova na frente: campos como "Nome" existem em mais de uma. */
+export async function abrirTela(page: Page, link: string, titulo = link) {
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: link, exact: true }).click()
+  await expect(page.getByRole('heading', { name: titulo, exact: true, level: 1 })).toBeVisible()
+}
+
 export async function criarConta(page: Page, nome: string) {
   const email = emailNovo()
   await page.goto('/criar-conta')

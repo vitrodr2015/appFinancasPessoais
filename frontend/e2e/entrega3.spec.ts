@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { criarConta, expect, semRolagemHorizontal, test } from './apoio'
+import { abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
 
 /** Os meses da compra são relativos a hoje, no fuso do app, para o teste valer em qualquer data. */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -27,14 +27,14 @@ test('cartões, faturas e o mês em que a compra conta', async ({ page }) => {
   const mes = hoje().slice(0, 7)
   const seguinte = somarMeses(mes, 1)
 
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   await expect(page.getByRole('region', { name: 'Faturas do mês' })).toContainText('Nenhum cartão.')
 
-  await page.getByRole('link', { name: 'Categorias', exact: true }).click()
+  await abrirTela(page, 'Categorias')
   await page.getByLabel('Nome', { exact: true }).fill('Mercado')
   await page.getByRole('button', { name: 'Adicionar' }).click()
 
-  await page.getByRole('link', { name: 'Formas de pagamento' }).click()
+  await abrirTela(page, 'Formas de pagamento')
   await criarCartao(page, 'Cartão sem dias', '', '32')
   await expect(page.getByLabel('Dia do fechamento')).toHaveAccessibleDescription(/Informe o dia do fechamento/)
   await expect(page.getByLabel('Dia do vencimento')).toHaveAccessibleDescription(/Informe o dia do vencimento/)
@@ -53,7 +53,7 @@ test('cartões, faturas e o mês em que a compra conta', async ({ page }) => {
   await expect(page.getByLabel('É um cartão de crédito')).toHaveAccessibleDescription(/já tem 5 cartões/)
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Lançamentos', exact: true }).click()
+  await abrirTela(page, 'Lançamentos')
   await page.getByLabel('Descrição', { exact: true }).fill('Feira no cartão')
   await page.getByLabel('Categoria', { exact: true }).selectOption('Mercado (Despesa)')
   await page.getByLabel('Forma de pagamento', { exact: true }).selectOption('Azul')
@@ -75,7 +75,7 @@ test('cartões, faturas e o mês em que a compra conta', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Totais por forma de pagamento' })).toContainText('Azul (cartão)')
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   const faturas = page.getByRole('region', { name: 'Faturas do mês' })
   await expect(faturas.locator('.linha').filter({ hasText: 'Azul' })).toContainText(reais('1.234,56'))
   await expect(faturas.locator('.linha').filter({ hasText: 'Azul' })).toContainText(`vence em ${br(`${seguinte}-10`)}`)

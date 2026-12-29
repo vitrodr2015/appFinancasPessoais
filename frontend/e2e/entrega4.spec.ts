@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { criarConta, expect, semRolagemHorizontal, test } from './apoio'
+import { abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
 
 /** As datas são relativas a hoje, no fuso do app, para o teste valer em qualquer dia. */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -31,28 +31,28 @@ test('fixos, parcelamentos, o mês montado e a dívida', async ({ page }) => {
   const mes = hoje().slice(0, 7)
   const anterior = somarMeses(mes, -1)
 
-  await page.getByRole('link', { name: 'Fixos', exact: true }).click()
+  await abrirTela(page, 'Fixos')
   await expect(page.getByText('Para cadastrar um fixo, é preciso')).toBeVisible()
   await expect(page.getByText('Nenhum fixo cadastrado.')).toBeVisible()
   await semRolagemHorizontal(page)
-  await page.getByRole('link', { name: 'Parcelamentos', exact: true }).click()
+  await abrirTela(page, 'Parcelamentos')
   await expect(page.getByText('Para cadastrar um parcelamento, é preciso')).toBeVisible()
   await expect(page.getByText('Nenhum parcelamento cadastrado.')).toBeVisible()
   await semRolagemHorizontal(page)
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   await expect(page.getByRole('region', { name: 'Dívida parcelada' })).toContainText('Nenhum parcelamento.')
   await expect(page.getByText('Nenhum fixo ou parcela conta neste mês.')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Categorias', exact: true }).click()
+  await abrirTela(page, 'Categorias')
   await cadastrar(page, 'Contas', 'Despesa')
   await cadastrar(page, 'Renda', 'Receita')
-  await page.getByRole('link', { name: 'Formas de pagamento' }).click()
+  await abrirTela(page, 'Formas de pagamento')
   await page.getByLabel('Nome', { exact: true }).fill('Pix')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByRole('button', { name: 'Editar Pix' })).toBeVisible()
 
   // FIX-01: erros por campo, depois o cadastro certo
-  await page.getByRole('link', { name: 'Fixos', exact: true }).click()
+  await abrirTela(page, 'Fixos')
   await page.getByLabel('Dia do mês').fill('32')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByLabel('Nome', { exact: true })).toHaveAccessibleDescription(/Informe o nome/)
@@ -76,7 +76,7 @@ test('fixos, parcelamentos, o mês montado e a dívida', async ({ page }) => {
   await expect(agua).toContainText(reais('160,00'))
 
   // PAR-01 e PAR-02: começou no mês passado, nada pago
-  await page.getByRole('link', { name: 'Parcelamentos', exact: true }).click()
+  await abrirTela(page, 'Parcelamentos')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByLabel('Número de parcelas')).toHaveAccessibleDescription(/Informe de 1 a 60/)
   const nome = `Celular ${'muitolongo'.repeat(4)}`
@@ -103,7 +103,7 @@ test('fixos, parcelamentos, o mês montado e a dívida', async ({ page }) => {
   await expect(contrato.locator('.atraso')).toHaveCount(0)
 
   // LAN-06, RN04: o lançamento "agua" fica no lugar do fixo
-  await page.getByRole('link', { name: 'Lançamentos', exact: true }).click()
+  await abrirTela(page, 'Lançamentos')
   const automaticos = page.getByRole('region', { name: 'Fixos e parcelas do mês' })
   await expect(automaticos.getByRole('listitem')).toHaveCount(2)
   await expect(automaticos).toContainText(`${nome} 2/12`)
@@ -115,11 +115,11 @@ test('fixos, parcelamentos, o mês montado e a dívida', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Totais por categoria' })).toContainText(reais('372,00'))
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Fixos', exact: true }).click()
+  await abrirTela(page, 'Fixos')
   await expect(agua).toContainText('trocado por lançamento')
 
   // VIS-09
-  await page.getByRole('link', { name: 'Visão geral' }).click()
+  await abrirTela(page, 'Visão geral')
   await expect(page.getByRole('region', { name: 'Despesas', exact: true })).toContainText(reais('372,00'))
   const divida = page.getByRole('region', { name: 'Dívida parcelada' })
   await expect(divida).toContainText(reais('1.000,00'))
@@ -129,11 +129,11 @@ test('fixos, parcelamentos, o mês montado e a dívida', async ({ page }) => {
   await expect(divida.getByRole('listitem').filter({ hasText: br(somarMeses(mes, 6)) })).toContainText(reais('200,00'))
   await semRolagemHorizontal(page)
 
-  await page.getByRole('link', { name: 'Parcelamentos', exact: true }).click()
+  await abrirTela(page, 'Parcelamentos')
   await page.getByRole('button', { name: `Excluir ${nome}` }).click()
   await page.getByRole('button', { name: 'Sim, excluir' }).click()
   await expect(page.getByText('Nenhum parcelamento cadastrado.')).toBeVisible()
-  await page.getByRole('link', { name: 'Fixos', exact: true }).click()
+  await abrirTela(page, 'Fixos')
   await page.getByRole('button', { name: 'Excluir Água' }).click()
   await page.getByRole('button', { name: 'Sim, excluir' }).click()
   await expect(page.getByText('Nenhum fixo cadastrado.')).toBeVisible()
