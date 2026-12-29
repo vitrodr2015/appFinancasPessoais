@@ -56,6 +56,6 @@ public final class Totais {
 
     private static Collection<List<ItemDoMes>> agrupar(List<? extends ItemDoMes> itens,
             Function<ItemDoMes, Long> chave) {
-        return itens.stream().map(ItemDoMes.class::cast).collect(Collectors.groupingBy(chave)).values();
+        return itens.stream().filter(i -> !i.exemplo()).map(ItemDoMes.class::cast).collect(Collectors.groupingBy(chave)).values();
     }
 }

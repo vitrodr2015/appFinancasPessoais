@@ -10,6 +10,8 @@ import br.com.financas.parcelamento.ParcelamentoService;
 import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,18 +35,21 @@ public class MontadorDoMes {
 
     @Transactional(readOnly = true)
     public MesMontado montar(Long usuarioId, YearMonth mes) {
-        List<LancamentoDto> lancados = lancamentos.doMes(usuarioId, mes);
-        Substituicao substituicao = Substituicao.pelos(lancados);
-        List<ItemAutomatico> gerados = Stream
+        Map<Boolean, List<LancamentoDto>> lancados = lancamentos.doMes(usuarioId, mes).stream()
+                .collect(Collectors.partitioningBy(LancamentoDto::exemplo));
+        Map<Boolean, List<ItemAutomatico>> gerados = Stream
                 .concat(fixos.ocorrenciasDoMes(usuarioId, mes).stream(),
                         parcelamentos.parcelasDoMes(usuarioId, mes).stream())
-                .toList();
-        List<ItemAutomatico> automaticos = gerados.stream()
-                .filter(item -> !substituicao.troca(item.descricao()))
                 .sorted(Comparator.comparing(ItemAutomatico::data)
                         .thenComparing(item -> Nomes.comparavel(item.descricao())))
+                .collect(Collectors.partitioningBy(ItemAutomatico::exemplo));
+        List<LancamentoDto> doUsuario = lancados.get(false);
+        Substituicao substituicao = Substituicao.pelos(doUsuario);
+        List<ItemAutomatico> automaticos = gerados.get(false).stream()
+                .filter(item -> !substituicao.troca(item.descricao()))
                 .toList();
-        return new MesMontado(lancados, automaticos, compromissos(lancados, gerados, automaticos));
+        return new MesMontado(doUsuario, automaticos, compromissos(doUsuario, gerados.get(false), automaticos),
+                lancados.get(true), gerados.get(true));
     }
 
     /** Os não trocados, mais os lançamentos que trocaram algum item, cada um contado uma vez só. */

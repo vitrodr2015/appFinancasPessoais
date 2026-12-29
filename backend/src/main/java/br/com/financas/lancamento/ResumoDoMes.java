@@ -4,6 +4,7 @@ import br.com.financas.categoria.TipoCategoria;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.function.Function;
 
 /** Totais de um conjunto de movimentos. Calculados na consulta, nunca gravados. */
 public record ResumoDoMes(
@@ -26,9 +27,20 @@ public record ResumoDoMes(
         return new ResumoDoMes(receitas, despesas, guardado, retirado, reserva, saldo);
     }
 
+    /** REL-02: o total de vários meses é a soma de cada coluna. */
+    public static ResumoDoMes somar(List<ResumoDoMes> meses) {
+        return new ResumoDoMes(total(meses, ResumoDoMes::receitas), total(meses, ResumoDoMes::despesas),
+                total(meses, ResumoDoMes::guardado), total(meses, ResumoDoMes::retirado),
+                total(meses, ResumoDoMes::reservaDoMes), total(meses, ResumoDoMes::saldo));
+    }
+
+    private static BigDecimal total(List<ResumoDoMes> meses, Function<ResumoDoMes, BigDecimal> coluna) {
+        return meses.stream().map(coluna).reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
+    }
+
     private static BigDecimal somar(List<? extends Movimento> movimentos, TipoCategoria tipo) {
         return movimentos.stream()
-                .filter(m -> m.tipo() == tipo)
+                .filter(m -> !m.exemplo() && m.tipo() == tipo)
                 .map(Movimento::valor)
                 .reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
     }

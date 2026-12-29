@@ -29,7 +29,7 @@ public class LancamentoService implements DadosDoUsuario, UsoDeCategoria {
     }
 
     /**
-     * Os lançamentos que contam no mês, mais novos primeiro. É o único lugar que define quais entram:
+     * Os lançamentos que contam no mês, mais novos primeiro, inclusive os de exemplo (quem faz contas os separa). É o único lugar que define quais entram:
      * no cartão, o vencimento da fatura (RN02); fora dele, a data. Por isso a busca começa meses antes.
      */
     @Transactional(readOnly = true)
@@ -47,7 +47,7 @@ public class LancamentoService implements DadosDoUsuario, UsoDeCategoria {
         // nada conta antes da própria data, então a busca pode parar no fim do mês
         return lancamentos.daReservaAte(usuarioId, mes.atEndOfMonth()).stream()
                 .map(LancamentoDto::de)
-                .filter(l -> !l.contaEm().isAfter(mes))
+                .filter(l -> !l.exemplo() && !l.contaEm().isAfter(mes))
                 .toList();
     }
 
@@ -61,11 +61,11 @@ public class LancamentoService implements DadosDoUsuario, UsoDeCategoria {
     }
 
     LancamentoDto editar(Long usuarioId, Long id, LancamentoController.Pedido pedido) {
-        return gravar(buscar(usuarioId, id), usuarioId, pedido);
+        return gravar(buscarProprio(usuarioId, id), usuarioId, pedido);
     }
 
     void excluir(Long usuarioId, Long id) {
-        lancamentos.delete(buscar(usuarioId, id));
+        lancamentos.delete(buscarProprio(usuarioId, id));
     }
 
     @Override
@@ -81,6 +81,15 @@ public class LancamentoService implements DadosDoUsuario, UsoDeCategoria {
 
     private Lancamento buscar(Long usuarioId, Long id) {
         return lancamentos.findByIdAndUsuarioId(id, usuarioId).orElseThrow(ErroDaApi::naoEncontrado);
+    }
+
+    /** O que o usuário pode alterar: os exemplos ficam de fora (RN14). */
+    private Lancamento buscarProprio(Long usuarioId, Long id) {
+        Lancamento lancamento = buscar(usuarioId, id);
+        if (lancamento.isExemplo()) {
+            throw ErroDaApi.registroDeExemplo();
+        }
+        return lancamento;
     }
 
     private LancamentoDto gravar(Lancamento lancamento, Long usuarioId, LancamentoController.Pedido pedido) {

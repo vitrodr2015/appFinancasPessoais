@@ -13,7 +13,7 @@ import java.time.YearMonth;
 public record ItemAutomatico(Origem origem, Long origemId, String descricao, LocalDate data, Long categoriaId,
         String categoria, Long formaPagamentoId, String formaPagamento, TipoCategoria tipo,
         @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal valor, LocalDate faturaVenceEm, YearMonth contaEm,
-        boolean atrasada) implements ItemDoMes {
+        boolean atrasada, boolean exemplo) implements ItemDoMes {
 
     public enum Origem {
         FIXO, PARCELA

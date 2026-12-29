@@ -17,6 +17,8 @@ public class FormaPagamento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long usuarioId;
+    /** Gravado só por quem cria os exemplos (RN14). */
+    private boolean exemplo;
     private String nome;
     private String nomeNormalizado;
     private boolean ativa = true;
@@ -94,5 +96,9 @@ public class FormaPagamento {
 
     public boolean isAtiva() {
         return ativa;
+    }
+
+    public boolean isExemplo() {
+        return exemplo;
     }
 }

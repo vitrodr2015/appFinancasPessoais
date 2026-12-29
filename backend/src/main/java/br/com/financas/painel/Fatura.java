@@ -20,7 +20,7 @@ record Fatura(Long formaPagamentoId, String cartao, LocalDate venceEm,
      */
     static List<Fatura> doMes(List<FormaPagamento> formas, List<ItemDoMes> doMes, YearMonth mes) {
         return formas.stream()
-                .filter(FormaPagamento::isCartao)
+                .filter(forma -> forma.isCartao() && !forma.isExemplo()) // RN14
                 .flatMap(cartao -> {
                     List<ItemDoMes> itens = doMes.stream()
                             .filter(l -> l.formaPagamentoId().equals(cartao.getId()))

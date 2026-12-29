@@ -62,7 +62,7 @@ public class FixoService implements DadosDoUsuario, UsoDeCategoria {
                     CalendarioDoFixo calendario = fixo.calendario();
                     SituacaoNoMes situacao = calendario.situacao(mes, conta -> porMes
                             .computeIfAbsent(conta, m -> Substituicao.pelos(lancamentos.doMes(usuarioId, m)))
-                            .troca(fixo.getNome()));
+                            .troca(fixo.getNome()) && !fixo.isExemplo());
                     if (situacao == SituacaoNoMes.FORA_DO_PERIODO) {
                         return FixoDto.de(fixo, new FixoDto.NoMes(situacao, null, null, null));
                     }
@@ -83,11 +83,11 @@ public class FixoService implements DadosDoUsuario, UsoDeCategoria {
     }
 
     FixoDto editar(Long usuarioId, Long id, FixoController.Pedido pedido) {
-        return gravar(buscar(usuarioId, id), usuarioId, pedido);
+        return gravar(buscarProprio(usuarioId, id), usuarioId, pedido);
     }
 
     void excluir(Long usuarioId, Long id) {
-        fixos.delete(buscar(usuarioId, id));
+        fixos.delete(buscarProprio(usuarioId, id));
     }
 
     @Override
@@ -103,6 +103,14 @@ public class FixoService implements DadosDoUsuario, UsoDeCategoria {
 
     private Fixo buscar(Long usuarioId, Long id) {
         return fixos.findByIdAndUsuarioId(id, usuarioId).orElseThrow(ErroDaApi::naoEncontrado);
+    }
+
+    private Fixo buscarProprio(Long usuarioId, Long id) {
+        Fixo fixo = buscar(usuarioId, id);
+        if (fixo.isExemplo()) {
+            throw ErroDaApi.registroDeExemplo();
+        }
+        return fixo;
     }
 
     private FixoDto gravar(Fixo fixo, Long usuarioId, FixoController.Pedido pedido) {
@@ -124,6 +132,6 @@ public class FixoService implements DadosDoUsuario, UsoDeCategoria {
     private static ItemAutomatico item(Fixo f, LocalDate data, LocalDate faturaVenceEm, YearMonth contaEm) {
         return new ItemAutomatico(ItemAutomatico.Origem.FIXO, f.getId(), f.getNome(), data, f.getCategoria().getId(),
                 f.getCategoria().getNome(), f.getFormaPagamento().getId(), f.getFormaPagamento().getNome(),
-                f.getCategoria().getTipo(), f.getValor(), faturaVenceEm, contaEm, false);
+                f.getCategoria().getTipo(), f.getValor(), faturaVenceEm, contaEm, false, f.isExemplo());
     }
 }

@@ -19,6 +19,8 @@ class Parcelamento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long usuarioId;
+    /** Gravado só por quem cria os exemplos (RN14). */
+    private boolean exemplo;
     private String nome;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "categoria_id")
@@ -83,5 +85,9 @@ class Parcelamento {
 
     int getJaPagas() {
         return jaPagas;
+    }
+
+    boolean isExemplo() {
+        return exemplo;
     }
 }

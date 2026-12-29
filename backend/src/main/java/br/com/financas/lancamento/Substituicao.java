@@ -18,7 +18,10 @@ public final class Substituicao {
     }
 
     public static Substituicao pelos(Collection<LancamentoDto> lancamentosDoMes) {
-        return new Substituicao(lancamentosDoMes.stream().map(LancamentoDto::descricao).toList());
+        return new Substituicao(lancamentosDoMes.stream()
+                .filter(l -> !l.exemplo()) // RN14
+                .map(LancamentoDto::descricao)
+                .toList());
     }
 
     public boolean troca(String nome) {

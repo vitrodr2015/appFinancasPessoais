@@ -45,18 +45,18 @@ public class FormaPagamentoService implements DadosDoUsuario {
 
     FormaPagamento editar(Long usuarioId, Long id, FormaPagamentoController.Pedido pedido) {
         prepararCartao(usuarioId, pedido);
-        return preencherEGravar(consultar(usuarioId, id), usuarioId, pedido);
+        return preencherEGravar(consultarPropria(usuarioId, id), usuarioId, pedido);
     }
 
     FormaPagamento definirAtiva(Long usuarioId, Long id, boolean ativa) {
-        FormaPagamento forma = consultar(usuarioId, id);
+        FormaPagamento forma = consultarPropria(usuarioId, id);
         forma.definirAtiva(ativa);
         return forma;
     }
 
     /** CAD-08: a chave estrangeira de quem usa a forma é que impede a exclusão. */
     void excluir(Long usuarioId, Long id) {
-        FormaPagamento forma = consultar(usuarioId, id);
+        FormaPagamento forma = consultarPropria(usuarioId, id);
         try {
             formas.delete(forma);
             formas.flush();
@@ -93,6 +93,14 @@ public class FormaPagamentoService implements DadosDoUsuario {
         usuarios.travar(usuarioId).orElseThrow(ErroDaApi::naoEncontrado);
     }
 
+    private FormaPagamento consultarPropria(Long usuarioId, Long id) {
+        FormaPagamento forma = consultar(usuarioId, id);
+        if (forma.isExemplo()) {
+            throw ErroDaApi.registroDeExemplo();
+        }
+        return forma;
+    }
+
     private static boolean diaValido(Integer dia) {
         return dia != null && dia >= 1 && dia <= 31;
     }
@@ -101,7 +109,7 @@ public class FormaPagamentoService implements DadosDoUsuario {
     private FormaPagamento preencherEGravar(FormaPagamento forma, Long usuarioId,
             FormaPagamentoController.Pedido pedido) {
         if (Boolean.TRUE.equals(pedido.cartao())) {
-            if (!forma.isCartao() && formas.countByUsuarioIdAndCartaoTrue(usuarioId) >= MAXIMO_DE_CARTOES) {
+            if (!forma.isCartao() && formas.countByUsuarioIdAndCartaoTrueAndExemploFalse(usuarioId) >= MAXIMO_DE_CARTOES) {
                 throw ErroDaApi.conflitoNoCampo("cartao", "Você já tem " + MAXIMO_DE_CARTOES
                         + " cartões, contando os desativados. Exclua um sem uso ou edite um dos que existem.");
             }

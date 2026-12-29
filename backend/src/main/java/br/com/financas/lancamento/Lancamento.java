@@ -20,6 +20,8 @@ class Lancamento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long usuarioId;
+    /** Gravado só por quem cria os exemplos (RN14). */
+    private boolean exemplo;
     private LocalDate data;
     private String descricao;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -84,5 +86,9 @@ class Lancamento {
 
     String getObservacao() {
         return observacao;
+    }
+
+    boolean isExemplo() {
+        return exemplo;
     }
 }

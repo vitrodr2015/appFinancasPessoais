@@ -9,7 +9,7 @@ import java.time.YearMonth;
 /** O fixo como a API o devolve. {@code noMes} só vem na lista (FIX-03). */
 record FixoDto(Long id, String nome, Long categoriaId, String categoria, Long formaPagamentoId,
         String formaPagamento, TipoCategoria tipo, @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal valor,
-        int dia, YearMonth inicio, YearMonth fim, NoMes noMes) {
+        int dia, YearMonth inicio, YearMonth fim, NoMes noMes, boolean exemplo) {
 
     /**
      * A ocorrência gerada no mês consultado. {@code data} e {@code contaEm} são nulos fora do período;
@@ -21,6 +21,6 @@ record FixoDto(Long id, String nome, Long categoriaId, String categoria, Long fo
     static FixoDto de(Fixo f, NoMes noMes) {
         return new FixoDto(f.getId(), f.getNome(), f.getCategoria().getId(), f.getCategoria().getNome(),
                 f.getFormaPagamento().getId(), f.getFormaPagamento().getNome(), f.getCategoria().getTipo(),
-                f.getValor(), f.getDia(), f.getInicio(), f.getFim(), noMes);
+                f.getValor(), f.getDia(), f.getInicio(), f.getFim(), noMes, f.isExemplo());
     }
 }

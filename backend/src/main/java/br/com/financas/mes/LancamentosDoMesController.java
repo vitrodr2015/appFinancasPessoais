@@ -33,7 +33,7 @@ class LancamentosDoMesController {
     DoMes listar(@AuthenticationPrincipal Long usuarioId, @RequestParam(required = false) String mes) {
         YearMonth escolhido = meses.ler(mes);
         MesMontado montado = montador.montar(usuarioId, escolhido);
-        return new DoMes(escolhido.toString(), montado.lancamentos(), montado.automaticos(),
+        return new DoMes(escolhido.toString(), montado.lancamentosParaListar(), montado.automaticosParaListar(),
                 Totais.porCategoria(montado.itens()), Totais.porForma(montado.itens()));
     }
 }

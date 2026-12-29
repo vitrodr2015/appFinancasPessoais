@@ -19,6 +19,8 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long usuarioId;
+    /** Gravado só por quem cria os exemplos (RN14). */
+    private boolean exemplo;
     private String nome;
     private String nomeNormalizado;
     @Enumerated(EnumType.STRING)
@@ -76,5 +78,9 @@ public class Categoria {
 
     public boolean isAtiva() {
         return ativa;
+    }
+
+    public boolean isExemplo() {
+        return exemplo;
     }
 }

@@ -40,6 +40,7 @@ public class CategoriaService implements DadosDoUsuario {
 
     Categoria editar(Long usuarioId, Long id, CategoriaController.Pedido pedido) {
         Categoria categoria = categorias.travar(id, usuarioId).orElseThrow(ErroDaApi::naoEncontrado);
+        recusarExemplo(categoria);
         // mudar o tipo de uma categoria usada reescreveria o histórico (RN01)
         if (pedido.tipo() != categoria.getTipo() && usos.stream().anyMatch(u -> u.usaCategoria(usuarioId, id))) {
             throw ErroDaApi.conflitoNoCampo("tipo",
@@ -51,6 +52,7 @@ public class CategoriaService implements DadosDoUsuario {
 
     Categoria definirAtiva(Long usuarioId, Long id, boolean ativa) {
         Categoria categoria = consultar(usuarioId, id);
+        recusarExemplo(categoria);
         categoria.definirAtiva(ativa);
         return categoria;
     }
@@ -58,6 +60,7 @@ public class CategoriaService implements DadosDoUsuario {
     /** CAD-08: a chave estrangeira de quem usa a categoria é que impede a exclusão. */
     void excluir(Long usuarioId, Long id) {
         Categoria categoria = consultar(usuarioId, id);
+        recusarExemplo(categoria);
         try {
             categorias.delete(categoria);
             categorias.flush();
@@ -70,6 +73,12 @@ public class CategoriaService implements DadosDoUsuario {
     @Override
     public void apagarDoUsuario(Long usuarioId) {
         categorias.apagarTodas(usuarioId);
+    }
+
+    private static void recusarExemplo(Categoria categoria) {
+        if (categoria.isExemplo()) {
+            throw ErroDaApi.registroDeExemplo();
+        }
     }
 
     /** O banco garante o nome único, inclusive com requisições ao mesmo tempo. */

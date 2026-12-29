@@ -13,7 +13,8 @@ public interface FormaPagamentoRepository extends JpaRepository<FormaPagamento, 
 
     Optional<FormaPagamento> findByIdAndUsuarioId(Long id, Long usuarioId);
 
-    long countByUsuarioIdAndCartaoTrue(Long usuarioId);
+    /** CAD-03: o cartão de exemplo não ocupa uma das vagas (RN14). */
+    long countByUsuarioIdAndCartaoTrueAndExemploFalse(Long usuarioId);
 
     @Modifying
     @Query("delete from FormaPagamento f where f.usuarioId = :usuarioId")

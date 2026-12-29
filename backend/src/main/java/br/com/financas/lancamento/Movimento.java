@@ -9,4 +9,9 @@ public interface Movimento {
     TipoCategoria tipo();
 
     BigDecimal valor();
+
+    /** RN14: registro de demonstração, que não entra em nenhum cálculo. */
+    default boolean exemplo() {
+        return false;
+    }
 }

@@ -51,8 +51,10 @@ public class ParcelamentoService implements DadosDoUsuario, UsoDeCategoria {
 
     @Transactional(readOnly = true)
     public Divida divida(Long usuarioId) {
-        return Divida.de(parcelamentos.doUsuario(usuarioId).stream().map(Parcelamento::cronograma).toList(),
-                LocalDate.now(relogio));
+        return Divida.de(parcelamentos.doUsuario(usuarioId).stream()
+                .filter(p -> !p.isExemplo()) // RN14
+                .map(Parcelamento::cronograma)
+                .toList(), LocalDate.now(relogio));
     }
 
     @Transactional(readOnly = true)
@@ -74,11 +76,11 @@ public class ParcelamentoService implements DadosDoUsuario, UsoDeCategoria {
     }
 
     ParcelamentoDto editar(Long usuarioId, Long id, ParcelamentoController.Pedido pedido) {
-        return gravar(buscar(usuarioId, id), usuarioId, pedido);
+        return gravar(buscarProprio(usuarioId, id), usuarioId, pedido);
     }
 
     void excluir(Long usuarioId, Long id) {
-        parcelamentos.delete(buscar(usuarioId, id));
+        parcelamentos.delete(buscarProprio(usuarioId, id));
     }
 
     @Override
@@ -94,6 +96,14 @@ public class ParcelamentoService implements DadosDoUsuario, UsoDeCategoria {
 
     private Parcelamento buscar(Long usuarioId, Long id) {
         return parcelamentos.findByIdAndUsuarioId(id, usuarioId).orElseThrow(ErroDaApi::naoEncontrado);
+    }
+
+    private Parcelamento buscarProprio(Long usuarioId, Long id) {
+        Parcelamento contrato = buscar(usuarioId, id);
+        if (contrato.isExemplo()) {
+            throw ErroDaApi.registroDeExemplo();
+        }
+        return contrato;
     }
 
     private ParcelamentoDto gravar(Parcelamento contrato, Long usuarioId, ParcelamentoController.Pedido pedido) {
@@ -116,6 +126,6 @@ public class ParcelamentoService implements DadosDoUsuario, UsoDeCategoria {
                 Cronograma.descricao(p.getNome(), numero, c.quantidade()), vencimento, p.getCategoria().getId(),
                 p.getCategoria().getNome(), p.getFormaPagamento().getId(), p.getFormaPagamento().getNome(),
                 p.getCategoria().getTipo(), c.valor(), c.cartao() == null ? null : vencimento, mes,
-                c.atrasada(numero, hoje));
+                c.atrasada(numero, hoje), p.isExemplo());
     }
 }

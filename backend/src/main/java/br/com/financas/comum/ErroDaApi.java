@@ -34,6 +34,12 @@ public class ErroDaApi extends RuntimeException {
         return new ErroDaApi(HttpStatus.BAD_REQUEST, mensagem, Map.of());
     }
 
+    /** RN14: exemplo não se edita; sai de uma vez, junto dos outros. */
+    public static ErroDaApi registroDeExemplo() {
+        return conflito("Este é um registro de exemplo e não pode ser alterado. "
+                + "Para apagar todos os exemplos, use \"Remover exemplos\" na Visão geral.");
+    }
+
     public HttpStatus status() {
         return status;
     }

@@ -13,7 +13,7 @@ record ParcelamentoDto(Long id, String nome, Long categoriaId, String categoria,
         @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal valorParcela, int quantidade, LocalDate data,
         int jaPagas, int vencidas, int atrasadas, int restantes,
         @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal saldo, LocalDate quitacao, Parcela proxima,
-        List<Parcela> parcelas) {
+        List<Parcela> parcelas, boolean exemplo) {
 
     record Parcela(int numero, String descricao, LocalDate vencimento, boolean paga, boolean atrasada) {
     }
@@ -28,6 +28,6 @@ record ParcelamentoDto(Long id, String nome, Long categoriaId, String categoria,
         return new ParcelamentoDto(p.getId(), p.getNome(), p.getCategoria().getId(), p.getCategoria().getNome(),
                 p.getFormaPagamento().getId(), p.getFormaPagamento().getNome(), p.getCategoria().getTipo(),
                 p.getValorParcela(), p.getQuantidade(), p.getData(), p.getJaPagas(), c.vencidas(hoje),
-                c.atrasadas(hoje), c.restantes(), c.saldo(), c.quitacao(), proxima, parcelas);
+                c.atrasadas(hoje), c.restantes(), c.saldo(), c.quitacao(), proxima, parcelas, p.isExemplo());
     }
 }

@@ -13,13 +13,13 @@ import java.time.YearMonth;
 public record LancamentoDto(Long id, LocalDate data, String descricao, Long categoriaId, String categoria,
         Long formaPagamentoId, String formaPagamento, TipoCategoria tipo,
         @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal valor, String observacao,
-        LocalDate faturaVenceEm, YearMonth contaEm) implements ItemDoMes {
+        LocalDate faturaVenceEm, YearMonth contaEm, boolean exemplo) implements ItemDoMes {
 
     static LancamentoDto de(Lancamento l) {
         return new LancamentoDto(l.getId(), l.getData(), l.getDescricao(), l.getCategoria().getId(),
                 l.getCategoria().getNome(), l.getFormaPagamento().getId(), l.getFormaPagamento().getNome(),
                 l.getTipo(), l.getValor(), l.getObservacao(),
                 l.getFormaPagamento().faturaVenceEm(l.getData()),
-                l.getFormaPagamento().mesEmQueConta(l.getData()));
+                l.getFormaPagamento().mesEmQueConta(l.getData()), l.isExemplo());
     }
 }
