@@ -56,6 +56,8 @@ test('plano, metas e conferência do mês', async ({ page }) => {
   await cadastrar(page, 'Mercado', 'Despesa')
   await cadastrar(page, longa, 'Despesa', 'Fixa')
   await page.getByRole('link', { name: 'Formas de pagamento' }).click()
+  // o campo "Nome" também existe na tela anterior: só preencher depois da troca
+  await expect(page.getByRole('heading', { name: 'Formas de pagamento', level: 1 })).toBeVisible()
   await page.getByLabel('Nome', { exact: true }).fill('Pix')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByRole('button', { name: 'Editar Pix' })).toBeVisible()
