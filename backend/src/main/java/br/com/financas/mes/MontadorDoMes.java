@@ -35,13 +35,32 @@ public class MontadorDoMes {
     public MesMontado montar(Long usuarioId, YearMonth mes) {
         List<LancamentoDto> lancados = lancamentos.doMes(usuarioId, mes);
         Substituicao substituicao = Substituicao.pelos(lancados);
-        List<ItemAutomatico> automaticos = Stream
+        List<ItemAutomatico> gerados = Stream
                 .concat(fixos.ocorrenciasDoMes(usuarioId, mes).stream(),
                         parcelamentos.parcelasDoMes(usuarioId, mes).stream())
+                .toList();
+        List<ItemAutomatico> automaticos = gerados.stream()
                 .filter(item -> !substituicao.troca(item.descricao()))
                 .sorted(Comparator.comparing(ItemAutomatico::data)
                         .thenComparing(item -> Nomes.comparavel(item.descricao())))
                 .toList();
-        return new MesMontado(lancados, automaticos);
+        return new MesMontado(lancados, automaticos, compromissos(lancados, gerados, automaticos));
+    }
+
+    /** Os não trocados, mais os lançamentos que trocaram algum item, cada um contado uma vez só. */
+    private static List<Compromisso> compromissos(List<LancamentoDto> lancados, List<ItemAutomatico> gerados,
+            List<ItemAutomatico> automaticos) {
+        Substituicao parcelas = nomes(gerados, ItemAutomatico.Origem.PARCELA);
+        Substituicao mensais = nomes(gerados, ItemAutomatico.Origem.FIXO);
+        Stream<Compromisso> trocados = lancados.stream()
+                .filter(l -> parcelas.troca(l.descricao()) || mensais.troca(l.descricao()))
+                .map(l -> new Compromisso(
+                        parcelas.troca(l.descricao()) ? ItemAutomatico.Origem.PARCELA : ItemAutomatico.Origem.FIXO, l));
+        return Stream.concat(automaticos.stream().map(i -> new Compromisso(i.origem(), i)), trocados).toList();
+    }
+
+    private static Substituicao nomes(List<ItemAutomatico> itens, ItemAutomatico.Origem origem) {
+        return new Substituicao(itens.stream().filter(i -> i.origem() == origem).map(ItemAutomatico::descricao)
+                .toList());
     }
 }
