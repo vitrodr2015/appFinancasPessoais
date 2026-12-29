@@ -5,6 +5,7 @@ import br.com.financas.categoria.CategoriaService;
 import br.com.financas.categoria.TipoCategoria;
 import br.com.financas.lancamento.ItemAutomatico;
 import br.com.financas.lancamento.ItemDoMes;
+import br.com.financas.lancamento.ResumoDoMes;
 import br.com.financas.mes.Compromisso;
 import br.com.financas.mes.MesMontado;
 import br.com.financas.mes.MontadorDoMes;
@@ -48,7 +49,7 @@ public class OrcamentoService {
     }
 
     /** Os 12 meses do ano (MET-06 e MET-07). */
-    List<Orcamento> doAno(Long usuarioId, int ano) {
+    public List<Orcamento> doAno(Long usuarioId, int ano) {
         PlanoReserva plano = planos.consultar(usuarioId);
         List<Categoria> todas = categorias.listar(usuarioId);
         return IntStream.rangeClosed(1, 12)
@@ -69,7 +70,9 @@ public class OrcamentoService {
                 comprometido);
         BigDecimal disponivel = MetaSugerida.disponivel(renda, aporte);
 
-        List<Categoria> despesas = todas.stream().filter(c -> c.getTipo() == TipoCategoria.DESPESA).toList();
+        List<Categoria> despesas = todas.stream()
+                .filter(c -> c.getTipo() == TipoCategoria.DESPESA && !c.isExemplo()) // RN14
+                .toList();
         Map<Long, Integer> pesos = new LinkedHashMap<>();
         despesas.stream().filter(Categoria::isAtiva).forEach(c -> pesos.put(c.getId(), c.getPeso()));
         Map<Long, BigDecimal> sugeridas = MetaSugerida.dividir(disponivel, pesos);
@@ -92,7 +95,8 @@ public class OrcamentoService {
 
         return new Orcamento(mes, renda, !receitasFixas.isEmpty(), aporte, disponivel,
                 linhas.stream().map(LinhaDeMeta::meta).reduce(ZERO, BigDecimal::add),
-                somar(montado, c -> c.origem() == ItemAutomatico.Origem.PARCELA), linhas);
+                somar(montado, c -> c.origem() == ItemAutomatico.Origem.PARCELA), linhas,
+                ResumoDoMes.de(montado.itens()));
     }
 
     /** Soma os compromissos de despesa que passam no filtro. */

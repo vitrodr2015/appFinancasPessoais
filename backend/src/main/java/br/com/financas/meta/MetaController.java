@@ -9,11 +9,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.Year;
 import java.util.List;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -30,8 +27,6 @@ import tools.jackson.databind.annotation.JsonDeserialize;
 @RestController
 @RequestMapping("/api/v1/metas")
 class MetaController {
-
-    private static final Pattern ANO = Pattern.compile("20\\d\\d|210[0-2]");
 
     record Pedido(
             @NotNull(message = "Escolha a categoria.") Long categoriaId,
@@ -81,13 +76,11 @@ class MetaController {
     private final MetaService metas;
     private final OrcamentoService orcamentos;
     private final MesDaConsulta meses;
-    private final Clock relogio;
 
-    MetaController(MetaService metas, OrcamentoService orcamentos, MesDaConsulta meses, Clock relogio) {
+    MetaController(MetaService metas, OrcamentoService orcamentos, MesDaConsulta meses) {
         this.metas = metas;
         this.orcamentos = orcamentos;
         this.meses = meses;
-        this.relogio = relogio;
     }
 
     @GetMapping
@@ -97,7 +90,7 @@ class MetaController {
 
     @GetMapping("/ano")
     DoAno doAno(@AuthenticationPrincipal Long usuarioId, @RequestParam(required = false) String ano) {
-        int escolhido = lerAno(ano);
+        int escolhido = meses.lerAno(ano);
         List<Totais> linhas = orcamentos.doAno(usuarioId, escolhido).stream()
                 .map(o -> new Totais(o.mes().toString(), o.renda(), o.aporte(), o.totalDasMetas(), o.parcelas()))
                 .toList();
@@ -122,16 +115,6 @@ class MetaController {
             throw ErroDaApi.campoInvalido("categoriaId", "Escolha a categoria.");
         }
         metas.apagar(usuarioId, categoriaId, meses.ler(mes));
-    }
-
-    private int lerAno(String ano) {
-        if (ano == null) {
-            return Year.now(relogio).getValue();
-        }
-        if (!ANO.matcher(ano).matches()) {
-            throw ErroDaApi.campoInvalido("ano", "Informe um ano de 2000 a 2102.");
-        }
-        return Integer.parseInt(ano);
     }
 
     private static BigDecimal somar(List<Totais> linhas, Function<Totais, BigDecimal> campo) {

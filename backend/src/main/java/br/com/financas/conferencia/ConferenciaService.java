@@ -13,6 +13,7 @@ import br.com.financas.meta.OrcamentoService;
 import br.com.financas.reserva.MediaDeDespesas;
 import br.com.financas.reserva.PlanoReserva;
 import br.com.financas.reserva.PlanoReservaService;
+import br.com.financas.reserva.SaldoDaReserva;
 import br.com.financas.reserva.SituacaoDaReserva;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -25,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** CON-01 a CON-05, a partir do orçamento do mês e dos 3 meses anteriores. */
 @Service
-class ConferenciaService {
+public class ConferenciaService {
 
     private static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2);
 
@@ -45,7 +46,7 @@ class ConferenciaService {
     }
 
     @Transactional(readOnly = true)
-    Conferencia doMes(Long usuarioId, YearMonth mes) {
+    public Conferencia doMes(Long usuarioId, YearMonth mes) {
         Orcamento orcamento = orcamentos.doMes(usuarioId, mes);
         List<List<ItemDoMes>> anteriores = MediaDeDespesas.mesesAnteriores(mes).stream()
                 .map(anterior -> montador.montar(usuarioId, anterior).itens())
@@ -86,9 +87,8 @@ class ConferenciaService {
 
     private Conferencia.Reserva reserva(Long usuarioId, Orcamento orcamento, MediaDeDespesas media) {
         PlanoReserva plano = planos.consultar(usuarioId);
-        // RN07: já guardado, mais o que foi guardado, menos o que foi retirado
-        BigDecimal guardado = plano.getJaGuardado()
-                .add(ResumoDoMes.de(lancamentos.daReservaAte(usuarioId, orcamento.mes())).reservaDoMes());
+        BigDecimal guardado = SaldoDaReserva.em(plano.getJaGuardado(),
+                lancamentos.daReservaAte(usuarioId, orcamento.mes()), orcamento.mes());
         SituacaoDaReserva s = SituacaoDaReserva.de(media, plano.getMesesDesejados(), guardado, orcamento.aporte(),
                 orcamento.mes());
         return new Conferencia.Reserva(media.valor().orElse(null), plano.getMesesDesejados(), s.meta(), s.guardado(),

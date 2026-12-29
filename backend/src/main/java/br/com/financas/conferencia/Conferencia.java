@@ -6,11 +6,11 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /** O que a tela de conferência mostra. Nada daqui é gravado. */
-record Conferencia(String mes, Fechamento fechamento, List<Categoria> categorias, Reserva reserva,
+public record Conferencia(String mes, Fechamento fechamento, List<Categoria> categorias, Reserva reserva,
         List<PorNatureza> natureza) {
 
     /** CON-02 e CON-03. {@code media} e {@code percentual} podem não existir. */
-    record Categoria(Long categoriaId, String categoria, Natureza natureza, boolean ativa,
+    public record Categoria(Long categoriaId, String categoria, Natureza natureza, boolean ativa,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal meta,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal media,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal realizado,
@@ -21,7 +21,7 @@ record Conferencia(String mes, Fechamento fechamento, List<Categoria> categorias
     }
 
     /** CON-04. */
-    record Reserva(
+    public record Reserva(
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal media,
             int mesesDesejados,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal meta,
@@ -33,7 +33,7 @@ record Conferencia(String mes, Fechamento fechamento, List<Categoria> categorias
     }
 
     /** CON-05. */
-    record PorNatureza(Natureza natureza,
+    public record PorNatureza(Natureza natureza,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal meta,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal realizado,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal diferenca) {
