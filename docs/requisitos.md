@@ -123,19 +123,19 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **LAN-03** Validar campos obrigatórios e valor maior que zero, com aviso no próprio lançamento
 - [x] **LAN-04** Mostrar em que mês ou fatura o lançamento entra (RN02)
 - [x] **LAN-05** Totalizar por categoria e por forma de pagamento ou cartão
-- [ ] **LAN-06** Listar os fixos e as parcelas incluídos automaticamente no mês
+- [x] **LAN-06** Listar os fixos e as parcelas incluídos automaticamente no mês
 
 ### Fixos
 
-- [ ] **FIX-01** Cadastrar receita ou despesa mensal com nome, categoria, forma, valor, dia, início e fim opcional
-- [ ] **FIX-02** Gerar a ocorrência de cada mês dentro do período (RN03)
-- [ ] **FIX-03** Mostrar a situação no mês: conta, trocado por lançamento, fora do período ou vai para a fatura seguinte (RN02 e RN04)
+- [x] **FIX-01** Cadastrar receita ou despesa mensal com nome, categoria, forma, valor, dia, início e fim opcional
+- [x] **FIX-02** Gerar a ocorrência de cada mês dentro do período (RN03)
+- [x] **FIX-03** Mostrar a situação no mês: conta, trocado por lançamento, fora do período ou vai para a fatura seguinte (RN02 e RN04)
 
 ### Parcelamentos
 
-- [ ] **PAR-01** Cadastrar contrato com nome, categoria, forma, valor da parcela, número de parcelas (1 a 60), data e parcelas já pagas (RN16)
-- [ ] **PAR-02** Calcular parcelas vencidas e restantes, saldo a pagar, data de quitação, próxima parcela e seu vencimento, e sinalizar as atrasadas (RN06 e RN16)
-- [ ] **PAR-03** Gerar cada parcela no mês correspondente (RN02, RN05 e RN06)
+- [x] **PAR-01** Cadastrar contrato com nome, categoria, forma, valor da parcela, número de parcelas (1 a 60), data e parcelas já pagas (RN16)
+- [x] **PAR-02** Calcular parcelas vencidas e restantes, saldo a pagar, data de quitação, próxima parcela e seu vencimento, e sinalizar as atrasadas (RN06 e RN16)
+- [x] **PAR-03** Gerar cada parcela no mês correspondente (RN02, RN05 e RN06)
 
 ### Metas
 
@@ -165,7 +165,7 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [ ] **VIS-06** Mostrar indicadores da meta de gastos, da reserva de emergência e das metas por categoria
 - [ ] **VIS-07** Comparar meta e realizado dos gastos fixos e variáveis
 - [x] **VIS-08** Mostrar lançamentos recentes e resumo do mês
-- [ ] **VIS-09** Mostrar a dívida parcelada: saldo, parcelas restantes, data de quitação e parcelas dos próximos 12 meses
+- [x] **VIS-09** Mostrar a dívida parcelada: saldo, parcelas restantes, data de quitação e parcelas dos próximos 12 meses
 - [ ] **VIS-10** Mostrar avisos de dados de exemplo e de primeiro uso
 - [x] **VIS-11** Oferecer atalho para novo lançamento
 

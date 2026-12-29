@@ -7,7 +7,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | 1 | Autenticação, categorias, formas de pagamento e configurações | aprovada | 0 | 28/12/2026 |
 | 2 | Lançamentos e resumo do mês | aprovada | 0 | 28/12/2026 |
 | 3 | Cartões e regra de fatura | aprovada | 0 | 28/12/2026 |
-| 4 | Fixos e parcelamentos | em desenvolvimento | 0 | |
+| 4 | Fixos e parcelamentos | aprovada | 0 | 28/12/2026 |
 | 5 | Metas, reserva e conferência | não iniciada | 0 | |
 | 6 | Painel, relatórios anuais e ajuda | não iniciada | 0 | |
 
@@ -53,6 +53,14 @@ Entrega 3:
 - A fatura soma só despesas; receita ou estorno no cartão não soma nem abate.
 - Cartão desativado só aparece nas faturas dos meses em que tem lançamento.
 - Compra no fim de 2102 conta em 2103, fora do seletor; é salva sem erro.
+
+Entrega 4:
+
+- Início e fim do fixo são meses. Fixo aceita categoria de Receita ou Despesa; parcelamento, só Despesa.
+- "Já pagas" é uma quantidade, e valem as primeiras. Vencida é a que venceu antes de hoje; restantes são as não pagas; a próxima é a primeira não paga.
+- Um lançamento com o nome de um fixo ou de uma parcela troca todos os itens com esse nome no mês em que conta, e não marca a parcela como paga.
+- Em cartão pode haver duas ocorrências do mesmo fixo numa fatura (fecha dia 31, vence dia 10); segue a RN02.
+- Dívida (VIS-09) é sempre a partir de hoje; os 12 meses somam as não pagas, e as atrasadas de meses passados entram só no saldo.
 
 ## Depende do Vitor
 
@@ -104,4 +112,14 @@ Uma entrada por validação: data, entrega, o que foi testado, falhas devolvidas
 - RN02 à mão: compra em 05/03/2027, fecha 5, vence 12: a fatura vence em 12/04/2027.
 - Aceito: dia digitado com letras mostra, no próprio campo, a mensagem geral de formato; o intervalo de 1 a 31 está na dica do campo.
 - Não testado: Windows.
+- Falhas devolvidas: nenhuma.
+
+### 29/12/2026, entrega 4: aprovada na primeira validação
+
+- Diff lido (backend, telas, testes): filtro por usuário em todas as consultas; ocorrências e totais calculados na consulta; nenhum teste removido, pulado ou afrouxado.
+- `bash scripts/verificar.sh`: código 0. Frontend 25 testes, Playwright 12 em 390 e 1280 px.
+- API: 177 verificações de RN02 a RN06, RN16, dívida dos 12 meses conferida à mão, isolamento e exclusão. Entregas 2 (175) e 3 (163) repetidas, sem falha e sem erro no log.
+- Telas: fixos, parcelamentos, lista do mês e dívida em 390 e 1280 px, com erro e carregando nas telas novas; roteiros das entregas 2 e 3 repetidos; console limpo.
+- À mão: RN16, 12 parcelas de 200 com 5 pagas = saldo 1.400; RN03, dia 31 cai em 28/02/2027 e 30/04/2027; RN04, "Água" 150 trocada por "agua" 172 conta 172.
+- Não testado: Windows; campo de mês em Firefox e Safari.
 - Falhas devolvidas: nenhuma.
