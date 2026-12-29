@@ -3,11 +3,10 @@
 Controle financeiro pessoal: site em React e API em Spring Boot com MySQL.
 O que o app deve fazer está em [`docs/requisitos.md`](docs/requisitos.md).
 
-Pronto até agora (entregas 1 a 5): criar conta, entrar, recuperar a senha, categorias, formas de pagamento,
-cartões, configurações, exclusão da conta, lançamentos com totais por categoria e forma de pagamento, fixos,
-parcelamentos e a visão geral do mês (receitas, despesas, saldo após a reserva, reserva do mês, faturas, fixos e
-parcelas do mês, dívida parcelada e lançamentos recentes), o plano da reserva, as metas por categoria e a
-conferência do mês.
+As seis entregas da versão 1 estão prontas: criar conta, entrar, recuperar a senha, excluir a conta, categorias,
+formas de pagamento, cartões, configurações, lançamentos, fixos, parcelamentos, metas, plano da reserva,
+conferência, visão geral com gráficos e indicadores, relatórios anuais, dados de exemplo, manual, termos de uso e
+política de privacidade.
 
 ## Cartões e fatura
 
@@ -48,6 +47,18 @@ Em **Formas de pagamento**, marque "É um cartão de crédito" e informe os dias
 - **Guardado**: o "já guardado" mais tudo que foi guardado, menos o retirado, até o fim do mês consultado.
 - **Estado da categoria**: Estourou acima de 100% da meta, Atenção acima do limite das Configurações, Dentro nos
   demais casos. Com meta zero: Estourou se houver gasto, "Sem meta" se não houver.
+
+## Visão geral, relatórios e exemplos
+
+- **Visão geral**: variação de receitas e despesas contra o mês anterior (anterior zero: "—"), 12 meses até o
+  escolhido, despesas por categoria, metas, reserva e fixos e variáveis, com os mesmos números da conferência.
+- **Relatórios**: cada mês do ano e o total, que é a soma dos 12. Percentual poupado = (guardado − retirado) ÷
+  receitas; sem receita, "—"; o do ano usa os totais. O saldo da reserva inclui os anos anteriores.
+- **Dados de exemplo**: opcionais, criados pelo botão de primeiro uso. Ficam marcados, fora de todas as contas, não
+  podem ser editados nem usados em registros reais e saem todos de uma vez.
+- **Textos** (manual, termos e privacidade): em `frontend/src/paginas` (`Ajuda.tsx`, `Termos.tsx` e
+  `Privacidade.tsx`). Termos e privacidade abrem sem login. **Antes de publicar, informe na política o responsável e
+  o contato**, e revise os textos.
 
 ## Rodar no Windows
 
@@ -168,7 +179,9 @@ Base `/api/v1`. Fora as quatro rotas marcadas como abertas, todas pedem `Authori
 | `GET /lancamentos?mes=AAAA-MM` | | `{mes, lancamentos, automaticos, porCategoria, porFormaPagamento}` do que **conta** no mês; os totais incluem os automáticos |
 | `POST /lancamentos` | `{data, descricao, categoriaId, formaPagamentoId, valor, observacao?}` | 201 lançamento |
 | `GET`, `PUT`, `DELETE /lancamentos/{id}` | idem no `PUT` | `{id, data, descricao, categoriaId, categoria, formaPagamentoId, formaPagamento, tipo, valor, observacao, faturaVenceEm, contaEm}` |
-| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, automaticos, faturas, divida}` (`quantidade` e `recentes`, 5 mais novos, só de lançamentos; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
+| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, automaticos, faturas, divida, variacao, historico, despesasPorCategoria, indicadores, natureza, primeiroUso, temExemplos}` (`quantidade` e `recentes`, 5 mais novos, só de lançamentos; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
+| `GET /relatorios?ano=AAAA` | | `{ano, meses, total, categorias, natureza}`; sem `ano`, o atual |
+| `POST`, `DELETE /exemplos` | | 204; cria os exemplos (sem duplicar) e remove todos |
 | `GET`, `PUT /plano-reserva` | `{rendaInformada, tipoAporte, modo, aporte, jaGuardado, mesesDesejados}` | idem; zerado (e 6 meses) antes do primeiro `PUT` |
 | `GET /metas?mes=AAAA-MM` | | `{mes, renda, rendaDasReceitasFixas, aporte, disponivel, total, parcelas, categorias: [{categoriaId, categoria, ativa, peso, sugerida, meta, editada}]}` |
 | `PUT /metas` | `{categoriaId, mes, valor}` | o mesmo do `GET /metas` |
@@ -195,6 +208,10 @@ Os dias do cartão são inteiros, obrigatórios com `cartao: true` e ignorados c
 `cartao` o cadastro do cartão não muda. O sexto cartão é recusado (409). `contaEm` é `AAAA-MM` e
 `faturaVenceEm` é `null` fora do cartão.
 
+Nos gráficos, os campos `barra...` são o comprimento de cada barra, de 0 a 100, já calculado pelo servidor.
+Categorias, formas, lançamentos, fixos, parcelamentos e automáticos trazem `exemplo: true` quando são de
+demonstração; alterar um deles dá 409, e usá-lo em um registro, 400.
+
 Sem `mes`, vale o mês atual do servidor. `data` é `AAAA-MM-DD`, com o ano de 2000 a 2102. O `tipo` não é
 enviado: vem da categoria. Os valores em dinheiro voltam como texto (`"1234.56"`), para nenhum cliente perder
 centavos; no envio valem texto ou número, maior que zero, com no máximo 2 casas e até `9999999999999.99`.
@@ -215,3 +232,5 @@ o que mantém o bloqueio de exclusão (CAD-08).
 O que conta em um mês (lançamentos, fixos e parcelas, já sem os trocados) é montado só em
 `mes/MontadorDoMes`; quem precisar de totais do mês deve partir dele. Os "compromissos" do mês (fixos e parcelas
 pelo valor que de fato conta) também saem de lá, e renda, valor a guardar e metas, de `meta/OrcamentoService`.
+
+Registro de exemplo (`exemplo = TRUE`) só entra em listas. Consulta nova que faça contas precisa deixá-lo de fora.
