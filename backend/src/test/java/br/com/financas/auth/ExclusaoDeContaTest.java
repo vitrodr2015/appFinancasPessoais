@@ -41,6 +41,11 @@ class ExclusaoDeContaTest extends TesteDeIntegracao {
                 "categoriaId", categoria.corpo().path("id").asLong(),
                 "formaPagamentoId", forma.corpo().path("id").asLong(), "valorParcela", "10.00", "quantidade", 3,
                 "data", "2027-03-10", "jaPagas", 0)).status()).isEqualTo(201);
+        assertThat(put("/api/v1/plano-reserva", p, Map.of("rendaInformada", "1", "tipoAporte", "VALOR_FIXO",
+                "modo", "RESERVA_PRIMEIRO", "aporte", "1", "jaGuardado", "1", "mesesDesejados", 6)).status())
+                .isEqualTo(200);
+        assertThat(put("/api/v1/metas", p, Map.of("categoriaId", categoria.corpo().path("id").asLong(),
+                "mes", "2027-03", "valor", "10.00")).status()).isEqualTo(200);
         post("/api/v1/auth/recuperar-senha", null, Map.of("email", p.email()));
         esperarEmails();
         return p;
