@@ -3,10 +3,11 @@
 Controle financeiro pessoal: site em React e API em Spring Boot com MySQL.
 O que o app deve fazer está em [`docs/requisitos.md`](docs/requisitos.md).
 
-Pronto até agora (entregas 1 a 4): criar conta, entrar, recuperar a senha, categorias, formas de pagamento,
+Pronto até agora (entregas 1 a 5): criar conta, entrar, recuperar a senha, categorias, formas de pagamento,
 cartões, configurações, exclusão da conta, lançamentos com totais por categoria e forma de pagamento, fixos,
 parcelamentos e a visão geral do mês (receitas, despesas, saldo após a reserva, reserva do mês, faturas, fixos e
-parcelas do mês, dívida parcelada e lançamentos recentes).
+parcelas do mês, dívida parcelada e lançamentos recentes), o plano da reserva, as metas por categoria e a
+conferência do mês.
 
 ## Cartões e fatura
 
@@ -32,6 +33,21 @@ Em **Formas de pagamento**, marque "É um cartão de crédito" e informe os dias
   parcela como paga.
 - Ocorrências, parcelas, saldo e dívida nunca são gravados: mudar o fixo, o contrato ou o cartão recalcula todos
   os meses, inclusive os passados.
+
+## Metas e reserva
+
+- **Renda**: soma das receitas fixas do mês; sem nenhuma, a renda informada no plano. Fixo ou parcela trocado por
+  lançamento vale pelo valor do lançamento, aqui e em todas as contas abaixo.
+- **A guardar**: um valor fixo ou um percentual (0 a 100). Em "reserva primeiro", o percentual é sobre a renda; em
+  "contas primeiro", sobre a renda menos despesas fixas e parcelas do mês (nunca abaixo de zero).
+- **Metas**: a renda menos o valor a guardar, dividida entre as categorias de despesa ativas pelo peso, fechando
+  no centavo. Cada meta pode ser alterada no mês, sem redistribuir as outras, e voltar à sugerida. Só as
+  alteradas são gravadas.
+- **Meta da reserva**: meses desejados × média de despesa dos meses com gasto entre os 3 anteriores. Sem nenhum,
+  aparece "—".
+- **Guardado**: o "já guardado" mais tudo que foi guardado, menos o retirado, até o fim do mês consultado.
+- **Estado da categoria**: Estourou acima de 100% da meta, Atenção acima do limite das Configurações, Dentro nos
+  demais casos. Com meta zero: Estourou se houver gasto, "Sem meta" se não houver.
 
 ## Rodar no Windows
 
@@ -153,11 +169,22 @@ Base `/api/v1`. Fora as quatro rotas marcadas como abertas, todas pedem `Authori
 | `POST /lancamentos` | `{data, descricao, categoriaId, formaPagamentoId, valor, observacao?}` | 201 lançamento |
 | `GET`, `PUT`, `DELETE /lancamentos/{id}` | idem no `PUT` | `{id, data, descricao, categoriaId, categoria, formaPagamentoId, formaPagamento, tipo, valor, observacao, faturaVenceEm, contaEm}` |
 | `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, automaticos, faturas, divida}` (`quantidade` e `recentes`, 5 mais novos, só de lançamentos; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
+| `GET`, `PUT /plano-reserva` | `{rendaInformada, tipoAporte, modo, aporte, jaGuardado, mesesDesejados}` | idem; zerado (e 6 meses) antes do primeiro `PUT` |
+| `GET /metas?mes=AAAA-MM` | | `{mes, renda, rendaDasReceitasFixas, aporte, disponivel, total, parcelas, categorias: [{categoriaId, categoria, ativa, peso, sugerida, meta, editada}]}` |
+| `PUT /metas` | `{categoriaId, mes, valor}` | o mesmo do `GET /metas` |
+| `DELETE /metas?categoriaId=&mes=AAAA-MM` | | 204; volta à sugerida |
+| `GET /metas/ano?ano=AAAA` | | `{ano, meses: [{mes, renda, aporte, metas, parcelas}], total}` |
+| `GET /conferencia?mes=AAAA-MM` | | `{mes, fechamento, categorias, reserva, natureza}` |
 | `GET /fixos?mes=AAAA-MM` | | `{mes, fixos}`; cada um com `noMes: {situacao, data, faturaVenceEm, contaEm}` |
 | `POST /fixos` | `{nome, categoriaId, formaPagamentoId, valor, dia, inicio, fim?}` | 201 fixo |
 | `GET`, `PUT`, `DELETE /fixos/{id}` | idem no `PUT` | |
 | `GET`, `POST /parcelamentos` | `{nome, categoriaId, formaPagamentoId, valorParcela, quantidade, data, jaPagas}` | contrato com `vencidas, atrasadas, restantes, saldo, quitacao, proxima, parcelas` |
 | `GET`, `PUT`, `DELETE /parcelamentos/{id}` | idem no `PUT` | |
+
+`tipoAporte`: `VALOR_FIXO` ou `PERCENTUAL`. `modo`: `RESERVA_PRIMEIRO` ou `CONTAS_PRIMEIRO`. Os valores do plano
+e das metas aceitam zero. Na conferência: `fechamento.situacao` é `FECHA`, `SOBRA` ou `PASSA`, com `mensagem`;
+`categorias[].estado` é `DENTRO`, `ATENCAO`, `ESTOUROU` ou `SEM_META`; `media`, `percentual`, `falta`, `previsao`
+(`AAAA-MM`) e afins vêm `null` quando não dá para calcular.
 
 `inicio` e `fim` são `AAAA-MM`. `situacao` (da ocorrência gerada no mês consultado): `CONTA`, `TROCADO`,
 `FATURA_SEGUINTE` ou `FORA_DO_PERIODO`. `automaticos`: `{origem (FIXO ou PARCELA), origemId, descricao, data,
@@ -186,4 +213,5 @@ Tabelas que usam categoria ou forma de pagamento devem ter chave estrangeira sem
 o que mantém o bloqueio de exclusão (CAD-08).
 
 O que conta em um mês (lançamentos, fixos e parcelas, já sem os trocados) é montado só em
-`mes/MontadorDoMes`; quem precisar de totais do mês deve partir dele.
+`mes/MontadorDoMes`; quem precisar de totais do mês deve partir dele. Os "compromissos" do mês (fixos e parcelas
+pelo valor que de fato conta) também saem de lá, e renda, valor a guardar e metas, de `meta/OrcamentoService`.
