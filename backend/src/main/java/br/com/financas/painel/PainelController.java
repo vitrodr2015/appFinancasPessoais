@@ -1,5 +1,11 @@
 package br.com.financas.painel;
 
+import br.com.financas.categoria.Categoria;
+import br.com.financas.categoria.CategoriaService;
+import br.com.financas.conferencia.Conferencia;
+import br.com.financas.conferencia.ConferenciaService;
+import br.com.financas.configuracao.ConfiguracaoService;
+import br.com.financas.formapagamento.FormaPagamento;
 import br.com.financas.formapagamento.FormaPagamentoService;
 import br.com.financas.lancamento.LancamentoDto;
 import br.com.financas.lancamento.ItemAutomatico;
@@ -12,6 +18,7 @@ import br.com.financas.parcelamento.Divida;
 import br.com.financas.parcelamento.ParcelamentoService;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,8 +27,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * VIS-02, VIS-08, VIS-09, CAD-04 e LAN-06: o resumo, os lançamentos recentes, o que entra sozinho e as faturas
- * do mês, mais a dívida parcelada (que é a partir de hoje, qualquer que seja o mês consultado).
+ * VIS-02 a VIS-10, CAD-04 e LAN-06: tudo o que a visão geral mostra, numa consulta só. A dívida parcelada é a
+ * partir de hoje, qualquer que seja o mês consultado. Exemplos aparecem só nas listas (RN14).
  */
 @RestController
 @RequestMapping("/api/v1/painel")
@@ -30,19 +37,29 @@ class PainelController {
     static final int RECENTES = 5;
 
     record Painel(String mes, @JsonUnwrapped ResumoDoMes resumo, int quantidade, List<LancamentoDto> recentes,
-            List<ItemAutomatico> automaticos, List<Fatura> faturas, Divida divida) {
+            List<ItemAutomatico> automaticos, List<Fatura> faturas, Divida divida, Graficos.Comparacao variacao,
+            List<Graficos.MesDoHistorico> historico, List<Graficos.DespesaDaCategoria> despesasPorCategoria,
+            Graficos.Indicadores indicadores, List<Graficos.PorNatureza> natureza, boolean primeiroUso,
+            boolean temExemplos) {
     }
 
     private final MontadorDoMes montador;
     private final ParcelamentoService parcelamentos;
     private final FormaPagamentoService formas;
+    private final CategoriaService categorias;
+    private final ConferenciaService conferencia;
+    private final ConfiguracaoService configuracoes;
     private final MesDaConsulta meses;
 
     PainelController(MontadorDoMes montador, ParcelamentoService parcelamentos, FormaPagamentoService formas,
+            CategoriaService categorias, ConferenciaService conferencia, ConfiguracaoService configuracoes,
             MesDaConsulta meses) {
         this.montador = montador;
         this.parcelamentos = parcelamentos;
         this.formas = formas;
+        this.categorias = categorias;
+        this.conferencia = conferencia;
+        this.configuracoes = configuracoes;
         this.meses = meses;
     }
 
@@ -51,8 +68,33 @@ class PainelController {
         YearMonth escolhido = meses.ler(mes);
         MesMontado montado = montador.montar(usuarioId, escolhido);
         List<ItemDoMes> itens = montado.itens();
-        return new Painel(escolhido.toString(), ResumoDoMes.de(itens), montado.lancamentos().size(),
-                montado.lancamentos().stream().limit(RECENTES).toList(), montado.automaticos(),
-                Fatura.doMes(formas.listar(usuarioId), itens, escolhido), parcelamentos.divida(usuarioId));
+        ResumoDoMes resumo = ResumoDoMes.de(itens);
+
+        // VIS-04: os 12 meses que terminam no escolhido; o penúltimo serve à variação (VIS-03)
+        List<ResumoDoMes> historico = new ArrayList<>();
+        for (int atras = Graficos.MESES - 1; atras > 0; atras--) {
+            historico.add(ResumoDoMes.de(montador.montar(usuarioId, escolhido.minusMonths(atras)).itens()));
+        }
+        ResumoDoMes anterior = historico.getLast();
+        historico.add(resumo);
+
+        Conferencia conferido = conferencia.doMes(usuarioId, escolhido);
+        List<Categoria> todasCategorias = categorias.listar(usuarioId);
+        List<FormaPagamento> todasFormas = formas.listar(usuarioId);
+
+        return new Painel(escolhido.toString(), resumo, montado.lancamentos().size(),
+                montado.lancamentosParaListar().stream().limit(RECENTES).toList(), montado.automaticosParaListar(),
+                Fatura.doMes(todasFormas, itens, escolhido), parcelamentos.divida(usuarioId),
+                new Graficos.Comparacao(escolhido.minusMonths(1).toString(),
+                        Graficos.Variacao.entre(anterior.receitas(), resumo.receitas()),
+                        Graficos.Variacao.entre(anterior.despesas(), resumo.despesas())),
+                Graficos.historico(escolhido, historico),
+                Graficos.despesasPorCategoria(itens, resumo.despesas()),
+                Graficos.indicadores(conferido, configuracoes.consultar(usuarioId).getLimiteAtencao()),
+                Graficos.porNatureza(conferido),
+                // VIS-10: primeiro uso é não ter nada do próprio usuário
+                todasCategorias.stream().allMatch(Categoria::isExemplo)
+                        && todasFormas.stream().allMatch(FormaPagamento::isExemplo),
+                todasCategorias.stream().anyMatch(Categoria::isExemplo));
     }
 }
