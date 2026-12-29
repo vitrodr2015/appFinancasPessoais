@@ -1,8 +1,11 @@
 // Ajudas dos formulários que escolhem categoria, forma e valor.
 import { formatarReais, valorParaEnvio } from './formatos'
 
-/** As desativadas só aparecem no registro que já as usa. */
-export function opcoesDeCadastro<T extends { id: number; nome: string; ativa: boolean }>(
+/** Pode receber registro novo: ativa e do próprio usuário (RN14). */
+export const usavel = (item: { ativa: boolean; exemplo?: boolean }) => item.ativa && !item.exemplo
+
+/** As desativadas só aparecem no registro que já as usa; as de exemplo, nunca. */
+export function opcoesDeCadastro<T extends { id: number; nome: string; ativa: boolean; exemplo?: boolean }>(
   lista: T[],
   atual: number | undefined,
   texto: (item: T) => string,
@@ -10,7 +13,7 @@ export function opcoesDeCadastro<T extends { id: number; nome: string; ativa: bo
   return [
     ['', 'Escolha...'],
     ...lista
-      .filter((item) => item.ativa || item.id === atual)
+      .filter((item) => usavel(item) || item.id === atual)
       .map((item): [string, string] => [String(item.id), texto(item) + (item.ativa ? '' : ' (desativada)')]),
   ]
 }

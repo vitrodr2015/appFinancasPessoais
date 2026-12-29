@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { comoErroDeApi, inteiroOuTexto } from '../api'
-import { dicaDoValor, opcoesDeCadastro } from '../cadastros'
+import { dicaDoValor, opcoesDeCadastro, usavel } from '../cadastros'
 import { AcoesDoItem } from '../componentes/AcoesDoItem'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from '../componentes/Avisos'
 import { Campo, Selecao } from '../componentes/Campo'
 import { ComMes } from '../componentes/ComMes'
+import { AvisoDeExemplos, SeloExemplo } from '../componentes/Exemplos'
 import { useSessao } from '../contextoDaSessao'
 import { formatarData, formatarMes, formatarReais, valorParaCampo, valorParaEnvio } from '../formatos'
 import { useCarregar, useEnvio } from '../ganchos'
@@ -25,6 +26,7 @@ type Fixo = {
   dia: number
   inicio: string
   fim: string | null
+  exemplo?: boolean
   noMes: { situacao: Situacao; data: string | null; faturaVenceEm: string | null; contaEm: string | null }
 }
 
@@ -65,7 +67,7 @@ function DoMes({ mes }: { mes: string }) {
   if (!categorias.dados || !formas.dados || !lista.dados) return <Carregando />
 
   const aceitas = categorias.dados.filter((c) => c.tipo === 'RECEITA' || c.tipo === 'DESPESA')
-  const falta = !aceitas.some((c) => c.ativa) || !formas.dados.some((f) => f.ativa)
+  const falta = !aceitas.some(usavel) || !formas.dados.some(usavel)
 
   function limparMensagens() {
     setSucesso('')
@@ -117,6 +119,7 @@ function DoMes({ mes }: { mes: string }) {
       <section aria-labelledby="titulo-lista">
         <h2 id="titulo-lista">Fixos cadastrados</h2>
         <Erro mensagem={erroNaLista} />
+        <AvisoDeExemplos itens={lista.dados.fixos} />
         {lista.dados.fixos.length === 0 ? (
           <p className="cartao vazio">Nenhum fixo cadastrado. O que você salvar aparece aqui.</p>
         ) : (
@@ -125,30 +128,33 @@ function DoMes({ mes }: { mes: string }) {
               <li key={f.id} className="cartao">
                 <div className="titulo-item">
                   <strong>{f.nome}</strong>
+                  {f.exemplo && <SeloExemplo />}
                   <small>
                     Todo dia {f.dia} · {f.categoria} ({TIPOS[f.tipo]}) · {f.formaPagamento}
                   </small>
                   <small>
                     De {formatarMes(f.inicio)} {f.fim ? `até ${formatarMes(f.fim)}` : 'sem data para acabar'}
                   </small>
-                  <small className="situacao">{situacao(f, mes)}</small>
+                  <small className="situacao">{f.exemplo ? 'Não entra em nenhuma conta.' : situacao(f, mes)}</small>
                 </div>
                 <span className="valor">{formatarReais(f.valor)}</span>
-                <AcoesDoItem
-                  nome={f.nome}
-                  confirmando={excluindo === f.id}
-                  ocupado={ocupado}
-                  aoEditar={() => {
-                    limparMensagens()
-                    setEditando(f)
-                  }}
-                  aoPedirExclusao={() => {
-                    limparMensagens()
-                    setExcluindo(f.id)
-                  }}
-                  aoExcluir={() => void excluir(f)}
-                  aoCancelar={() => setExcluindo(null)}
-                />
+                {!f.exemplo && (
+                  <AcoesDoItem
+                    nome={f.nome}
+                    confirmando={excluindo === f.id}
+                    ocupado={ocupado}
+                    aoEditar={() => {
+                      limparMensagens()
+                      setEditando(f)
+                    }}
+                    aoPedirExclusao={() => {
+                      limparMensagens()
+                      setExcluindo(f.id)
+                    }}
+                    aoExcluir={() => void excluir(f)}
+                    aoCancelar={() => setExcluindo(null)}
+                  />
+                )}
               </li>
             ))}
           </ul>

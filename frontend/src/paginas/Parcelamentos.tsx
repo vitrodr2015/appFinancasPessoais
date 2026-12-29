@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { comoErroDeApi, inteiroOuTexto } from '../api'
-import { dicaDoValor, opcoesDeCadastro } from '../cadastros'
+import { dicaDoValor, opcoesDeCadastro, usavel } from '../cadastros'
 import { AcoesDoItem } from '../componentes/AcoesDoItem'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from '../componentes/Avisos'
 import { Campo, Selecao } from '../componentes/Campo'
+import { AvisoDeExemplos, SeloExemplo } from '../componentes/Exemplos'
 import { useSessao } from '../contextoDaSessao'
 import { formatarData, formatarReais, valorParaCampo, valorParaEnvio } from '../formatos'
 import { useCarregar, useEnvio } from '../ganchos'
@@ -30,6 +31,7 @@ type Parcelamento = {
   quitacao: string
   proxima: Parcela | null
   parcelas: Parcela[]
+  exemplo?: boolean
 }
 
 export function Parcelamentos() {
@@ -81,7 +83,7 @@ export function Parcelamentos() {
     if (!categorias.dados || !formas.dados || !lista.dados) return <Carregando />
 
     const despesas = categorias.dados.filter((c) => c.tipo === 'DESPESA')
-    const falta = !despesas.some((c) => c.ativa) || !formas.dados.some((f) => f.ativa)
+    const falta = !despesas.some(usavel) || !formas.dados.some(usavel)
 
     return (
       <>
@@ -111,6 +113,7 @@ export function Parcelamentos() {
         <section aria-labelledby="titulo-lista">
           <h2 id="titulo-lista">Parcelamentos cadastrados</h2>
           <Erro mensagem={erroNaLista} />
+          <AvisoDeExemplos itens={lista.dados} />
           {lista.dados.length === 0 ? (
             <p className="cartao vazio">Nenhum parcelamento cadastrado. O que você salvar aparece aqui.</p>
           ) : (
@@ -118,21 +121,23 @@ export function Parcelamentos() {
               {lista.dados.map((p) => (
                 <li key={p.id} className="cartao">
                   <Contrato contrato={p} />
-                  <AcoesDoItem
-                    nome={p.nome}
-                    confirmando={excluindo === p.id}
-                    ocupado={ocupado}
-                    aoEditar={() => {
-                      limparMensagens()
-                      setEditando(p)
-                    }}
-                    aoPedirExclusao={() => {
-                      limparMensagens()
-                      setExcluindo(p.id)
-                    }}
-                    aoExcluir={() => void excluir(p)}
-                    aoCancelar={() => setExcluindo(null)}
-                  />
+                  {!p.exemplo && (
+                    <AcoesDoItem
+                      nome={p.nome}
+                      confirmando={excluindo === p.id}
+                      ocupado={ocupado}
+                      aoEditar={() => {
+                        limparMensagens()
+                        setEditando(p)
+                      }}
+                      aoPedirExclusao={() => {
+                        limparMensagens()
+                        setExcluindo(p.id)
+                      }}
+                      aoExcluir={() => void excluir(p)}
+                      aoCancelar={() => setExcluindo(null)}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
@@ -156,6 +161,8 @@ function Contrato({ contrato: p }: { contrato: Parcelamento }) {
     <>
       <div className="titulo-item">
         <strong>{p.nome}</strong>
+        {p.exemplo && <SeloExemplo />}
+        {p.exemplo && <small>Não entra em nenhuma conta.</small>}
         {p.atrasadas > 0 && (
           <span className="selo atraso">{p.atrasadas === 1 ? '1 atrasada' : `${p.atrasadas} atrasadas`}</span>
         )}

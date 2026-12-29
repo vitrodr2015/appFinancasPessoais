@@ -23,9 +23,11 @@ export type Lancamento = {
   faturaVenceEm: string | null
   /** AAAA-MM: o mês em que o lançamento entra. */
   contaEm: string
+  /** RN14: demonstração, fora das contas. */
+  exemplo?: boolean
 }
 
-export type Categoria = { id: number; nome: string; tipo: Tipo; ativa: boolean }
+export type Categoria = { id: number; nome: string; tipo: Tipo; ativa: boolean; exemplo?: boolean }
 
 export type Forma = {
   id: number
@@ -34,6 +36,7 @@ export type Forma = {
   cartao: boolean
   diaFechamento: number | null
   diaVencimento: number | null
+  exemplo?: boolean
 }
 
 /** LAN-06: fixo ou parcela que conta no mês sem lançamento. */
@@ -49,4 +52,5 @@ export type ItemAutomatico = {
   faturaVenceEm: string | null
   contaEm: string
   atrasada: boolean
+  exemplo?: boolean
 }

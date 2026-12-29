@@ -422,3 +422,76 @@ h3 {
   color: #8a5a00;
   font-weight: 600;
 }
+
+.variacao {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.barras {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.barras li {
+  margin-bottom: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.serie {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.trilho {
+  display: block;
+  width: 100%;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: #e3e9e6;
+  overflow: hidden;
+}
+
+.barra {
+  display: block;
+  height: 100%;
+}
+
+.barra.receita {
+  background: var(--principal);
+}
+
+.barra.despesa {
+  background: var(--perigo);
+}
+
+.barra.neutro {
+  background: var(--suave);
+}
+
+.exemplo {
+  border-color: #8a5a00;
+  background: #fff5de;
+}
+
+.aviso-exemplo {
+  color: #5c3c00;
+  background: #fff5de;
+  border-left: 4px solid #8a5a00;
+}
+
+.documento {
+  max-width: 44rem;
+}
+
+.documento li,
+.manual li {
+  margin-bottom: 0.4rem;
+}
+
+.documento h2,
+.manual h2 {
+  margin-top: 1.5rem;
+}

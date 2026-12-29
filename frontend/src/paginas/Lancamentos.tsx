@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { comoErroDeApi } from '../api'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from '../componentes/Avisos'
-import { dicaDoValor, opcoesDeCadastro } from '../cadastros'
+import { dicaDoValor, opcoesDeCadastro, usavel } from '../cadastros'
 import { AcoesDoItem } from '../componentes/AcoesDoItem'
 import { AreaDeTexto, Campo, Selecao } from '../componentes/Campo'
 import { ComMes } from '../componentes/ComMes'
+import { AvisoDeExemplos } from '../componentes/Exemplos'
 import { ItemDeLancamento } from '../componentes/ItemDeLancamento'
 import { ItensAutomaticos } from '../componentes/ItensAutomaticos'
 import { useSessao } from '../contextoDaSessao'
@@ -64,7 +65,7 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
   }
   if (!categorias.dados || !formas.dados || !doMes.dados) return <Carregando />
 
-  const falta = !categorias.dados.some((c) => c.ativa) || !formas.dados.some((f) => f.ativa)
+  const falta = !categorias.dados.some(usavel) || !formas.dados.some(usavel)
   const { lancamentos, automaticos, porCategoria, porFormaPagamento } = doMes.dados
 
   function limparMensagens() {
@@ -117,6 +118,7 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
       <section aria-labelledby="titulo-lista">
         <h2 id="titulo-lista">Lançamentos do mês</h2>
         <Erro mensagem={erroNaLista} />
+        <AvisoDeExemplos itens={[...lancamentos, ...automaticos]} />
         {lancamentos.length === 0 ? (
           <p className="cartao vazio">Nenhum lançamento neste mês. O que você salvar aparece aqui.</p>
         ) : (
@@ -125,21 +127,23 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
               const qual = `${l.descricao}, ${formatarData(l.data)}`
               return (
                 <ItemDeLancamento key={l.id} lancamento={l}>
-                  <AcoesDoItem
-                    nome={qual}
-                    confirmando={excluindo === l.id}
-                    ocupado={ocupado}
-                    aoEditar={() => {
-                      limparMensagens()
-                      setEditando(l)
-                    }}
-                    aoPedirExclusao={() => {
-                      limparMensagens()
-                      setExcluindo(l.id)
-                    }}
-                    aoExcluir={() => void excluir(l)}
-                    aoCancelar={() => setExcluindo(null)}
-                  />
+                  {!l.exemplo && (
+                    <AcoesDoItem
+                      nome={qual}
+                      confirmando={excluindo === l.id}
+                      ocupado={ocupado}
+                      aoEditar={() => {
+                        limparMensagens()
+                        setEditando(l)
+                      }}
+                      aoPedirExclusao={() => {
+                        limparMensagens()
+                        setExcluindo(l.id)
+                      }}
+                      aoExcluir={() => void excluir(l)}
+                      aoCancelar={() => setExcluindo(null)}
+                    />
+                  )}
                 </ItemDeLancamento>
               )
             })}

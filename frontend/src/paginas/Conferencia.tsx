@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { Carregando, FalhaAoCarregar } from '../componentes/Avisos'
 import { ComMes } from '../componentes/ComMes'
 import { Valores } from '../componentes/Valores'
+import { ESTADOS, NATUREZAS, SELOS, type Estado } from '../estados'
 import { formatarDecimal, formatarMes, formatarReais } from '../formatos'
 import { useCarregar } from '../ganchos'
 
@@ -13,7 +14,7 @@ type Categoria = {
   media: string | null
   realizado: string
   percentual: string | null
-  estado: 'DENTRO' | 'ATENCAO' | 'ESTOUROU' | 'SEM_META'
+  estado: Estado
   parcelas: string
   livre: string
 }
@@ -40,10 +41,6 @@ type Dados = {
   }
   natureza: { natureza: 'FIXA' | 'VARIAVEL'; meta: string; realizado: string; diferenca: string }[]
 }
-
-const ESTADOS = { DENTRO: 'Dentro', ATENCAO: 'Atenção', ESTOUROU: 'Estourou', SEM_META: 'Sem meta' }
-const SELOS = { DENTRO: 'selo', ATENCAO: 'selo atencao', ESTOUROU: 'selo atraso', SEM_META: 'selo' }
-const NATUREZAS = { FIXA: 'Gastos fixos', VARIAVEL: 'Gastos variáveis' }
 
 const SEM_VALOR = '—'
 const reais = (valor: string | null) => (valor === null ? SEM_VALOR : formatarReais(valor))

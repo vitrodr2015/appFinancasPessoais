@@ -3,8 +3,9 @@ import { comoErroDeApi, type Campos } from '../api'
 import { useSessao } from '../contextoDaSessao'
 import { useCarregar, useEnvio } from '../ganchos'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from './Avisos'
+import { AvisoDeExemplos, SeloExemplo } from './Exemplos'
 
-type Registro = { id: number; nome: string; ativa: boolean }
+type Registro = { id: number; nome: string; ativa: boolean; exemplo?: boolean }
 
 type Props<T extends Registro, F> = {
   caminho: string
@@ -109,82 +110,86 @@ export function Cadastro<T extends Registro, F>(props: Props<T, F>) {
       ) : lista.dados.length === 0 ? (
         <p className="cartao vazio">Nada cadastrado ainda. Use o formulário acima para adicionar a primeira.</p>
       ) : (
-        <ul className="lista">
-          {lista.dados.map((registro) => (
-            <li key={registro.id} className={registro.ativa ? 'cartao' : 'cartao inativa'}>
-              <div className="titulo-item">
-                <strong>{registro.nome}</strong>
-                {!registro.ativa && <span className="selo">Inativa</span>}
-                {detalhes?.(registro) && <small>{detalhes(registro)}</small>}
-              </div>
-              {erroNaLista?.id === registro.id && <Erro mensagem={erroNaLista.mensagem} />}
-              {excluindo === registro.id ? (
-                <div className="botoes" role="group" aria-label={`Confirmar exclusão de ${registro.nome}`}>
-                  <span>Excluir de vez?</span>
-                  <button
-                    type="button"
-                    className="perigo"
-                    disabled={ocupado === registro.id}
-                    onClick={() =>
-                      void agir(
-                        registro,
-                        () => api('DELETE', `${caminho}/${registro.id}`),
-                        `"${registro.nome}" foi excluída.`,
-                      )
-                    }
-                  >
-                    Sim, excluir
-                  </button>
-                  <button type="button" className="secundario" onClick={() => setExcluindo(null)}>
-                    Cancelar
-                  </button>
+        <>
+          <AvisoDeExemplos itens={lista.dados} />
+          <ul className="lista">
+            {lista.dados.map((registro) => (
+              <li key={registro.id} className={registro.ativa ? 'cartao' : 'cartao inativa'}>
+                <div className="titulo-item">
+                  <strong>{registro.nome}</strong>
+                  {!registro.ativa && <span className="selo">Inativa</span>}
+                  {registro.exemplo && <SeloExemplo />}
+                  {detalhes?.(registro) && <small>{detalhes(registro)}</small>}
                 </div>
-              ) : (
-                <div className="botoes">
-                  <button
-                    type="button"
-                    className="secundario"
-                    aria-label={`Editar ${registro.nome}`}
-                    onClick={() => {
-                      limparMensagens()
-                      envio.limpar()
-                      setEditando(registro)
-                      setFormulario(deRegistro(registro))
-                    }}
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    className="secundario"
-                    aria-label={`${registro.ativa ? 'Desativar' : 'Reativar'} ${registro.nome}`}
-                    disabled={ocupado === registro.id}
-                    onClick={() =>
-                      void agir(
-                        registro,
-                        () => api('PATCH', `${caminho}/${registro.id}/situacao`, { ativa: !registro.ativa }),
-                        `"${registro.nome}" foi ${registro.ativa ? 'desativada' : 'reativada'}.`,
-                      )
-                    }
-                  >
-                    {registro.ativa ? 'Desativar' : 'Reativar'}
-                  </button>
-                  <button
-                    type="button"
-                    className="secundario"
-                    aria-label={`Excluir ${registro.nome}`}
-                    onClick={() => {
-                      limparMensagens()
-                      setExcluindo(registro.id)
-                    }}
-                  >
-                    Excluir
-                  </button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+                {erroNaLista?.id === registro.id && <Erro mensagem={erroNaLista.mensagem} />}
+                {registro.exemplo ? null : excluindo === registro.id ? (
+                  <div className="botoes" role="group" aria-label={`Confirmar exclusão de ${registro.nome}`}>
+                    <span>Excluir de vez?</span>
+                    <button
+                      type="button"
+                      className="perigo"
+                      disabled={ocupado === registro.id}
+                      onClick={() =>
+                        void agir(
+                          registro,
+                          () => api('DELETE', `${caminho}/${registro.id}`),
+                          `"${registro.nome}" foi excluída.`,
+                        )
+                      }
+                    >
+                      Sim, excluir
+                    </button>
+                    <button type="button" className="secundario" onClick={() => setExcluindo(null)}>
+                      Cancelar
+                    </button>
+                  </div>
+                ) : (
+                  <div className="botoes">
+                    <button
+                      type="button"
+                      className="secundario"
+                      aria-label={`Editar ${registro.nome}`}
+                      onClick={() => {
+                        limparMensagens()
+                        envio.limpar()
+                        setEditando(registro)
+                        setFormulario(deRegistro(registro))
+                      }}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      className="secundario"
+                      aria-label={`${registro.ativa ? 'Desativar' : 'Reativar'} ${registro.nome}`}
+                      disabled={ocupado === registro.id}
+                      onClick={() =>
+                        void agir(
+                          registro,
+                          () => api('PATCH', `${caminho}/${registro.id}/situacao`, { ativa: !registro.ativa }),
+                          `"${registro.nome}" foi ${registro.ativa ? 'desativada' : 'reativada'}.`,
+                        )
+                      }
+                    >
+                      {registro.ativa ? 'Desativar' : 'Reativar'}
+                    </button>
+                    <button
+                      type="button"
+                      className="secundario"
+                      aria-label={`Excluir ${registro.nome}`}
+                      onClick={() => {
+                        limparMensagens()
+                        setExcluindo(registro.id)
+                      }}
+                    >
+                      Excluir
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   )

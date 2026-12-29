@@ -172,6 +172,20 @@ const feira = {
   faturaVenceEm: null,
   contaEm: '2027-03',
 }
+const semVariacao = { valor: '0.00', percentual: null }
+const graficos = {
+  primeiroUso: false,
+  temExemplos: false,
+  variacao: { mesAnterior: '2027-02', receitas: semVariacao, despesas: semVariacao },
+  historico: [],
+  despesasPorCategoria: [],
+  indicadores: {
+    metaDeGastos: { meta: '0.00', realizado: '0.00', percentual: null, estado: 'SEM_META', barra: '0.0' },
+    reserva: { meta: null, guardado: '0.00', falta: null, cobertura: null, percentual: null, barra: '0.0' },
+    categorias: [],
+  },
+  natureza: [],
+}
 const painel = (valor: string, recentes: unknown[] = []) => ({
   receitas: '0.00',
   despesas: valor,
@@ -184,6 +198,7 @@ const painel = (valor: string, recentes: unknown[] = []) => ({
   faturas: [],
   automaticos: [],
   divida: { contratos: 0, parcelasRestantes: 0, atrasadas: 0, saldo: '0.00', quitacao: null, meses: [] },
+  ...graficos,
 })
 const doMes = { lancamentos: [], automaticos: [], porCategoria: [], porFormaPagamento: [] }
 

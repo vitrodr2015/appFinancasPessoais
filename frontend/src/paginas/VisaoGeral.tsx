@@ -1,14 +1,19 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Carregando, FalhaAoCarregar } from '../componentes/Avisos'
 import { ComMes } from '../componentes/ComMes'
 import { DividaParcelada, type Divida } from '../componentes/DividaParcelada'
+import { AvisoDeUso } from '../componentes/Exemplos'
+import { GraficosDoPainel, TextoDaVariacao, type Graficos, type Variacao } from '../componentes/GraficosDoPainel'
 import { ItemDeLancamento } from '../componentes/ItemDeLancamento'
 import { ItensAutomaticos } from '../componentes/ItensAutomaticos'
 import { formatarData, formatarReais } from '../formatos'
 import { useCarregar } from '../ganchos'
 import type { ItemAutomatico, Lancamento } from '../lancamento'
 
-type Painel = {
+type Painel = Graficos & {
+  primeiroUso: boolean
+  temExemplos: boolean
   receitas: string
   despesas: string
   guardado: string
@@ -41,12 +46,19 @@ function Resumo({ mes }: { mes: string }) {
   if (carga.erro) return <FalhaAoCarregar mensagem={carga.erro} aoTentar={carga.recarregar} />
   if (!carga.dados) return <Carregando />
   const painel = carga.dados
+  const variacao = (v: Variacao) => <TextoDaVariacao variacao={v} mesAnterior={painel.variacao.mesAnterior} />
 
   return (
     <>
+      <AvisoDeUso primeiroUso={painel.primeiroUso} temExemplos={painel.temExemplos} aoMudar={carga.recarregar} />
+
       <div className="indicadores">
-        <Indicador titulo="Receitas" valor={painel.receitas} />
-        <Indicador titulo="Despesas" valor={painel.despesas} />
+        <Indicador titulo="Receitas" valor={painel.receitas}>
+          {variacao(painel.variacao.receitas)}
+        </Indicador>
+        <Indicador titulo="Despesas" valor={painel.despesas}>
+          {variacao(painel.variacao.despesas)}
+        </Indicador>
         <Indicador titulo="Saldo após a reserva" valor={painel.saldo} />
         <Indicador titulo="Reserva do mês" valor={painel.reservaDoMes} />
       </div>
@@ -62,6 +74,8 @@ function Resumo({ mes }: { mes: string }) {
           <dd>{formatarReais(painel.retirado)}</dd>
         </dl>
       </section>
+
+      <GraficosDoPainel dados={painel} />
 
       <section className="cartao" aria-labelledby="titulo-faturas">
         <h2 id="titulo-faturas">Faturas do mês</h2>
@@ -113,13 +127,14 @@ function Resumo({ mes }: { mes: string }) {
   )
 }
 
-function Indicador({ titulo, valor }: { titulo: string; valor: string }) {
+function Indicador({ titulo, valor, children }: { titulo: string; valor: string; children?: ReactNode }) {
   const negativo = valor.startsWith('-')
   return (
     <section className="cartao" aria-label={titulo}>
       <h2>{titulo}</h2>
       <p className={negativo ? 'numero negativo' : 'numero'}>{formatarReais(valor)}</p>
       {negativo && <small className="negativo">Valor negativo</small>}
+      {children}
     </section>
   )
 }
