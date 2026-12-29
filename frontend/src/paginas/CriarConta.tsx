@@ -43,6 +43,10 @@ export function CriarConta() {
           dica="Pelo menos 8 caracteres."
           aoMudar={setSenha}
         />
+        <p>
+          Ao criar a conta, você aceita os <Link to="/termos">Termos de uso</Link>. Saiba o que é guardado na{' '}
+          <Link to="/privacidade">Política de privacidade</Link>.
+        </p>
         <button type="submit" disabled={envio.enviando}>
           {envio.enviando ? 'Criando...' : 'Criar conta'}
         </button>
