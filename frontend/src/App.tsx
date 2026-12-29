@@ -1,6 +1,7 @@
 import { NavLink, Navigate, Outlet, Route, Routes } from 'react-router'
 import { useSessao } from './contextoDaSessao'
 import { Categorias } from './paginas/Categorias'
+import { Conferencia } from './paginas/Conferencia'
 import { Configuracoes } from './paginas/Configuracoes'
 import { Conta } from './paginas/Conta'
 import { CriarConta } from './paginas/CriarConta'
@@ -8,6 +9,7 @@ import { Entrar } from './paginas/Entrar'
 import { Fixos } from './paginas/Fixos'
 import { FormasDePagamento } from './paginas/FormasDePagamento'
 import { Lancamentos } from './paginas/Lancamentos'
+import { Metas } from './paginas/Metas'
 import { Parcelamentos } from './paginas/Parcelamentos'
 import { RecuperarSenha } from './paginas/RecuperarSenha'
 import { RedefinirSenha } from './paginas/RedefinirSenha'
@@ -30,6 +32,8 @@ export function App() {
           <Route path="/lancamentos" element={<Lancamentos />} />
           <Route path="/fixos" element={<Fixos />} />
           <Route path="/parcelamentos" element={<Parcelamentos />} />
+          <Route path="/metas" element={<Metas />} />
+          <Route path="/conferencia" element={<Conferencia />} />
           <Route path="/categorias" element={<Categorias />} />
           <Route path="/formas-de-pagamento" element={<FormasDePagamento />} />
           <Route path="/configuracoes" element={<Configuracoes />} />
@@ -63,6 +67,8 @@ function AreaLogada() {
           <NavLink to="/lancamentos">Lançamentos</NavLink>
           <NavLink to="/fixos">Fixos</NavLink>
           <NavLink to="/parcelamentos">Parcelamentos</NavLink>
+          <NavLink to="/metas">Metas</NavLink>
+          <NavLink to="/conferencia">Conferência</NavLink>
           <NavLink to="/categorias">Categorias</NavLink>
           <NavLink to="/formas-de-pagamento">Formas de pagamento</NavLink>
           <NavLink to="/configuracoes">Configurações</NavLink>

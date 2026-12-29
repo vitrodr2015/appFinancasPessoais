@@ -401,3 +401,24 @@ h3 {
 .lista .parcelas li {
   display: list-item;
 }
+
+.linha-de-meta,
+.detalhes {
+  width: 100%;
+}
+
+.ano {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ano li {
+  border-top: 1px solid var(--borda);
+}
+
+.atencao {
+  border-color: #8a5a00;
+  color: #8a5a00;
+  font-weight: 600;
+}

@@ -26,3 +26,6 @@ export function valorParaEnvio(texto: string): string | null {
 export const formatarData = (data: string) => data.split('-').reverse().join('/')
 
 export const formatarMes = (mes: string) => formatarData(mes)
+
+/** Percentual e cobertura vêm do servidor com ponto; aqui só muda o separador. */
+export const formatarDecimal = (valor: string) => valor.replace('.', ',')
