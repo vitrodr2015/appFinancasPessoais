@@ -12,7 +12,7 @@ export function ItensAutomaticos({ itens }: { itens: ItemAutomatico[] }) {
           Nenhum fixo ou parcela conta neste mês. O que for trocado por um lançamento também não aparece aqui.
         </p>
       ) : (
-        <ul className="lista">
+        <ul className="lista lado">
           {itens.map((item) => (
             <li key={`${item.origem}-${item.origemId}-${item.data}`} className="cartao">
               <div className="titulo-item">

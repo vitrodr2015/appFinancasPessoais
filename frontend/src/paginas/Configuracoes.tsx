@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { inteiroOuTexto } from '../api'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from '../componentes/Avisos'
 import { Campo } from '../componentes/Campo'
+import { Gaveta } from '../componentes/Gaveta'
 import { useSessao } from '../contextoDaSessao'
 import { useCarregar, useEnvio } from '../ganchos'
 
@@ -79,14 +80,18 @@ function Formulario({ inicial }: { inicial: Configuracao }) {
         </div>
       </form>
 
-      <section className="cartao" aria-labelledby="titulo-meses">
-        <h2 id="titulo-meses">Meses disponíveis ({meses.length})</h2>
-        <ul className="meses">
-          {meses.map((mes) => (
-            <li key={mes.valor}>{mes.rotulo}</li>
-          ))}
-        </ul>
-      </section>
+      <div className="gavetas uma">
+        <Gaveta rotulo={`Meses disponíveis (${meses.length})`}>
+          <section className="cartao" aria-labelledby="titulo-meses">
+            <h2 id="titulo-meses">Meses disponíveis ({meses.length})</h2>
+            <ul className="meses">
+              {meses.map((mes) => (
+                <li key={mes.valor}>{mes.rotulo}</li>
+              ))}
+            </ul>
+          </section>
+        </Gaveta>
+      </div>
     </>
   )
 }

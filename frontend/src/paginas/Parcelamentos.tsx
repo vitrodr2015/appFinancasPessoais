@@ -6,6 +6,7 @@ import { AcoesDoItem } from '../componentes/AcoesDoItem'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from '../componentes/Avisos'
 import { Campo, Selecao } from '../componentes/Campo'
 import { AvisoDeExemplos, SeloExemplo } from '../componentes/Exemplos'
+import { Gaveta } from '../componentes/Gaveta'
 import { useSessao } from '../contextoDaSessao'
 import { formatarData, formatarReais, valorParaCampo, valorParaEnvio } from '../formatos'
 import { useCarregar, useEnvio } from '../ganchos'
@@ -44,6 +45,7 @@ export function Parcelamentos() {
   const [ocupado, setOcupado] = useState(false)
   const [sucesso, setSucesso] = useState('')
   const [erroNaLista, setErroNaLista] = useState('')
+  const [novo, setNovo] = useState(false)
 
   function limparMensagens() {
     setSucesso('')
@@ -95,19 +97,36 @@ export function Parcelamentos() {
             Despesa e uma <Link to="/formas-de-pagamento">forma de pagamento</Link> ativas.
           </p>
         ) : (
-          <Formulario
-            key={editando?.id ?? 'novo'}
-            editando={editando}
-            categorias={despesas}
-            formas={formas.dados}
-            aoComecar={limparMensagens}
-            aoCancelar={() => setEditando(null)}
-            aoSalvar={(nome) => {
-              setEditando(null)
-              setSucesso(`"${nome}" foi salvo.`)
-              lista.recarregar()
-            }}
-          />
+          <div className="gavetas uma">
+            <Gaveta
+              rotulo="Novo parcelamento"
+              destaque
+              aberta={novo || editando !== null}
+              aoAlternar={(abrir) => {
+                setNovo(abrir)
+                setEditando(null)
+                limparMensagens()
+              }}
+            >
+              <Formulario
+                key={editando?.id ?? 'novo'}
+                editando={editando}
+                categorias={despesas}
+                formas={formas.dados}
+                aoComecar={limparMensagens}
+                aoCancelar={() => {
+                  setEditando(null)
+                  setNovo(false)
+                }}
+                aoSalvar={(nome) => {
+                  setEditando(null)
+                  setNovo(false)
+                  setSucesso(`"${nome}" foi salvo.`)
+                  lista.recarregar()
+                }}
+              />
+            </Gaveta>
+          </div>
         )}
 
         <section aria-labelledby="titulo-lista">
@@ -150,7 +169,7 @@ export function Parcelamentos() {
   return (
     <>
       <h1>Parcelamentos</h1>
-      <p>Compras parceladas e financiamentos.</p>
+      <p className="dica linha-fina">Compras parceladas e financiamentos.</p>
       {conteudo()}
     </>
   )
@@ -167,9 +186,6 @@ function Contrato({ contrato: p }: { contrato: Parcelamento }) {
           <span className="selo atraso">{p.atrasadas === 1 ? '1 atrasada' : `${p.atrasadas} atrasadas`}</span>
         )}
         <small>
-          {p.quantidade} × {formatarReais(p.valorParcela)} · {p.categoria} · {p.formaPagamento}
-        </small>
-        <small>
           Pagas {p.jaPagas} de {p.quantidade} · vencidas {p.vencidas} · restantes {p.restantes}
         </small>
         <small>
@@ -177,7 +193,6 @@ function Contrato({ contrato: p }: { contrato: Parcelamento }) {
             ? `Próxima: ${p.proxima.descricao}, vence em ${formatarData(p.proxima.vencimento)}`
             : 'Tudo pago'}
         </small>
-        <small>Quitação em {formatarData(p.quitacao)}</small>
       </div>
       <span className="valor">
         <small className="dica">Saldo a pagar </small>
@@ -185,6 +200,10 @@ function Contrato({ contrato: p }: { contrato: Parcelamento }) {
       </span>
       <details className="parcelas">
         <summary>Ver as parcelas de {p.nome}</summary>
+        <p>
+          {p.quantidade} × {formatarReais(p.valorParcela)} · {p.categoria} · {p.formaPagamento} · quitação em{' '}
+          {formatarData(p.quitacao)}
+        </p>
         <ul>
           {p.parcelas.map((parcela) => (
             <li key={parcela.numero} className={parcela.atrasada ? 'negativo' : undefined}>
@@ -236,11 +255,9 @@ function Formulario({ editando, categorias, formas, aoComecar, aoCancelar, aoSal
   const mudar = (parte: Partial<typeof campos>) => setCampos((atual) => ({ ...atual, ...parte }))
 
   useEffect(() => {
-    if (editando) {
-      form.current?.scrollIntoView({ block: 'nearest' })
-      form.current?.querySelector('input')?.focus()
-    }
-  }, [editando])
+    form.current?.scrollIntoView?.({ block: 'nearest' })
+    form.current?.querySelector('input')?.focus()
+  }, [])
 
   const forma = formas.find((f) => String(f.id) === campos.formaPagamentoId)
 
@@ -336,11 +353,9 @@ function Formulario({ editando, categorias, formas, aoComecar, aoCancelar, aoSal
         <button type="submit" disabled={envio.enviando}>
           {envio.enviando ? 'Salvando...' : editando ? 'Salvar alterações' : 'Adicionar'}
         </button>
-        {editando && (
-          <button type="button" className="secundario" onClick={aoCancelar}>
-            Cancelar edição
-          </button>
-        )}
+        <button type="button" className="secundario" onClick={aoCancelar}>
+          {editando ? 'Cancelar edição' : 'Cancelar'}
+        </button>
       </div>
     </form>
   )

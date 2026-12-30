@@ -4,6 +4,7 @@ import { useSessao } from '../contextoDaSessao'
 import { useCarregar, useEnvio } from '../ganchos'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from './Avisos'
 import { AvisoDeExemplos, SeloExemplo } from './Exemplos'
+import { Gaveta } from './Gaveta'
 
 type Registro = { id: number; nome: string; ativa: boolean; exemplo?: boolean }
 
@@ -31,18 +32,21 @@ export function Cadastro<T extends Registro, F>(props: Props<T, F>) {
   const [sucesso, setSucesso] = useState('')
   const [erroNaLista, setErroNaLista] = useState<{ id: number; mensagem: string } | null>(null)
   const [ocupado, setOcupado] = useState<number | null>(null)
+  const [novo, setNovo] = useState(false)
+  const aberto = novo || editando !== null
   const form = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
-    if (editando) {
-      form.current?.scrollIntoView({ block: 'nearest' })
+    if (aberto) {
+      form.current?.scrollIntoView?.({ block: 'nearest' })
       form.current?.querySelector('input')?.focus()
     }
-  }, [editando])
+  }, [aberto, editando])
 
   function reiniciar() {
     setFormulario(vazio)
     setEditando(null)
+    setNovo(false)
     envio.limpar()
   }
 
@@ -85,36 +89,55 @@ export function Cadastro<T extends Registro, F>(props: Props<T, F>) {
       <h1>{titulo}</h1>
       <Sucesso mensagem={sucesso} />
 
-      <form ref={form} className="cartao" onSubmit={salvar} noValidate>
-        <h2>{editando ? `Editar "${editando.nome}"` : `Nova ${nome}`}</h2>
-        <Erro mensagem={envio.erro} />
-        <div className="grade">
-          {campos(formulario, (parte) => setFormulario((atual) => ({ ...atual, ...parte })), envio.campos)}
-        </div>
-        <div className="botoes">
-          <button type="submit" disabled={envio.enviando}>
-            {envio.enviando ? 'Salvando...' : editando ? 'Salvar alterações' : 'Adicionar'}
-          </button>
-          {editando && (
-            <button type="button" className="secundario" onClick={reiniciar}>
-              Cancelar edição
-            </button>
-          )}
-        </div>
-      </form>
+      <div className="gavetas uma">
+        <Gaveta
+          rotulo={`Nova ${nome}`}
+          destaque
+          aberta={aberto}
+          aoAlternar={(abrir) => {
+            reiniciar()
+            limparMensagens()
+            setNovo(abrir)
+          }}
+        >
+          <form ref={form} className="cartao" onSubmit={salvar} noValidate>
+            <h2>{editando ? `Editar "${editando.nome}"` : `Nova ${nome}`}</h2>
+            <Erro mensagem={envio.erro} />
+            <div className="grade">
+              {campos(formulario, (parte) => setFormulario((atual) => ({ ...atual, ...parte })), envio.campos)}
+            </div>
+            <div className="botoes">
+              <button type="submit" disabled={envio.enviando}>
+                {envio.enviando ? 'Salvando...' : editando ? 'Salvar alterações' : 'Adicionar'}
+              </button>
+              {editando && (
+                <button type="button" className="secundario" onClick={reiniciar}>
+                  Cancelar edição
+                </button>
+              )}
+            </div>
+          </form>
+        </Gaveta>
+      </div>
 
       {lista.erro ? (
         <FalhaAoCarregar mensagem={lista.erro} aoTentar={lista.recarregar} />
       ) : !lista.dados ? (
         <Carregando />
       ) : lista.dados.length === 0 ? (
-        <p className="cartao vazio">Nada cadastrado ainda. Use o formulário acima para adicionar a primeira.</p>
+        <p className="cartao vazio">Nada cadastrado ainda. Use o botão "Nova {nome}" para adicionar a primeira.</p>
       ) : (
         <>
           <AvisoDeExemplos itens={lista.dados} />
-          <ul className="lista">
+          <ul className="lista colunas">
             {lista.dados.map((registro) => (
-              <li key={registro.id} className={registro.ativa ? 'cartao' : 'cartao inativa'}>
+              <li
+                key={registro.id}
+                // nome comprido ocupa a linha inteira, com as ações embaixo
+                className={['cartao', !registro.ativa && 'inativa', registro.nome.length > 22 && 'nome-longo']
+                  .filter(Boolean)
+                  .join(' ')}
+              >
                 <div className="titulo-item">
                   <strong>{registro.nome}</strong>
                   {!registro.ativa && <span className="selo">Inativa</span>}

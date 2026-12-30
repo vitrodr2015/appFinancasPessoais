@@ -7,6 +7,7 @@ import { Carregando, Erro, FalhaAoCarregar, Sucesso } from '../componentes/Aviso
 import { Campo, Selecao } from '../componentes/Campo'
 import { ComMes } from '../componentes/ComMes'
 import { AvisoDeExemplos, SeloExemplo } from '../componentes/Exemplos'
+import { Gaveta } from '../componentes/Gaveta'
 import { useSessao } from '../contextoDaSessao'
 import { formatarData, formatarMes, formatarReais, valorParaCampo, valorParaEnvio } from '../formatos'
 import { useCarregar, useEnvio } from '../ganchos'
@@ -34,7 +35,7 @@ export function Fixos() {
   return (
     <>
       <h1>Fixos</h1>
-      <p>Receitas e contas que se repetem todo mês.</p>
+      <p className="dica linha-fina">Receitas e contas que se repetem todo mês.</p>
       <ComMes>{(mes) => <DoMes mes={mes} />}</ComMes>
     </>
   )
@@ -50,6 +51,7 @@ function DoMes({ mes }: { mes: string }) {
   const [ocupado, setOcupado] = useState(false)
   const [sucesso, setSucesso] = useState('')
   const [erroNaLista, setErroNaLista] = useState('')
+  const [novo, setNovo] = useState(false)
 
   const falha = categorias.erro || formas.erro || lista.erro
   if (falha) {
@@ -100,20 +102,37 @@ function DoMes({ mes }: { mes: string }) {
           Despesa e uma <Link to="/formas-de-pagamento">forma de pagamento</Link> ativas.
         </p>
       ) : (
-        <Formulario
-          key={editando?.id ?? 'novo'}
-          editando={editando}
-          categorias={aceitas}
-          formas={formas.dados}
-          mes={mes}
-          aoComecar={limparMensagens}
-          aoCancelar={() => setEditando(null)}
-          aoSalvar={(nome) => {
-            setEditando(null)
-            setSucesso(`"${nome}" foi salvo.`)
-            lista.recarregar()
-          }}
-        />
+        <div className="gavetas uma">
+          <Gaveta
+            rotulo="Novo fixo"
+            destaque
+            aberta={novo || editando !== null}
+            aoAlternar={(abrir) => {
+              setNovo(abrir)
+              setEditando(null)
+              limparMensagens()
+            }}
+          >
+            <Formulario
+              key={editando?.id ?? 'novo'}
+              editando={editando}
+              categorias={aceitas}
+              formas={formas.dados}
+              mes={mes}
+              aoComecar={limparMensagens}
+              aoCancelar={() => {
+                setEditando(null)
+                setNovo(false)
+              }}
+              aoSalvar={(nome) => {
+                setEditando(null)
+                setNovo(false)
+                setSucesso(`"${nome}" foi salvo.`)
+                lista.recarregar()
+              }}
+            />
+          </Gaveta>
+        </div>
       )}
 
       <section aria-labelledby="titulo-lista">
@@ -123,17 +142,15 @@ function DoMes({ mes }: { mes: string }) {
         {lista.dados.fixos.length === 0 ? (
           <p className="cartao vazio">Nenhum fixo cadastrado. O que você salvar aparece aqui.</p>
         ) : (
-          <ul className="lista">
+          <ul className="lista lado">
             {lista.dados.fixos.map((f) => (
               <li key={f.id} className="cartao">
                 <div className="titulo-item">
                   <strong>{f.nome}</strong>
                   {f.exemplo && <SeloExemplo />}
                   <small>
-                    Todo dia {f.dia} · {f.categoria} ({TIPOS[f.tipo]}) · {f.formaPagamento}
-                  </small>
-                  <small>
-                    De {formatarMes(f.inicio)} {f.fim ? `até ${formatarMes(f.fim)}` : 'sem data para acabar'}
+                    Todo dia {f.dia} · {f.categoria} ({TIPOS[f.tipo]}) · {f.formaPagamento} · de{' '}
+                    {formatarMes(f.inicio)} {f.fim ? `até ${formatarMes(f.fim)}` : 'sem data para acabar'}
                   </small>
                   <small className="situacao">{f.exemplo ? 'Não entra em nenhuma conta.' : situacao(f, mes)}</small>
                 </div>
@@ -213,11 +230,9 @@ function Formulario({ editando, categorias, formas, mes, aoComecar, aoCancelar, 
   const mudar = (parte: Partial<typeof campos>) => setCampos((atual) => ({ ...atual, ...parte }))
 
   useEffect(() => {
-    if (editando) {
-      form.current?.scrollIntoView({ block: 'nearest' })
-      form.current?.querySelector('input')?.focus()
-    }
-  }, [editando])
+    form.current?.scrollIntoView?.({ block: 'nearest' })
+    form.current?.querySelector('input')?.focus()
+  }, [])
 
   const forma = formas.find((f) => String(f.id) === campos.formaPagamentoId)
 
@@ -311,11 +326,9 @@ function Formulario({ editando, categorias, formas, mes, aoComecar, aoCancelar, 
         <button type="submit" disabled={envio.enviando}>
           {envio.enviando ? 'Salvando...' : editando ? 'Salvar alterações' : 'Adicionar'}
         </button>
-        {editando && (
-          <button type="button" className="secundario" onClick={aoCancelar}>
-            Cancelar edição
-          </button>
-        )}
+        <button type="button" className="secundario" onClick={aoCancelar}>
+          {editando ? 'Cancelar edição' : 'Cancelar'}
+        </button>
       </div>
     </form>
   )

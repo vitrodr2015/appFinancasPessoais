@@ -5,6 +5,7 @@ import { dicaDoValor } from '../cadastros'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from '../componentes/Avisos'
 import { Campo, Selecao } from '../componentes/Campo'
 import { ComMes } from '../componentes/ComMes'
+import { Gaveta } from '../componentes/Gaveta'
 import { Valores } from '../componentes/Valores'
 import { useSessao } from '../contextoDaSessao'
 import { formatarMes, formatarReais, valorParaCampo, valorParaEnvio } from '../formatos'
@@ -46,12 +47,31 @@ type MetasDoAno = { ano: number; meses: Totais[]; total: Totais }
 export function Metas() {
   // cada mudança no plano ou em uma meta refaz as contas que estão na tela
   const [plano, setPlano] = useState(0)
+  const [aberto, setAberto] = useState(false)
+  const [sucesso, setSucesso] = useState('')
 
   return (
     <>
       <h1>Metas</h1>
-      <p>Plano da reserva de emergência e quanto gastar em cada categoria.</p>
-      <PlanoDaReserva aoSalvar={() => setPlano((n) => n + 1)} />
+      <Sucesso mensagem={sucesso} />
+      <div className="gavetas uma">
+        <Gaveta
+          rotulo="Plano da reserva"
+          aberta={aberto}
+          aoAlternar={(abrir) => {
+            setAberto(abrir)
+            setSucesso('')
+          }}
+        >
+          <PlanoDaReserva
+            aoSalvar={() => {
+              setPlano((n) => n + 1)
+              setAberto(false)
+              setSucesso('Plano salvo.')
+            }}
+          />
+        </Gaveta>
+      </div>
       <ComMes>{(mes, meses) => <DoMes key={plano} mes={mes} anos={anosDe(meses.meses)} />}</ComMes>
     </>
   )
@@ -68,7 +88,6 @@ function PlanoDaReserva({ aoSalvar }: { aoSalvar: () => void }) {
 function FormularioDoPlano({ inicial, aoSalvar }: { inicial: Plano; aoSalvar: () => void }) {
   const { api } = useSessao()
   const envio = useEnvio()
-  const [sucesso, setSucesso] = useState('')
   const [campos, setCampos] = useState(() => ({
     rendaInformada: valorParaCampo(inicial.rendaInformada),
     tipoAporte: inicial.tipoAporte as string,
@@ -82,7 +101,6 @@ function FormularioDoPlano({ inicial, aoSalvar }: { inicial: Plano; aoSalvar: ()
 
   function salvar(evento: FormEvent) {
     evento.preventDefault()
-    setSucesso('')
     void envio.enviar(async () => {
       await api<Plano>('PUT', '/plano-reserva', {
         rendaInformada: valorParaEnvio(campos.rendaInformada),
@@ -92,7 +110,6 @@ function FormularioDoPlano({ inicial, aoSalvar }: { inicial: Plano; aoSalvar: ()
         jaGuardado: valorParaEnvio(campos.jaGuardado),
         mesesDesejados: inteiroOuTexto(campos.mesesDesejados),
       })
-      setSucesso('Plano salvo.')
       aoSalvar()
     })
   }
@@ -100,7 +117,6 @@ function FormularioDoPlano({ inicial, aoSalvar }: { inicial: Plano; aoSalvar: ()
   return (
     <form className="cartao" onSubmit={salvar} noValidate aria-labelledby="titulo-plano">
       <h2 id="titulo-plano">Plano da reserva</h2>
-      <Sucesso mensagem={sucesso} />
       <Erro mensagem={envio.erro} />
       <div className="grade">
         <Campo
@@ -184,6 +200,12 @@ function DoMes({ mes, anos }: { mes: string; anos: string[] }) {
           />
         </section>
 
+        <div className="gavetas uma">
+          <Gaveta rotulo="Totais por mês e do ano">
+            <DoAno anoInicial={mes.slice(0, 4)} anos={anos} versao={alteracoes} />
+          </Gaveta>
+        </div>
+
         <section aria-labelledby="titulo-categorias">
           <h2 id="titulo-categorias">Metas por categoria</h2>
           <Sucesso mensagem={sucesso} />
@@ -192,7 +214,7 @@ function DoMes({ mes, anos }: { mes: string; anos: string[] }) {
               Nenhuma categoria de despesa. <Link to="/categorias">Cadastre uma categoria</Link> para receber metas.
             </p>
           ) : (
-            <ul className="lista">
+            <ul className="lista colunas">
               {metas.categorias.map((c) => (
                 <Categoria
                   key={`${c.categoriaId} ${c.meta} ${c.editada}`}
@@ -217,7 +239,6 @@ function DoMes({ mes, anos }: { mes: string; anos: string[] }) {
   return (
     <>
       {conteudo()}
-      <DoAno anoInicial={mes.slice(0, 4)} anos={anos} versao={alteracoes} />
     </>
   )
 }
@@ -277,33 +298,35 @@ function Categoria({ categoria: c, mes, aoComecar, aoMudar }: PropsDaCategoria) 
       </div>
       <span className="valor">{formatarReais(c.meta)}</span>
       {editavel && (
-        <form className="linha-de-meta" onSubmit={salvar} noValidate>
-          <Erro mensagem={envio.erro || erroAoVoltar} />
-          <Campo
-            rotulo={`Meta de ${c.categoria} (R$)`}
-            inputMode="decimal"
-            value={valor}
-            erro={envio.campos.valor ?? envio.campos.categoriaId}
-            dica={dicaDoValor(valor)}
-            aoMudar={setValor}
-          />
-          <div className="botoes">
-            <button type="submit" disabled={envio.enviando} aria-label={`Salvar meta de ${c.categoria}`}>
-              {envio.enviando ? 'Salvando...' : 'Salvar meta'}
-            </button>
-            {c.editada && (
-              <button
-                type="button"
-                className="secundario"
-                disabled={voltando}
-                aria-label={`Voltar à sugerida em ${c.categoria}`}
-                onClick={() => void voltar()}
-              >
-                Voltar à sugerida
+        <Gaveta rotulo="Editar meta" nome={`Editar meta de ${c.categoria}`}>
+          <form className="linha-de-meta" onSubmit={salvar} noValidate>
+            <Erro mensagem={envio.erro || erroAoVoltar} />
+            <Campo
+              rotulo={`Meta de ${c.categoria} (R$)`}
+              inputMode="decimal"
+              value={valor}
+              erro={envio.campos.valor ?? envio.campos.categoriaId}
+              dica={dicaDoValor(valor)}
+              aoMudar={setValor}
+            />
+            <div className="botoes">
+              <button type="submit" disabled={envio.enviando} aria-label={`Salvar meta de ${c.categoria}`}>
+                {envio.enviando ? 'Salvando...' : 'Salvar meta'}
               </button>
-            )}
-          </div>
-        </form>
+              {c.editada && (
+                <button
+                  type="button"
+                  className="secundario"
+                  disabled={voltando}
+                  aria-label={`Voltar à sugerida em ${c.categoria}`}
+                  onClick={() => void voltar()}
+                >
+                  Voltar à sugerida
+                </button>
+              )}
+            </div>
+          </form>
+        </Gaveta>
       )}
     </li>
   )

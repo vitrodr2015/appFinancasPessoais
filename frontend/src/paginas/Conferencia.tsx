@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Carregando, FalhaAoCarregar } from '../componentes/Avisos'
 import { ComMes } from '../componentes/ComMes'
+import { Gaveta } from '../componentes/Gaveta'
 import { Valores } from '../componentes/Valores'
 import { ESTADOS, NATUREZAS, SELOS, type Estado } from '../estados'
 import { formatarDecimal, formatarMes, formatarReais } from '../formatos'
@@ -50,7 +51,9 @@ export function Conferencia() {
   return (
     <>
       <h1>Conferência</h1>
-      <p>O que foi planejado em <Link to="/metas">Metas</Link>, comparado com o que aconteceu.</p>
+      <p className="dica linha-fina">
+        O planejado em <Link to="/metas">Metas</Link> contra o que aconteceu.
+      </p>
       <ComMes>{(mes) => <DoMes mes={mes} />}</ComMes>
     </>
   )
@@ -79,6 +82,44 @@ function DoMes({ mes }: { mes: string }) {
         />
       </section>
 
+      <div className="gavetas">
+        <Gaveta rotulo="Reserva de emergência">
+          <section className="cartao" aria-labelledby="titulo-reserva">
+            <h2 id="titulo-reserva">Reserva de emergência</h2>
+            {reserva.media === null && (
+              <p className="vazio">
+                Não há despesas nos 3 meses anteriores a este, então ainda não dá para calcular a meta da reserva.
+              </p>
+            )}
+            <Valores
+              itens={[
+                ['Média de despesa', reais(reserva.media)],
+                [`Meta (${reserva.mesesDesejados} meses)`, reais(reserva.meta)],
+                ['Guardado', formatarReais(reserva.guardado), negativo(reserva.guardado)],
+                ['Falta', reais(reserva.falta)],
+                ['Meses para completar', reserva.mesesParaCompletar ?? SEM_VALOR],
+                ['Previsão', reserva.previsao === null ? SEM_VALOR : formatarMes(reserva.previsao)],
+                ['Cobertura em meses', reserva.cobertura === null ? SEM_VALOR : formatarDecimal(reserva.cobertura)],
+              ]}
+            />
+          </section>
+        </Gaveta>
+        <Gaveta rotulo="Fixos e variáveis">
+          {natureza.map((n) => (
+            <section key={n.natureza} className="cartao" aria-label={NATUREZAS[n.natureza]}>
+              <h2>{NATUREZAS[n.natureza]}</h2>
+              <Valores
+                itens={[
+                  ['Meta', formatarReais(n.meta)],
+                  ['Realizado', formatarReais(n.realizado)],
+                  ['Diferença', formatarReais(n.diferenca), negativo(n.diferenca)],
+                ]}
+              />
+            </section>
+          ))}
+        </Gaveta>
+      </div>
+
       <section aria-labelledby="titulo-categorias">
         <h2 id="titulo-categorias">Por categoria</h2>
         {categorias.length === 0 ? (
@@ -86,7 +127,7 @@ function DoMes({ mes }: { mes: string }) {
             Nenhuma categoria de despesa para conferir. <Link to="/categorias">Cadastre uma categoria</Link>.
           </p>
         ) : (
-          <ul className="lista">
+          <ul className="lista colunas">
             {categorias.map((c) => (
               <li key={c.categoriaId} className={c.ativa ? 'cartao' : 'cartao inativa'}>
                 <div className="titulo-item">
@@ -94,7 +135,10 @@ function DoMes({ mes }: { mes: string }) {
                   <span className={SELOS[c.estado]}>{ESTADOS[c.estado]}</span>
                   {!c.ativa && <span className="selo">Inativa</span>}
                 </div>
-                <div className="detalhes">
+                <span>
+                  {formatarReais(c.realizado)} de {formatarReais(c.meta)}
+                </span>
+                <Gaveta rotulo="Detalhar" nome={`Detalhar ${c.categoria}`}>
                   <Valores
                     itens={[
                       ['Meta', formatarReais(c.meta)],
@@ -105,45 +149,12 @@ function DoMes({ mes }: { mes: string }) {
                       ['Livre da meta', formatarReais(c.livre), negativo(c.livre)],
                     ]}
                   />
-                </div>
+                </Gaveta>
               </li>
             ))}
           </ul>
         )}
       </section>
-
-      <section className="cartao" aria-labelledby="titulo-reserva">
-        <h2 id="titulo-reserva">Reserva de emergência</h2>
-        {reserva.media === null && (
-          <p className="vazio">
-            Não há despesas nos 3 meses anteriores a este, então ainda não dá para calcular a meta da reserva.
-          </p>
-        )}
-        <Valores
-          itens={[
-            ['Média de despesa', reais(reserva.media)],
-            [`Meta (${reserva.mesesDesejados} meses)`, reais(reserva.meta)],
-            ['Guardado', formatarReais(reserva.guardado), negativo(reserva.guardado)],
-            ['Falta', reais(reserva.falta)],
-            ['Meses para completar', reserva.mesesParaCompletar ?? SEM_VALOR],
-            ['Previsão', reserva.previsao === null ? SEM_VALOR : formatarMes(reserva.previsao)],
-            ['Cobertura em meses', reserva.cobertura === null ? SEM_VALOR : formatarDecimal(reserva.cobertura)],
-          ]}
-        />
-      </section>
-
-      {natureza.map((n) => (
-        <section key={n.natureza} className="cartao" aria-label={NATUREZAS[n.natureza]}>
-          <h2>{NATUREZAS[n.natureza]}</h2>
-          <Valores
-            itens={[
-              ['Meta', formatarReais(n.meta)],
-              ['Realizado', formatarReais(n.realizado)],
-              ['Diferença', formatarReais(n.diferenca), negativo(n.diferenca)],
-            ]}
-          />
-        </section>
-      ))}
     </>
   )
 }

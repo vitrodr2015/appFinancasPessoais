@@ -6,6 +6,7 @@ import { dicaDoValor, opcoesDeCadastro, usavel } from '../cadastros'
 import { AcoesDoItem } from '../componentes/AcoesDoItem'
 import { AreaDeTexto, Campo, Selecao } from '../componentes/Campo'
 import { ComMes } from '../componentes/ComMes'
+import { Gaveta } from '../componentes/Gaveta'
 import { AvisoDeExemplos } from '../componentes/Exemplos'
 import { ItemDeLancamento } from '../componentes/ItemDeLancamento'
 import { ItensAutomaticos } from '../componentes/ItensAutomaticos'
@@ -49,6 +50,14 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
   const [ocupado, setOcupado] = useState(false)
   const [sucesso, setSucesso] = useState('')
   const [erroNaLista, setErroNaLista] = useState('')
+  const [parametros, setParametros] = useSearchParams()
+  const pediuNovo = parametros.has('novo')
+  // o atalho da visão geral já chega com o formulário aberto
+  const [novo, setNovo] = useState(pediuNovo)
+
+  useEffect(() => {
+    if (pediuNovo) setParametros({}, { replace: true })
+  }, [pediuNovo, setParametros])
 
   const falha = categorias.erro || formas.erro || doMes.erro
   if (falha) {
@@ -99,21 +108,51 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
           <Link to="/formas-de-pagamento">forma de pagamento</Link> ativas. Cadastre ou reative e volte aqui.
         </p>
       ) : (
-        <Formulario
-          key={editando?.id ?? 'novo'}
-          editando={editando}
-          categorias={categorias.dados}
-          formas={formas.dados}
-          dataInicial={mes === meses.atual ? meses.hoje : ''}
-          aoComecar={limparMensagens}
-          aoCancelar={() => setEditando(null)}
-          aoSalvar={(salvo) => {
-            setEditando(null)
-            setSucesso(avisoDeSalvo(salvo, mes))
-            doMes.recarregar()
-          }}
-        />
+        <div className="gavetas uma">
+          <Gaveta
+            rotulo="Novo lançamento"
+            destaque
+            aberta={novo || editando !== null}
+            aoAlternar={(abrir) => {
+              setNovo(abrir)
+              setEditando(null)
+              limparMensagens()
+            }}
+          >
+            <Formulario
+              key={editando?.id ?? 'novo'}
+              editando={editando}
+              categorias={categorias.dados}
+              formas={formas.dados}
+              dataInicial={mes === meses.atual ? meses.hoje : ''}
+              aoComecar={limparMensagens}
+              aoCancelar={() => {
+                setEditando(null)
+                setNovo(false)
+              }}
+              aoSalvar={(salvo) => {
+                setEditando(null)
+                setNovo(false)
+                setSucesso(avisoDeSalvo(salvo, mes))
+                doMes.recarregar()
+              }}
+            />
+          </Gaveta>
+        </div>
       )}
+
+      <div className="gavetas">
+        <Gaveta rotulo="Fixos e parcelas do mês">
+          <ItensAutomaticos itens={automaticos} />
+        </Gaveta>
+        <Gaveta rotulo="Totais do mês">
+          {porCategoria.length === 0 ? (
+            <p className="cartao vazio">Ainda não há o que somar neste mês.</p>
+          ) : (
+            <Totais porCategoria={porCategoria} porFormaPagamento={porFormaPagamento} />
+          )}
+        </Gaveta>
+      </div>
 
       <section aria-labelledby="titulo-lista">
         <h2 id="titulo-lista">Lançamentos do mês</h2>
@@ -122,7 +161,7 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
         {lancamentos.length === 0 ? (
           <p className="cartao vazio">Nenhum lançamento neste mês. O que você salvar aparece aqui.</p>
         ) : (
-          <ul className="lista">
+          <ul className="lista lado">
             {lancamentos.map((l) => {
               const qual = `${l.descricao}, ${formatarData(l.data)}`
               return (
@@ -151,54 +190,56 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
         )}
       </section>
 
-      <ItensAutomaticos itens={automaticos} />
+    </>
+  )
+}
 
-      {porCategoria.length > 0 && (
-        <>
-          <section className="cartao" aria-labelledby="titulo-por-categoria">
-            <h2 id="titulo-por-categoria">Totais por categoria</h2>
-            <dl className="resumo">
-              {porCategoria.map((t) => (
-                <div key={t.id} className="linha">
-                  <dt>
-                    {t.nome} ({TIPOS[t.tipo]})
-                  </dt>
-                  <dd>{formatarReais(t.total)}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-          <section className="cartao" aria-labelledby="titulo-por-forma">
-            <h2 id="titulo-por-forma">Totais por forma de pagamento</h2>
-            <dl className="resumo">
-              {porFormaPagamento.map((t) => (
-                <div key={t.id} className="linha">
-                  <dt>
-                    {t.nome}
-                    {t.cartao && ' (cartão)'}
-                  </dt>
-                  <dd>
-                    {(
-                      [
-                        ['Receitas', t.receitas],
-                        ['Despesas', t.despesas],
-                        ['Guardado', t.guardado],
-                        ['Retirado', t.retirado],
-                      ] as const
-                    )
-                      .filter(([, valor]) => valor !== '0.00')
-                      .map(([rotulo, valor]) => (
-                        <span key={rotulo}>
-                          {rotulo}: {formatarReais(valor)}
-                        </span>
-                      ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        </>
-      )}
+/** LAN-05. */
+function Totais({ porCategoria, porFormaPagamento }: Pick<DoMes, 'porCategoria' | 'porFormaPagamento'>) {
+  return (
+    <>
+      <section className="cartao" aria-labelledby="titulo-por-categoria">
+        <h2 id="titulo-por-categoria">Totais por categoria</h2>
+        <dl className="resumo">
+          {porCategoria.map((t) => (
+            <div key={t.id} className="linha">
+              <dt>
+                {t.nome} ({TIPOS[t.tipo]})
+              </dt>
+              <dd>{formatarReais(t.total)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section className="cartao" aria-labelledby="titulo-por-forma">
+        <h2 id="titulo-por-forma">Totais por forma de pagamento</h2>
+        <dl className="resumo">
+          {porFormaPagamento.map((t) => (
+            <div key={t.id} className="linha">
+              <dt>
+                {t.nome}
+                {t.cartao && ' (cartão)'}
+              </dt>
+              <dd>
+                {(
+                  [
+                    ['Receitas', t.receitas],
+                    ['Despesas', t.despesas],
+                    ['Guardado', t.guardado],
+                    ['Retirado', t.retirado],
+                  ] as const
+                )
+                  .filter(([, valor]) => valor !== '0.00')
+                  .map(([rotulo, valor]) => (
+                    <span key={rotulo}>
+                      {rotulo}: {formatarReais(valor)}
+                    </span>
+                  ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </>
   )
 }
@@ -229,8 +270,6 @@ function Formulario(props: PropsDoFormulario) {
   const { editando, categorias, formas, dataInicial, aoComecar, aoCancelar, aoSalvar } = props
   const { api } = useSessao()
   const envio = useEnvio()
-  const [parametros, setParametros] = useSearchParams()
-  const pediuNovo = parametros.has('novo')
   const form = useRef<HTMLFormElement>(null)
   const vazio = {
     data: dataInicial,
@@ -254,14 +293,11 @@ function Formulario(props: PropsDoFormulario) {
   )
   const mudar = (parte: Partial<typeof campos>) => setCampos((atual) => ({ ...atual, ...parte }))
 
-  // o atalho da visão geral e o botão "Editar" levam direto ao formulário
+  // abrir o formulário, para novo ou para editar, leva direto a ele
   useEffect(() => {
-    if (editando || pediuNovo) {
-      form.current?.scrollIntoView({ block: 'nearest' })
-      form.current?.querySelector('input')?.focus()
-    }
-    if (pediuNovo) setParametros({}, { replace: true })
-  }, [editando, pediuNovo, setParametros])
+    form.current?.scrollIntoView?.({ block: 'nearest' })
+    form.current?.querySelector('input')?.focus()
+  }, [])
 
   const categoria = categorias.find((c) => String(c.id) === campos.categoriaId)
   const forma = formas.find((f) => String(f.id) === campos.formaPagamentoId)
@@ -347,11 +383,9 @@ function Formulario(props: PropsDoFormulario) {
         <button type="submit" disabled={envio.enviando}>
           {envio.enviando ? 'Salvando...' : editando ? 'Salvar alterações' : 'Adicionar'}
         </button>
-        {editando && (
-          <button type="button" className="secundario" onClick={aoCancelar}>
-            Cancelar edição
-          </button>
-        )}
+        <button type="button" className="secundario" onClick={aoCancelar}>
+          {editando ? 'Cancelar edição' : 'Cancelar'}
+        </button>
       </div>
     </form>
   )
