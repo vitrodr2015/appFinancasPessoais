@@ -11,7 +11,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | 5 | Metas, reserva e conferência | aprovada | 0 | 28/12/2026 |
 | 6 | Painel, relatórios anuais e ajuda | aprovada | 0 | 29/12/2026 |
 | 7 | Categorias prontas e visão mensal compacta | aprovada | 0 | 30/12/2026 |
-| 8 | Novo visual | em desenvolvimento | 0 | |
+| 8 | Novo visual | aprovada | 2 | 30/12/2026 |
 
 ## Itens marcados (proposta) nos requisitos
 
@@ -186,3 +186,13 @@ Uma entrada por validação: data, entrega, o que foi testado, falhas devolvidas
 - Não testado: roteiros de tela das entregas 2 a 6 na forma antiga (as telas mudaram; a cobertura veio dos testes de tela do projeto, que passam); leitor de tela real; Windows; navegadores além do Chromium.
 - Aceito: Categorias, Metas, Conferência e listas cheias ainda rolam no celular; o menu do celular não fecha com Esc (a entrega 8 troca a navegação); nome muito comprido sozinho em "Pede atenção" é cortado com reticências.
 - Falhas devolvidas: nenhuma.
+
+### 30/12/2026, entrega 8: aprovada após 2 rodadas de ajuste
+
+- Diff lido (servidor, telas, testes): só visual; os campos novos (fatias da rosca, barras, metas em destaque, demais categorias) são calculados no servidor. Nenhum teste removido, pulado ou afrouxado nas entregas anteriores; os roteiros antigos mudaram só a navegação.
+- `bash scripts/verificar.sh`: código 0 na versão final. Frontend 29 testes, Playwright 34.
+- API: entregas 2 (177), 3 (163), 4 (177), 5 (135), 6 (244) e 7 (44) repetidas, sem falha e sem erro no log.
+- Telas: 176 verificações em 390 × 844 e 1280 × 800 (essencial acima da barra inferior, navegação, "Mais" e Esc, setas e mês distante, rosca contra o servidor, cores, fonte Inter, nenhum pedido externo), capturas olhadas, console limpo.
+- Devolvido na rodada 1: cartão "Metas" escondia as categorias estouradas; "Gastos por categoria" listava tudo; abas mais longas que na entrega 7. Na rodada 2: Início longo no celular; "Metas" e "Últimos lançamentos" passaram a começar recolhidos.
+- Diferenças aceitas em relação à imagem: botão + dentro da barra inferior (flutuando cobriria conteúdo); "Saldo após a reserva" no lugar de "Saldo do mês"; "Pede atenção" com os três grupos; a tela Metas mostra o gasto do mês com barra.
+- Não testado: Windows; Firefox e Safari; celular real; leitor de tela real; larguras abaixo de 390 px.

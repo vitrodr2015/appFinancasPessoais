@@ -180,10 +180,10 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **VIS-11** Oferecer atalho para novo lançamento
 - [x] **VIS-12** Mostrar as informações essenciais do mês em uma só tela, sem rolagem, no celular e no computador, com botões para detalhar o restante
 - [x] **VIS-13** Encurtar as demais telas: mostrar primeiro o essencial do mês e abrir formulários, gráficos e detalhes por botão
-- [ ] **VIS-14** Usar `#303663` como cor principal (topo e menu), `#4B57B5` em botões e item selecionado e `#EEF0FA` em fundos de destaque; verde só para receitas e vermelho só para despesas e alertas
-- [ ] **VIS-15** Usar a fonte Inter, servida pelo próprio app, com valores grandes e extranegrito, títulos fortes e rótulos menores e mais claros
-- [ ] **VIS-16** Navegar no celular por barra inferior (Início, Lançamentos, Relatórios, Metas, Mais) com botão de novo lançamento, e no computador por menu lateral agrupado
-- [ ] **VIS-17** Aplicar em todas as telas o layout de `docs/propostas/tela-inicial.png`: mês com setas, saldo em destaque, cartões arredondados com "Ver mais", círculo com a inicial nas linhas, rosca nos gastos por categoria e barras nas metas
+- [x] **VIS-14** Usar `#303663` como cor principal (topo e menu), `#4B57B5` em botões e item selecionado e `#EEF0FA` em fundos de destaque; verde só para receitas e vermelho só para despesas e alertas
+- [x] **VIS-15** Usar a fonte Inter, servida pelo próprio app, com valores grandes e extranegrito, títulos fortes e rótulos menores e mais claros
+- [x] **VIS-16** Navegar no celular por barra inferior (Início, Lançamentos, Relatórios, Metas, Mais) com botão de novo lançamento, e no computador por menu lateral agrupado
+- [x] **VIS-17** Aplicar em todas as telas o layout de `docs/propostas/tela-inicial.png`: mês com setas, saldo em destaque, cartões arredondados com "Ver mais", círculo com a inicial nas linhas, rosca nos gastos por categoria e barras nas metas
 
 ### Relatórios
 
