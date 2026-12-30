@@ -180,6 +180,10 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **VIS-11** Oferecer atalho para novo lançamento
 - [ ] **VIS-12** Mostrar as informações essenciais do mês em uma só tela, sem rolagem, no celular e no computador, com botões para detalhar o restante
 - [ ] **VIS-13** Encurtar as demais telas: mostrar primeiro o essencial do mês e abrir formulários, gráficos e detalhes por botão
+- [ ] **VIS-14** Usar `#303663` como cor principal (topo e menu), `#4B57B5` em botões e item selecionado e `#EEF0FA` em fundos de destaque; verde só para receitas e vermelho só para despesas e alertas
+- [ ] **VIS-15** Usar a fonte Inter, servida pelo próprio app, com valores grandes e extranegrito, títulos fortes e rótulos menores e mais claros
+- [ ] **VIS-16** Navegar no celular por barra inferior (Início, Lançamentos, Relatórios, Metas, Mais) com botão de novo lançamento, e no computador por menu lateral agrupado
+- [ ] **VIS-17** Aplicar em todas as telas o layout de `docs/propostas/tela-inicial.png`: mês com setas, saldo em destaque, cartões arredondados com "Ver mais", círculo com a inicial nas linhas, rosca nos gastos por categoria e barras nas metas
 
 ### Relatórios
 
@@ -227,7 +231,7 @@ Configuracao foi acrescentada porque CAD-05 e CAD-06 não tinham onde ser gravad
 
 ## Ordem de desenvolvimento
 
-São sete etapas, e cada uma usa o que a anterior entregou. Os critérios de pronto são **(proposta)**.
+São oito etapas, e cada uma usa o que a anterior entregou. Os critérios de pronto são **(proposta)**.
 
 | Etapa | Entrega | Requisitos | Pronto quando |
 | --- | --- | --- | --- |
@@ -238,3 +242,4 @@ São sete etapas, e cada uma usa o que a anterior entregou. Os critérios de pro
 | 5 | Metas, reserva e conferência | MET, CON | Os exemplos de RN09 a RN13 dão os valores deste documento |
 | 6 | Painel, relatórios anuais e ajuda | VIS-03 a VIS-07, VIS-10, REL, AJU | O total anual é igual à soma dos 12 meses, e RN14 e RN15 são respeitadas |
 | 7 | Categorias prontas e visão mensal compacta | CAD-09, VIS-12, VIS-13, REL-06 | Uma conta nova já consegue lançar, e o essencial do mês aparece sem rolar em 390 × 844 e 1280 × 800 |
+| 8 | Novo visual | VIS-14 a VIS-17 | As telas seguem a proposta aprovada em 390 e 1280 px, sem mudar o que o app faz |

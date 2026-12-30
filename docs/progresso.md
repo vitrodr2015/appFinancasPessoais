@@ -11,6 +11,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | 5 | Metas, reserva e conferência | aprovada | 0 | 28/12/2026 |
 | 6 | Painel, relatórios anuais e ajuda | aprovada | 0 | 29/12/2026 |
 | 7 | Categorias prontas e visão mensal compacta | em desenvolvimento | 0 | |
+| 8 | Novo visual | não iniciada | 0 | |
 
 ## Itens marcados (proposta) nos requisitos
 
@@ -85,6 +86,13 @@ Entrega 7 (pedida pelo Vitor em 30/12/2026, com CAD-09, VIS-12 e VIS-13 acrescen
 - Essencial do mês: mês, receitas, despesas, saldo, reserva, atalho de novo lançamento e o que pede atenção (faturas, categorias estouradas ou em atenção, parcelas atrasadas). O restante abre por botão.
 - Só contas novas recebem a lista.
 - Durante a entrega o Vitor pediu o relatório em gráfico de linhas (REL-06). Os valores mês a mês continuam disponíveis por botão, porque REL-02 os pede.
+
+Entrega 8 (pedida pelo Vitor em 30/12/2026, com VIS-14 a VIS-17 acrescentados aos requisitos a pedido dele):
+
+- Ele escolheu a cor `#303663`, pediu a fonte com mais destaque e aprovou a imagem `docs/propostas/tela-inicial.png`. Os valores dela são inventados; serve de referência de layout.
+- Para o destaque ser perceptível, os valores ficam maiores e os rótulos menores e mais claros (sugestão feita a ele na conversa).
+- Só muda o visual. Os prints de outros apps foram usados como inspiração de layout, sem copiar funções.
+- Começa depois de a entrega 7 ser aprovada.
 
 ## Depende do Vitor
 
