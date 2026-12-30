@@ -13,7 +13,7 @@ export function SeloExemplo() {
 export function AvisoDeExemplos({ itens }: { itens: { exemplo?: boolean }[] }) {
   return itens.some((i) => i.exemplo) ? (
     <p className="aviso aviso-exemplo">
-      Itens "Exemplo" não entram em nenhuma conta. Apague-os na <Link to="/visao-geral">Visão geral</Link>.
+      Itens "Exemplo" não entram em nenhuma conta. Apague-os na tela <Link to="/visao-geral">Início</Link>.
     </p>
   ) : null
 }

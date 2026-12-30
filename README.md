@@ -3,7 +3,7 @@
 Controle financeiro pessoal: site em React e API em Spring Boot com MySQL.
 O que o app deve fazer está em [`docs/requisitos.md`](docs/requisitos.md).
 
-As sete entregas da versão 1 estão prontas: criar conta, entrar, recuperar a senha, excluir a conta, categorias,
+As oito entregas da versão 1 estão prontas: criar conta, entrar, recuperar a senha, excluir a conta, categorias,
 formas de pagamento, cartões, configurações, lançamentos, fixos, parcelamentos, metas, plano da reserva,
 conferência, visão geral com gráficos e indicadores, relatórios anuais, dados de exemplo, manual, termos de uso e
 política de privacidade.
@@ -12,7 +12,7 @@ política de privacidade.
 
 - A conta nova já vem com as categorias mais comuns e com "Dinheiro" e "Pix". São cadastros comuns: dá para editar,
   desativar e excluir, e o que for excluído não volta. Contas criadas antes não recebem nada.
-- A Visão geral é a tela de entrada e mostra em uma tela o mês, receitas, despesas, saldo, reserva, o atalho de
+- A tela Início (visão geral) é a de entrada e mostra em uma tela o mês, receitas, despesas, saldo, reserva, o atalho de
   novo lançamento e o que pede atenção. O resto abre pelos botões; nas outras telas, formulários, gráficos e
   detalhes também.
 - **Primeiro uso** é a conta sem lançamento, fixo ou parcelamento próprio.
@@ -56,6 +56,13 @@ Em **Formas de pagamento**, marque "É um cartão de crédito" e informe os dias
 - **Guardado**: o "já guardado" mais tudo que foi guardado, menos o retirado, até o fim do mês consultado.
 - **Estado da categoria**: Estourou acima de 100% da meta, Atenção acima do limite das Configurações, Dentro nos
   demais casos. Com meta zero: Estourou se houver gasto, "Sem meta" se não houver.
+
+## Aparência e navegação
+
+- No computador, menu lateral agrupado; no celular, barra inferior (Início, Lançamentos, Relatórios, Metas, Mais) com
+  o botão "+" de novo lançamento.
+- A fonte Inter vai no pacote do site (`@fontsource-variable/inter`, licença OFL em
+  `frontend/public/licencas/Inter-OFL.txt`): nada é pedido a outro site.
 
 ## Visão geral, relatórios e exemplos
 
@@ -219,7 +226,9 @@ Os dias do cartão são inteiros, obrigatórios com `cartao: true` e ignorados c
 `cartao` o cadastro do cartão não muda. O sexto cartão é recusado (409). `contaEm` é `AAAA-MM` e
 `faturaVenceEm` é `null` fora do cartão.
 
-Nos gráficos, os campos `barra...` são o comprimento de cada barra, de 0 a 100, já calculado pelo servidor.
+Nos gráficos, os campos `barra...` são o comprimento de cada barra, de 0 a 100, já calculado pelo servidor. Na rosca,
+`despesasPorCategoria[].inicio` e `fatia` dizem onde começa e quanto ocupa cada categoria, também de 0 a 100; na
+conferência, `categorias[].barra` é o realizado contra a meta.
 Categorias, formas, lançamentos, fixos, parcelamentos e automáticos trazem `exemplo: true` quando são de
 demonstração; alterar um deles dá 409, e usá-lo em um registro, 400.
 

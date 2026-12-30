@@ -60,17 +60,30 @@ export function Ajuda() {
         </details>
         <details>
           <summary>
-            <h2>Visão geral</h2>
+            <h2>Início</h2>
           </summary>
           <p>
-            É a tela de entrada. Escolha o mês para ver receitas, despesas, saldo após a reserva (receitas − despesas − o
-            que foi guardado, descontado o que foi retirado), a reserva do mês e a diferença para o mês anterior. Em "Pede
-            atenção" ficam as faturas do mês, as categorias estouradas ou em atenção e as parcelas atrasadas até hoje. Os
-            botões abaixo abrem os gráficos, as metas, as faturas, os fixos e parcelas, a dívida parcelada (sempre a
-            partir de hoje) e os lançamentos recentes. Guardar e retirar mudam só a reserva: não são despesa nem receita.
+            É a tela de entrada. Troque de mês pelas setas ou escolha qualquer um na lista entre elas. Aparecem o saldo
+            após a reserva (receitas − despesas − o que foi guardado, descontado o que foi retirado), as receitas, as
+            despesas, a reserva do mês e a diferença para o mês anterior. Em "Pede atenção" ficam as faturas do mês, as
+            categorias estouradas ou em atenção e as parcelas atrasadas até hoje. Guardar e retirar mudam só a reserva:
+            não são despesa nem receita.
           </p>
           <p>
-            Nas outras telas acontece o mesmo: formulários, gráficos e detalhes abrem pelo botão com o nome deles.
+            Os cartões "Faturas", "Metas", "Gastos por categoria" e "Últimos lançamentos" mostram uma amostra; "Ver
+            mais" abre o detalhe. Os botões "12 meses", "Fixos e variáveis", "Fixos e parcelas" e "Dívida parcelada" (esta
+            sempre a partir de hoje) abrem o restante. Nas outras telas acontece o mesmo: formulários, gráficos e detalhes
+            abrem pelo botão com o nome deles.
+          </p>
+        </details>
+        <details>
+          <summary>
+            <h2>Menu e novo lançamento</h2>
+          </summary>
+          <p>
+            No computador, o menu fica na lateral, e "Novo lançamento" no alto da tela Início; "Sair" está no rodapé do
+            menu. No celular, a barra de baixo tem "Início", "Lançamentos", "Relatórios", "Metas" e "Mais", e o botão "+"
+            abre um novo lançamento. Em "Mais" ficam as outras telas e o "Sair".
           </p>
         </details>
         <details>
@@ -115,7 +128,7 @@ export function Ajuda() {
             <h2>Dados de exemplo</h2>
           </summary>
           <p>
-            Enquanto não houver lançamento, fixo ou parcelamento, a Visão geral oferece adicionar registros de demonstração. Eles aparecem com a marca
+            Enquanto não houver lançamento, fixo ou parcelamento, a tela Início oferece adicionar registros de demonstração. Eles aparecem com a marca
             "Exemplo", não entram em nenhuma conta, não podem ser editados nem usados nos seus registros e saem todos de
             uma vez em "Remover exemplos".
           </p>
