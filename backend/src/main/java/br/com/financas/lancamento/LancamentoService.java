@@ -68,6 +68,12 @@ public class LancamentoService implements DadosDoUsuario, UsoDeCategoria {
         lancamentos.delete(buscarProprio(usuarioId, id));
     }
 
+    /** VIS-10: se o usuário já registrou algo aqui. Exemplo não conta. */
+    @Transactional(readOnly = true)
+    public boolean temRegistro(Long usuarioId) {
+        return lancamentos.existsByUsuarioIdAndExemploFalse(usuarioId);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public boolean usaCategoria(Long usuarioId, Long categoriaId) {

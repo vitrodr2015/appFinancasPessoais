@@ -1,11 +1,13 @@
 package br.com.financas.formapagamento;
 
+import br.com.financas.auth.UsuarioCriado;
 import br.com.financas.auth.UsuarioRepository;
 import br.com.financas.comum.DadosDoUsuario;
 import br.com.financas.comum.ErroDaApi;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -26,6 +28,16 @@ public class FormaPagamentoService implements DadosDoUsuario {
     FormaPagamentoService(FormaPagamentoRepository formas, UsuarioRepository usuarios) {
         this.formas = formas;
         this.usuarios = usuarios;
+    }
+
+    /** CAD-09: criadas na transação do cadastro, como as categorias prontas. */
+    @EventListener
+    void criarProntas(UsuarioCriado evento) {
+        for (String nome : List.of("Dinheiro", "Pix")) {
+            FormaPagamento forma = new FormaPagamento(evento.usuarioId());
+            forma.renomear(nome);
+            formas.save(forma);
+        }
     }
 
     @Transactional(readOnly = true)

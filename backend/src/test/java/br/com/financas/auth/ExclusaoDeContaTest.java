@@ -95,7 +95,10 @@ class ExclusaoDeContaTest extends TesteDeIntegracao {
 
         var nova = post("/api/v1/auth/cadastro", null, Map.of("nome", "Ana", "email", ana.email(), "senha", SENHA));
         assertThat(nova.status()).isEqualTo(201);
-        assertThat(chamar(HttpMethod.GET, "/api/v1/categorias", nova.corpo().path("token").asString(), null)
-                .corpo().size()).isZero();
+        // a conta nova vem só com as 14 prontas (CAD-09): nada da anterior
+        var categorias = chamar(HttpMethod.GET, "/api/v1/categorias", nova.corpo().path("token").asString(), null)
+                .corpo();
+        assertThat(categorias.size()).isEqualTo(14);
+        assertThat(categorias.valueStream().map(c -> c.path("nome").asString())).doesNotContain("Mercado");
     }
 }

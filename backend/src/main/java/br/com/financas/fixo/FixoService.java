@@ -90,6 +90,12 @@ public class FixoService implements DadosDoUsuario, UsoDeCategoria {
         fixos.delete(buscarProprio(usuarioId, id));
     }
 
+    /** VIS-10: se o usuário já registrou algo aqui. Exemplo não conta. */
+    @Transactional(readOnly = true)
+    public boolean temRegistro(Long usuarioId) {
+        return fixos.existsByUsuarioIdAndExemploFalse(usuarioId);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public boolean usaCategoria(Long usuarioId, Long categoriaId) {

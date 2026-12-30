@@ -6,8 +6,10 @@ import br.com.financas.conferencia.Conferencia;
 import br.com.financas.conferencia.ConferenciaService;
 import br.com.financas.configuracao.ConfiguracaoService;
 import br.com.financas.formapagamento.FormaPagamento;
+import br.com.financas.fixo.FixoService;
 import br.com.financas.formapagamento.FormaPagamentoService;
 import br.com.financas.lancamento.LancamentoDto;
+import br.com.financas.lancamento.LancamentoService;
 import br.com.financas.lancamento.ItemAutomatico;
 import br.com.financas.lancamento.ItemDoMes;
 import br.com.financas.lancamento.MesDaConsulta;
@@ -40,7 +42,7 @@ class PainelController {
             List<ItemAutomatico> automaticos, List<Fatura> faturas, Divida divida, Graficos.Comparacao variacao,
             List<Graficos.MesDoHistorico> historico, List<Graficos.DespesaDaCategoria> despesasPorCategoria,
             Graficos.Indicadores indicadores, List<Graficos.PorNatureza> natureza, boolean primeiroUso,
-            boolean temExemplos) {
+            boolean temExemplos, Atencao atencao) {
     }
 
     private final MontadorDoMes montador;
@@ -49,17 +51,21 @@ class PainelController {
     private final CategoriaService categorias;
     private final ConferenciaService conferencia;
     private final ConfiguracaoService configuracoes;
+    private final LancamentoService lancamentos;
+    private final FixoService fixos;
     private final MesDaConsulta meses;
 
     PainelController(MontadorDoMes montador, ParcelamentoService parcelamentos, FormaPagamentoService formas,
             CategoriaService categorias, ConferenciaService conferencia, ConfiguracaoService configuracoes,
-            MesDaConsulta meses) {
+            LancamentoService lancamentos, FixoService fixos, MesDaConsulta meses) {
         this.montador = montador;
         this.parcelamentos = parcelamentos;
         this.formas = formas;
         this.categorias = categorias;
         this.conferencia = conferencia;
         this.configuracoes = configuracoes;
+        this.lancamentos = lancamentos;
+        this.fixos = fixos;
         this.meses = meses;
     }
 
@@ -82,9 +88,11 @@ class PainelController {
         List<Categoria> todasCategorias = categorias.listar(usuarioId);
         List<FormaPagamento> todasFormas = formas.listar(usuarioId);
 
+        List<Fatura> faturas = Fatura.doMes(todasFormas, itens, escolhido);
+
         return new Painel(escolhido.toString(), resumo, montado.lancamentos().size(),
                 montado.lancamentosParaListar().stream().limit(RECENTES).toList(), montado.automaticosParaListar(),
-                Fatura.doMes(todasFormas, itens, escolhido), parcelamentos.divida(usuarioId),
+                faturas, parcelamentos.divida(usuarioId),
                 new Graficos.Comparacao(escolhido.minusMonths(1).toString(),
                         Graficos.Variacao.entre(anterior.receitas(), resumo.receitas()),
                         Graficos.Variacao.entre(anterior.despesas(), resumo.despesas())),
@@ -92,9 +100,10 @@ class PainelController {
                 Graficos.despesasPorCategoria(itens, resumo.despesas()),
                 Graficos.indicadores(conferido, configuracoes.consultar(usuarioId).getLimiteAtencao()),
                 Graficos.porNatureza(conferido),
-                // VIS-10: primeiro uso é não ter nada do próprio usuário
-                todasCategorias.stream().allMatch(Categoria::isExemplo)
-                        && todasFormas.stream().allMatch(FormaPagamento::isExemplo),
-                todasCategorias.stream().anyMatch(Categoria::isExemplo));
+                // VIS-10: primeiro uso é não ter lançamento, fixo ou parcelamento próprio
+                !lancamentos.temRegistro(usuarioId) && !fixos.temRegistro(usuarioId)
+                        && !parcelamentos.temRegistro(usuarioId),
+                todasCategorias.stream().anyMatch(Categoria::isExemplo),
+                Atencao.de(faturas, conferido, parcelamentos.atrasadas(usuarioId)));
     }
 }

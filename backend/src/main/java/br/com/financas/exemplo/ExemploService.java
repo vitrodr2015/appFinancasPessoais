@@ -28,7 +28,7 @@ class ExemploService {
         this.relogio = relogio;
     }
 
-    /** Sem efeito se já houver exemplos. */
+    /** Sem efeito se já houver exemplos. O "(exemplo)" no nome evita confundir com as prontas (CAD-09). */
     void adicionar(Long usuarioId) {
         // a trava impede que dois cliques ao mesmo tempo criem tudo em dobro
         travar(usuarioId);
@@ -38,12 +38,12 @@ class ExemploService {
         }
         LocalDate inicioDoMes = LocalDate.now(relogio).withDayOfMonth(1);
 
-        long salario = categoria(usuarioId, "Salário", "RECEITA", "FIXA");
-        long moradia = categoria(usuarioId, "Moradia", "DESPESA", "FIXA");
-        long mercado = categoria(usuarioId, "Mercado", "DESPESA", "VARIAVEL");
-        long reserva = categoria(usuarioId, "Reserva", "GUARDAR", "VARIAVEL");
-        long conta = forma(usuarioId, "Conta corrente", false);
-        long cartao = forma(usuarioId, "Cartão da casa", true);
+        long salario = categoria(usuarioId, "Salário (exemplo)", "RECEITA", "FIXA");
+        long moradia = categoria(usuarioId, "Moradia (exemplo)", "DESPESA", "FIXA");
+        long mercado = categoria(usuarioId, "Mercado (exemplo)", "DESPESA", "VARIAVEL");
+        long reserva = categoria(usuarioId, "Reserva (exemplo)", "GUARDAR", "VARIAVEL");
+        long conta = forma(usuarioId, "Conta corrente (exemplo)", false);
+        long cartao = forma(usuarioId, "Cartão da casa (exemplo)", true);
 
         fixo(usuarioId, "Salário do mês", salario, conta, "3000.00", 5, inicioDoMes);
         fixo(usuarioId, "Aluguel", moradia, conta, "900.00", 10, inicioDoMes);

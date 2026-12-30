@@ -18,6 +18,8 @@ interface ParcelamentoRepository extends JpaRepository<Parcelamento, Long> {
 
     boolean existsByUsuarioIdAndCategoriaId(Long usuarioId, Long categoriaId);
 
+    boolean existsByUsuarioIdAndExemploFalse(Long usuarioId);
+
     @Modifying
     @Query("delete from Parcelamento p where p.usuarioId = :usuarioId")
     void apagarTodos(@Param("usuarioId") Long usuarioId);

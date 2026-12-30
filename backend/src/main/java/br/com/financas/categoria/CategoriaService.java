@@ -1,8 +1,10 @@
 package br.com.financas.categoria;
 
+import br.com.financas.auth.UsuarioCriado;
 import br.com.financas.comum.DadosDoUsuario;
 import br.com.financas.comum.ErroDaApi;
 import java.util.List;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,36 @@ public class CategoriaService implements DadosDoUsuario {
     CategoriaService(CategoriaRepository categorias, List<UsoDeCategoria> usos) {
         this.categorias = categorias;
         this.usos = usos;
+    }
+
+    private record Pronta(String nome, TipoCategoria tipo, Natureza natureza) {
+    }
+
+    /** CAD-09: o que quase todo mundo usa. */
+    private static final List<Pronta> PRONTAS = List.of(
+            new Pronta("Moradia", TipoCategoria.DESPESA, Natureza.FIXA),
+            new Pronta("Água", TipoCategoria.DESPESA, Natureza.FIXA),
+            new Pronta("Luz", TipoCategoria.DESPESA, Natureza.FIXA),
+            new Pronta("Internet e telefone", TipoCategoria.DESPESA, Natureza.FIXA),
+            new Pronta("Alimentação", TipoCategoria.DESPESA, Natureza.VARIAVEL),
+            new Pronta("Transporte", TipoCategoria.DESPESA, Natureza.VARIAVEL),
+            new Pronta("Saúde", TipoCategoria.DESPESA, Natureza.VARIAVEL),
+            new Pronta("Educação", TipoCategoria.DESPESA, Natureza.VARIAVEL),
+            new Pronta("Lazer", TipoCategoria.DESPESA, Natureza.VARIAVEL),
+            new Pronta("Outros", TipoCategoria.DESPESA, Natureza.VARIAVEL),
+            new Pronta("Salário", TipoCategoria.RECEITA, Natureza.FIXA),
+            new Pronta("Outras receitas", TipoCategoria.RECEITA, Natureza.VARIAVEL),
+            new Pronta("Guardar na reserva", TipoCategoria.GUARDAR, Natureza.VARIAVEL),
+            new Pronta("Retirar da reserva", TipoCategoria.RETIRAR, Natureza.VARIAVEL));
+
+    /** Roda dentro da transação do cadastro: ou a conta nasce com a lista inteira, ou não nasce. */
+    @EventListener
+    void criarProntas(UsuarioCriado evento) {
+        for (Pronta pronta : PRONTAS) {
+            Categoria categoria = new Categoria(evento.usuarioId());
+            categoria.preencher(pronta.nome(), pronta.tipo(), pronta.natureza(), null);
+            categorias.save(categoria);
+        }
     }
 
     @Transactional(readOnly = true)

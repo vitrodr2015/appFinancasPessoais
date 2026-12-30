@@ -189,7 +189,7 @@ class ExemploTest extends TesteDeMetas {
     void exemploNaoSeEditaNemSeUsaEmRegistroReal() {
         var ana = novaPessoa();
         adicionar(ana);
-        long categoria = ok(CATEGORIAS, ana).valueStream().filter(c -> c.path("nome").asString().equals("Mercado"))
+        long categoria = ok(CATEGORIAS, ana).valueStream().filter(c -> c.path("nome").asString().equals("Mercado (exemplo)"))
                 .findFirst().orElseThrow().path("id").asLong();
         long forma = primeiro(FORMAS, ana);
         long minha = despesa(ana, "Contas", 1, "FIXA");

@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,6 +58,24 @@ public class ParcelamentoService implements DadosDoUsuario, UsoDeCategoria {
                 .toList(), LocalDate.now(relogio));
     }
 
+    /** VIS-12: as parcelas vencidas e não pagas até hoje (RN06), da mais antiga para a mais nova. */
+    @Transactional(readOnly = true)
+    public List<ParcelaAtrasada> atrasadas(Long usuarioId) {
+        LocalDate hoje = LocalDate.now(relogio);
+        return parcelamentos.doUsuario(usuarioId).stream()
+                .filter(p -> !p.isExemplo()) // RN14
+                .flatMap(p -> {
+                    Cronograma c = p.cronograma();
+                    return IntStream.rangeClosed(1, c.quantidade())
+                            .filter(n -> c.atrasada(n, hoje))
+                            .mapToObj(n -> new ParcelaAtrasada(p.getId(),
+                                    Cronograma.descricao(p.getNome(), n, c.quantidade()), c.vencimento(n),
+                                    c.valor()));
+                })
+                .sorted(Comparator.comparing(ParcelaAtrasada::vencimento))
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     List<ParcelamentoDto> listar(Long usuarioId) {
         LocalDate hoje = LocalDate.now(relogio);
@@ -81,6 +100,12 @@ public class ParcelamentoService implements DadosDoUsuario, UsoDeCategoria {
 
     void excluir(Long usuarioId, Long id) {
         parcelamentos.delete(buscarProprio(usuarioId, id));
+    }
+
+    /** VIS-10: se o usuário já registrou algo aqui. Exemplo não conta. */
+    @Transactional(readOnly = true)
+    public boolean temRegistro(Long usuarioId) {
+        return parcelamentos.existsByUsuarioIdAndExemploFalse(usuarioId);
     }
 
     @Override

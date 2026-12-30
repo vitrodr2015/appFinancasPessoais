@@ -152,7 +152,18 @@ public abstract class TesteDeIntegracao {
         return "pessoa-" + UUID.randomUUID() + "@exemplo.com";
     }
 
+    /**
+     * Conta sem categoria nem forma de pagamento, para o teste montar só o que precisa: as prontas (CAD-09) são
+     * apagadas logo depois do cadastro. Para ficar com elas, use {@link #novaContaComProntos()}.
+     */
     protected Pessoa novaPessoa() {
+        Pessoa p = novaContaComProntos();
+        jdbc.update("DELETE FROM categoria WHERE usuario_id = ?", p.id());
+        jdbc.update("DELETE FROM forma_pagamento WHERE usuario_id = ?", p.id());
+        return p;
+    }
+
+    protected Pessoa novaContaComProntos() {
         String email = emailNovo();
         Resposta r = post("/api/v1/auth/cadastro", null,
                 java.util.Map.of("nome", "Pessoa de Teste", "email", email, "senha", SENHA));

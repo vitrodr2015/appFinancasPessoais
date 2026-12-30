@@ -18,6 +18,8 @@ interface FixoRepository extends JpaRepository<Fixo, Long> {
 
     boolean existsByUsuarioIdAndCategoriaId(Long usuarioId, Long categoriaId);
 
+    boolean existsByUsuarioIdAndExemploFalse(Long usuarioId);
+
     @Modifying
     @Query("delete from Fixo f where f.usuarioId = :usuarioId")
     void apagarTodos(@Param("usuarioId") Long usuarioId);

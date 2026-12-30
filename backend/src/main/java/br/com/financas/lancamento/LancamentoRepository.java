@@ -30,6 +30,8 @@ interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
 
     boolean existsByUsuarioIdAndCategoriaId(Long usuarioId, Long categoriaId);
 
+    boolean existsByUsuarioIdAndExemploFalse(Long usuarioId);
+
     @Modifying
     @Query("delete from Lancamento l where l.usuarioId = :usuarioId")
     void apagarTodos(@Param("usuarioId") Long usuarioId);
