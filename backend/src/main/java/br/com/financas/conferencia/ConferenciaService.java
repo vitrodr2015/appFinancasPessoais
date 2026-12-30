@@ -2,6 +2,7 @@ package br.com.financas.conferencia;
 
 import br.com.financas.categoria.Natureza;
 import br.com.financas.categoria.TipoCategoria;
+import br.com.financas.comum.Percentual;
 import br.com.financas.configuracao.ConfiguracaoService;
 import br.com.financas.lancamento.ItemDoMes;
 import br.com.financas.lancamento.LancamentoService;
@@ -82,7 +83,7 @@ public class ConferenciaService {
                 linha.categoria().isAtiva(), linha.meta(), mediaDaCategoria, linha.realizado(),
                 EstadoDaCategoria.percentual(linha.realizado(), linha.meta()),
                 EstadoDaCategoria.de(linha.realizado(), linha.meta(), limite), linha.parcelas(),
-                linha.meta().subtract(linha.parcelas()));
+                linha.meta().subtract(linha.parcelas()), Percentual.barraDaMeta(linha.realizado(), linha.meta()));
     }
 
     private Conferencia.Reserva reserva(Long usuarioId, Orcamento orcamento, MediaDeDespesas media) {

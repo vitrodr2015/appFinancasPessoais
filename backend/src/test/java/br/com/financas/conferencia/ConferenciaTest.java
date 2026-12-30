@@ -204,4 +204,25 @@ class ConferenciaTest extends TesteDeMetas {
         assertThat(r.path("reserva").path("guardado").asString()).isEqualTo("0.00");
         assertThat(r.path("reserva").path("media").isNull()).isTrue();
     }
+
+    /** VIS-17: o comprimento da barra de cada meta vem pronto. */
+    @Test
+    void barraDeCadaMetaVaiDeZeroACemEParaNoCheio() {
+        var b = base();
+        var p = b.pessoa();
+        long lazer = despesa(p, "Lazer", 0, "VARIAVEL");
+        salvarPlano(p, plano("1000", "VALOR_FIXO", "RESERVA_PRIMEIRO", "0", "0", 6));
+        lancarComo(p, "Mar", "2027-03-01", b.contas(), b.pix(), "851");
+
+        var marco = conferencia(p, "2027-03");
+        assertThat(da(marco, b.contas()).path("barra").asString()).isEqualTo("85.1");
+        assertThat(da(marco, lazer).path("barra").asString()).isEqualTo("0.0");
+
+        // meta zero com gasto e gasto acima da meta enchem a barra
+        lancarComo(p, "Jogo", "2027-03-02", lazer, b.pix(), "1");
+        put(METAS, p, meta(b.contas(), "2027-03", "40"));
+        var estourado = conferencia(p, "2027-03");
+        assertThat(da(estourado, lazer).path("barra").asString()).isEqualTo("100.0");
+        assertThat(da(estourado, b.contas()).path("barra").asString()).isEqualTo("100.0");
+    }
 }

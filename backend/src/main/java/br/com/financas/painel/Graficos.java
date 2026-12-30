@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -49,7 +50,9 @@ final class Graficos {
     record DespesaDaCategoria(Long categoriaId, String categoria,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal total,
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal percentual,
-            @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal barra) {
+            @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal barra,
+            @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal inicio,
+            @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal fatia) {
     }
 
     /** O total das metas das categorias e o total realizado nelas. */
@@ -66,11 +69,7 @@ final class Graficos {
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal barra) {
     }
 
-    record Categoria(@JsonUnwrapped Conferencia.Categoria dados,
-            @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal barra) {
-    }
-
-    record Indicadores(MetaDeGastos metaDeGastos, Reserva reserva, List<Categoria> categorias) {
+    record Indicadores(MetaDeGastos metaDeGastos, Reserva reserva, List<Conferencia.Categoria> categorias) {
     }
 
     record PorNatureza(Natureza natureza,
@@ -97,17 +96,26 @@ final class Graficos {
                 .toList();
     }
 
-    /** Da maior para a menor. */
+    /**
+     * Da maior para a menor. {@code inicio} e {@code fatia} são o trecho de cada uma na rosca, de 0 a 100: saem do
+     * acumulado, para o arredondamento não deixar buraco.
+     */
     static List<DespesaDaCategoria> despesasPorCategoria(List<ItemDoMes> itens, BigDecimal despesas) {
         List<Totais.PorCategoria> totais = Totais.porCategoria(itens).stream()
                 .filter(t -> t.tipo() == TipoCategoria.DESPESA)
                 .sorted(Comparator.comparing(Totais.PorCategoria::total).reversed())
                 .toList();
         BigDecimal maior = totais.isEmpty() ? ZERO : totais.getFirst().total();
-        return totais.stream()
-                .map(t -> new DespesaDaCategoria(t.id(), t.nome(), t.total(), Percentual.de(t.total(), despesas),
-                        Percentual.barra(t.total(), maior)))
-                .toList();
+        List<DespesaDaCategoria> linhas = new ArrayList<>();
+        BigDecimal acumulado = ZERO;
+        for (Totais.PorCategoria t : totais) {
+            BigDecimal inicio = Percentual.barra(acumulado, despesas);
+            acumulado = acumulado.add(t.total());
+            linhas.add(new DespesaDaCategoria(t.id(), t.nome(), t.total(), Percentual.de(t.total(), despesas),
+                    Percentual.barra(t.total(), maior), inicio,
+                    Percentual.barra(acumulado, despesas).subtract(inicio)));
+        }
+        return linhas;
     }
 
     static Indicadores indicadores(Conferencia conferencia, int limite) {
@@ -116,17 +124,15 @@ final class Graficos {
         BigDecimal realizado = conferencia.categorias().stream().map(Conferencia.Categoria::realizado)
                 .reduce(ZERO, BigDecimal::add);
         MetaDeGastos gastos = new MetaDeGastos(meta, realizado, Percentual.de(realizado, meta),
-                EstadoDaCategoria.de(realizado, meta, limite), barraDaMeta(realizado, meta));
+                EstadoDaCategoria.de(realizado, meta, limite), Percentual.barraDaMeta(realizado, meta));
 
         Conferencia.Reserva reserva = conferencia.reserva();
         BigDecimal percentual = reserva.meta() == null ? null : Percentual.de(reserva.guardado(), reserva.meta());
         BigDecimal barra = reserva.meta() == null
                 ? BigDecimal.ZERO.setScale(1)
-                : barraDaMeta(reserva.guardado(), reserva.meta());
+                : Percentual.barraDaMeta(reserva.guardado(), reserva.meta());
 
-        return new Indicadores(gastos, new Reserva(reserva, percentual, barra), conferencia.categorias().stream()
-                .map(c -> new Categoria(c, barraDaMeta(c.realizado(), c.meta())))
-                .toList());
+        return new Indicadores(gastos, new Reserva(reserva, percentual, barra), conferencia.categorias());
     }
 
     static List<PorNatureza> porNatureza(Conferencia conferencia) {
@@ -136,13 +142,5 @@ final class Graficos {
                 .map(n -> new PorNatureza(n.natureza(), n.meta(), n.realizado(), n.diferenca(),
                         Percentual.barra(n.meta(), maior), Percentual.barra(n.realizado(), maior)))
                 .toList();
-    }
-
-    /** Quanto da meta já foi atingido: cheia quando passa, vazia quando é negativo. Meta zero com valor é cheia. */
-    private static BigDecimal barraDaMeta(BigDecimal valor, BigDecimal meta) {
-        if (valor.signum() <= 0) {
-            return BigDecimal.ZERO.setScale(1);
-        }
-        return meta.signum() == 0 ? BigDecimal.valueOf(1000, 1) : Percentual.barra(valor, meta);
     }
 }

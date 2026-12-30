@@ -131,4 +131,36 @@ class GraficosDoPainelTest extends TesteDeMetas {
         assertThat(ok(PAINEL, ana).path("primeiroUso").asBoolean()).isFalse();
         assertThat(get(PAINEL, null).status()).isEqualTo(401);
     }
+
+    /** VIS-17: a rosca vem pronta do servidor. As fatias fecham os 100 mesmo quando o arredondamento sobra. */
+    @Test
+    void fatiasDaRoscaComecamOndeAAnteriorTerminaEFechamCem() {
+        var ana = novaPessoa();
+        long pix = forma(ana, "Pix");
+        for (String nome : new String[] {"Água", "Luz", "Gás"}) {
+            lancar(ana, "2027-03-05", categoria(ana, nome, "DESPESA"), pix, "100");
+        }
+
+        var despesas = ok(PAINEL + "?mes=2027-03", ana).path("despesasPorCategoria");
+
+        assertThat(despesas.valueStream().map(d -> texto(d, "inicio"))).containsExactly("0.0", "33.3", "66.7");
+        assertThat(despesas.valueStream().map(d -> texto(d, "fatia"))).containsExactly("33.3", "33.4", "33.3");
+    }
+
+    @Test
+    void roscaDeUmaCategoriaSoEDeValoresEnormes() {
+        var ana = novaPessoa();
+        long pix = forma(ana, "Pix");
+        long grande = categoria(ana, "Grande", "DESPESA");
+        lancar(ana, "2027-03-05", grande, pix, "9999999999999.99");
+
+        var uma = ok(PAINEL + "?mes=2027-03", ana).path("despesasPorCategoria").get(0);
+        assertThat(texto(uma, "inicio")).isEqualTo("0.0");
+        assertThat(texto(uma, "fatia")).isEqualTo("100.0");
+
+        lancar(ana, "2027-03-05", categoria(ana, "Miúda", "DESPESA"), pix, "0.01");
+        var duas = ok(PAINEL + "?mes=2027-03", ana).path("despesasPorCategoria");
+        assertThat(texto(duas.get(1), "inicio")).isEqualTo("100.0");
+        assertThat(texto(duas.get(1), "fatia")).isEqualTo("0.0");
+    }
 }

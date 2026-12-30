@@ -21,4 +21,12 @@ public final class Percentual {
         BigDecimal percentual = de(valor.abs(), maior.abs());
         return percentual == null ? BigDecimal.ZERO.setScale(1) : percentual.min(CEM.setScale(1));
     }
+
+    /** Quanto da meta já foi atingido: cheia quando passa, vazia quando é negativo. Meta zero com valor é cheia. */
+    public static BigDecimal barraDaMeta(BigDecimal valor, BigDecimal meta) {
+        if (valor.signum() <= 0) {
+            return BigDecimal.ZERO.setScale(1);
+        }
+        return meta.signum() == 0 ? CEM.setScale(1) : barra(valor, meta);
+    }
 }
