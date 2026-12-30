@@ -233,7 +233,7 @@ function DoMes({ mes, anos }: { mes: string; anos: string[] }) {
               Nenhuma categoria de despesa. <Link to="/categorias">Cadastre uma categoria</Link> para receber metas.
             </p>
           ) : (
-            <ul className="lista colunas">
+            <ul className="lista colunas compacta">
               {metas.categorias.map((c) => (
                 <Categoria
                   key={`${c.categoriaId} ${c.meta} ${c.editada}`}
@@ -315,16 +315,11 @@ function Categoria({ categoria: c, gasto, mes, aoComecar, aoMudar }: PropsDaCate
         {!c.ativa && <span className="selo">Inativa</span>}
         {c.editada && <span className="selo">Editada</span>}
         <small>
-          Peso {c.peso} · sugerida {formatarReais(c.sugerida)}
+          {gasto && `Gasto ${formatarReais(gasto.realizado)} · `}peso {c.peso} · sugerida {formatarReais(c.sugerida)}
         </small>
       </div>
       <span className="valor">{formatarReais(c.meta)}</span>
-      {gasto && (
-        <div className="gasto-da-meta">
-          <small className="dica">Gasto no mês: {formatarReais(gasto.realizado)}</small>
-          <Barra tamanho={gasto.barra} tom={tomDoEstado(gasto.estado)} />
-        </div>
-      )}
+      {gasto && <Barra tamanho={gasto.barra} tom={tomDoEstado(gasto.estado)} />}
       {editavel && (
         <Gaveta rotulo="Editar meta" nome={`Editar meta de ${c.categoria}`}>
           <form className="linha-de-meta" onSubmit={salvar} noValidate>

@@ -130,7 +130,7 @@ function DoMes({ mes }: { mes: string }) {
             Nenhuma categoria de despesa para conferir. <Link to="/categorias">Cadastre uma categoria</Link>.
           </p>
         ) : (
-          <ul className="lista colunas">
+          <ul className="lista colunas compacta">
             {categorias.map((c) => (
               <li key={c.categoriaId} className={c.ativa ? 'cartao' : 'cartao inativa'}>
                 <div className="titulo-item" {...inicial(c.categoria, c.categoriaId)}>
@@ -138,7 +138,7 @@ function DoMes({ mes }: { mes: string }) {
                   <span className={SELOS[c.estado]}>{ESTADOS[c.estado]}</span>
                   {!c.ativa && <span className="selo">Inativa</span>}
                 </div>
-                <span>
+                <span className="de">
                   {formatarReais(c.realizado)} de {formatarReais(c.meta)}
                 </span>
                 <Barra tamanho={c.barra} tom={tomDoEstado(c.estado)} />

@@ -130,7 +130,7 @@ export function Cadastro<T extends Registro, F>(props: Props<T, F>) {
       ) : (
         <>
           <AvisoDeExemplos itens={lista.dados} />
-          <ul className="lista colunas">
+          <ul className="lista colunas cadastro">
             {lista.dados.map((registro) => (
               <li
                 key={registro.id}

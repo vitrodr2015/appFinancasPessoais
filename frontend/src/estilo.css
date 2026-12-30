@@ -598,6 +598,11 @@ a.novo-lancamento::before {
   background: var(--receita);
 }
 
+[data-tom='demais']::before {
+  background: #b7b9c6;
+  color: #14162e;
+}
+
 /* cartões da tela inicial */
 .destaques {
   display: grid;
@@ -730,8 +735,9 @@ a.novo-lancamento::before {
   stroke: #8f98d8;
 }
 
-.rosca .tom-3 {
-  stroke: #c9cdee;
+/* todas as demais categorias num tom neutro só */
+.rosca .tom-demais {
+  stroke: #b7b9c6;
 }
 
 .centro {
@@ -756,13 +762,54 @@ a.novo-lancamento::before {
   color: var(--suave);
 }
 
-.gasto-da-meta {
-  grid-column: 1 / -1;
-  width: 100%;
-  order: 1;
+/* Metas e conferência: o botão ao lado do nome e do valor, e a barra fina logo abaixo */
+.lista.compacta li.cartao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 0.2rem;
 }
 
-.lista li > .trilho {
+.compacta .titulo-item {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+/* na conferência, o realizado fica embaixo do nome */
+.compacta li:has(.de) .titulo-item {
+  grid-row: 1;
+}
+
+.compacta .valor,
+.compacta .gaveta-botao {
+  grid-column: 2;
+  justify-self: end;
+}
+
+.compacta .valor {
+  grid-row: 1;
+}
+
+.compacta .de {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.compacta li > .gaveta-botao {
+  grid-row: 2;
+}
+
+.compacta li:has(.de) > .gaveta-botao {
+  grid-row: 1 / span 2;
+}
+
+.compacta .trilho {
+  grid-column: 1 / -1;
+  height: 0.3rem;
+}
+
+.compacta .gaveta {
+  grid-column: 1 / -1;
   order: 1;
 }
 
@@ -1629,5 +1676,60 @@ h3 {
 
   .grafico .area {
     height: 9rem;
+  }
+
+  .rosca .desenho {
+    width: 11rem;
+  }
+
+  .centro strong {
+    font-size: 0.85rem;
+  }
+
+  /* VIS-13: listas tão curtas quanto antes, com o círculo menor */
+  .conteudo > h1 {
+    margin-bottom: 0.5rem;
+    padding-block: 0.5rem;
+    font-size: 1.3rem;
+  }
+
+  .lista li.cartao {
+    padding: 0.35rem 0.6rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .lista .titulo-item small {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .lista [data-inicial] {
+    min-height: 1.75rem;
+    padding-left: 2.25rem;
+  }
+
+  .lista [data-inicial]::before {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.8rem;
+  }
+
+  /* os detalhes passam por baixo do círculo e usam a largura toda */
+  .lista.lado [data-inicial] small {
+    width: calc(100% + 2.25rem);
+    margin-left: -2.25rem;
+  }
+
+  .lista.cadastro .titulo-item {
+    flex-basis: 8rem;
+  }
+
+  .cadastro .botoes {
+    gap: 0.25rem;
+  }
+
+  .lista.cadastro .botoes button {
+    padding-inline: 0.35rem;
+    font-size: 0.8rem;
   }
 }
