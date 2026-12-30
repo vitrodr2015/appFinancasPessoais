@@ -1,4 +1,4 @@
-import { abrir, abrirTela, criarConta, expect, semRolagemHorizontal, SENHA, test } from './apoio'
+import { abrir, abrirTela, criarConta, expect, sair, semRolagemHorizontal, SENHA, test } from './apoio'
 import type { Page } from '@playwright/test'
 
 const EMAILS = `http://127.0.0.1:${process.env.MAILPIT_PORTA_WEB ?? '18025'}/api/v1`
@@ -79,12 +79,12 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
   await expect(page.getByRole('listitem').last()).toHaveText('dezembro de 2032')
   await semRolagemHorizontal(page)
 
-  await page.getByRole('button', { name: 'Sair' }).click()
+  await sair(page)
   await criarConta(page, 'Bruno')
   await expect(page.getByText('Nada cadastrado ainda')).toBeVisible()
   await expect(page.getByText('Água')).toBeHidden()
 
-  await page.getByRole('button', { name: 'Sair' }).click()
+  await sair(page)
   await entrar(page, email, SENHA)
   await abrirTela(page, 'Categorias')
   await expect(page.getByRole('button', { name: 'Editar Água' })).toBeVisible()
@@ -92,7 +92,7 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
 
 test('recupera a senha pelo e-mail e exclui a conta', async ({ page, request }) => {
   const email = await criarConta(page, 'Carla')
-  await page.getByRole('button', { name: 'Sair' }).click()
+  await sair(page)
 
   await page.getByRole('link', { name: 'Esqueci minha senha' }).click()
   await page.getByLabel('E-mail da sua conta').fill(email)

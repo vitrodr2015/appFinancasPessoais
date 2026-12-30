@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { abrir, abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
+import { abrir, abrirTela, criarConta, expect, SAUDACAO, semRolagemHorizontal, test } from './apoio'
 
 /** As datas são relativas a hoje, no fuso do app, para o teste valer em qualquer dia. */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -50,7 +50,7 @@ test('termos, privacidade e ajuda', async ({ page }) => {
   await semRolagemHorizontal(page)
   await page.getByRole('link', { name: 'Termos de uso' }).click()
   await page.getByRole('link', { name: 'Voltar ao app' }).click()
-  await expect(page.getByRole('heading', { name: 'Visão geral', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: SAUDACAO, level: 1 })).toBeVisible()
 })
 
 test('primeiro uso e dados de exemplo', async ({ page }) => {

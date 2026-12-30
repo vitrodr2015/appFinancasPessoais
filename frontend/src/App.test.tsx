@@ -228,13 +228,13 @@ describe('visão geral', () => {
         ],
     )
     const usuario = abrir('/visao-geral')
-    await usuario.click(await screen.findByRole('button', { name: 'Resumo e recentes' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Ver mais: Resumo e recentes' }))
     expect(screen.getByText('Feira')).toBeInTheDocument()
     expect(screen.getByLabelText('Mês')).toHaveValue('2027-03')
     expect(screen.getByRole('region', { name: 'Saldo após a reserva' })).toHaveTextContent('Valor negativo')
 
     await usuario.selectOptions(screen.getByLabelText('Mês'), 'abril de 2027')
-    await usuario.click(await screen.findByRole('button', { name: 'Resumo e recentes' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Ver mais: Resumo e recentes' }))
     expect(screen.getByText(/Nenhum lançamento neste mês/)).toBeInTheDocument()
     expect(screen.queryByText('Feira')).not.toBeInTheDocument()
     expect(chamadas.at(-1)?.caminho).toBe('/painel?mes=2027-04')

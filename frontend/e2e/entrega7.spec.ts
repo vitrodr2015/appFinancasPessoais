@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { abrir, abrirTela, api, criarContaComProntos, expect, semRolagemHorizontal, test } from './apoio'
+import { abrir, abrirTela, api, botaoDeDetalhe, criarContaComProntos, expect, semRolagemHorizontal, test } from './apoio'
 
 /** As datas são relativas a hoje, no fuso do app, para o teste valer em qualquer dia. */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -42,7 +42,20 @@ async function essencialNaPrimeiraTela(page: Page) {
     regiao(page, 'Pede atenção'),
   ]
   for (const parte of partes) await expect(parte).toBeInViewport({ ratio: 1 })
+  await nadaAtrasDaBarra(page, partes)
   await semRolagemHorizontal(page)
+}
+
+/** VIS-16: no celular, a barra inferior conta como área ocupada. O "+" dela é o atalho de novo lançamento. */
+async function nadaAtrasDaBarra(page: Page, partes: Locator[]) {
+  const barra = page.getByRole('navigation', { name: 'Principal' })
+  if (page.viewportSize()!.width >= 768) return
+  const topo = (await barra.boundingBox())!.y
+  for (const parte of partes) {
+    if (await parte.evaluate((e) => e.closest('nav') !== null)) continue
+    const caixa = (await parte.boundingBox())!
+    expect(caixa.y + caixa.height, `atrás da barra: ${parte}`).toBeLessThanOrEqual(topo)
+  }
 }
 
 /** Um mês com tudo o que pede atenção, nomes compridos e valores grandes. */
@@ -155,7 +168,7 @@ test('o essencial do mês cabe na primeira tela com o mês cheio e com exemplos'
     ['Fixos e parcelas', 'Fixos e parcelas do mês'],
     ['Dívida parcelada', 'Dívida parcelada'],
   ] as const) {
-    const gaveta = page.getByRole('button', { name: botao, exact: true })
+    const gaveta = botaoDeDetalhe(page, botao)
     await expect(gaveta).toHaveAttribute('aria-expanded', 'false')
     await gaveta.press('Enter')
     await expect(gaveta).toHaveAttribute('aria-expanded', 'true')

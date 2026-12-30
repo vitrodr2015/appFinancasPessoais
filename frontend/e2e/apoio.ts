@@ -29,17 +29,41 @@ export async function semRolagemHorizontal(page: Page) {
   expect(sobra, `rolagem horizontal em ${page.url()}`).toBeLessThanOrEqual(0)
 }
 
-/** Segue o link do menu, que no celular abre por botão. */
+/** A tela inicial aparece no menu como "Início" e cumprimenta a pessoa pelo nome (VIS-16 e VIS-17). */
+export const SAUDACAO = /^Olá, /
+const noMenu = (link: string) => (link === 'Visão geral' ? 'Início' : link)
+
+const menuPrincipal = (page: Page) => page.getByRole('navigation', { name: 'Principal' })
+
+/** No celular, o que não está na barra inferior fica atrás de "Mais". */
+async function abrirMais(page: Page) {
+  const mais = menuPrincipal(page).getByRole('button', { name: 'Mais', exact: true })
+  if ((await mais.isVisible()) && (await mais.getAttribute('aria-expanded')) !== 'true') await mais.click()
+}
+
+/** Segue o link do menu: lateral no computador, barra inferior no celular. */
 export async function seguirLink(page: Page, link: string) {
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible()
-  const menu = page.getByRole('button', { name: 'Menu', exact: true })
-  if (await menu.isVisible()) await menu.click()
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: link, exact: true }).click()
+  await expect(menuPrincipal(page)).toBeVisible()
+  const destino = menuPrincipal(page).getByRole('link', { name: noMenu(link), exact: true })
+  if (!(await destino.isVisible())) await abrirMais(page)
+  await destino.click()
+}
+
+export async function sair(page: Page) {
+  await expect(menuPrincipal(page)).toBeVisible()
+  await abrirMais(page)
+  await page.getByRole('button', { name: 'Sair' }).click()
+}
+
+/** O botão que abre um trecho: o nome dele, ou "Ver mais" dele nos cartões da tela inicial. */
+export function botaoDeDetalhe(page: Page, botao: string) {
+  const nome = botao.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return page.getByRole('button', { name: new RegExp(`^(Ver (mais|menos): )?${nome}$`) })
 }
 
 /** Abre o trecho fechado atrás do botão; se já estiver aberto, deixa como está. */
 export async function abrir(page: Page, botao: string) {
-  const gaveta = page.getByRole('button', { name: botao, exact: true })
+  const gaveta = botaoDeDetalhe(page, botao)
   if ((await gaveta.getAttribute('aria-expanded')) !== 'true') await gaveta.click()
   await expect(gaveta).toHaveAttribute('aria-expanded', 'true')
 }
@@ -47,7 +71,8 @@ export async function abrir(page: Page, botao: string) {
 /** Segue o link do menu e só volta com a tela nova na frente: campos como "Nome" existem em mais de uma. */
 export async function abrirTela(page: Page, link: string, titulo = link) {
   await seguirLink(page, link)
-  await expect(page.getByRole('heading', { name: titulo, exact: true, level: 1 })).toBeVisible()
+  const nome = titulo === 'Visão geral' ? SAUDACAO : titulo
+  await expect(page.getByRole('heading', { name: nome, exact: true, level: 1 })).toBeVisible()
 }
 
 /** Cria a conta pela tela. Ela vem com as categorias e formas prontas (CAD-09) e abre na visão do mês. */
@@ -58,7 +83,7 @@ export async function criarContaComProntos(page: Page, nome: string) {
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(SENHA)
   await page.getByRole('button', { name: 'Criar conta' }).click()
-  await expect(page.getByRole('heading', { name: 'Visão geral', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: SAUDACAO, level: 1 })).toBeVisible()
   return email
 }
 
