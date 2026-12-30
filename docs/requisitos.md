@@ -124,7 +124,7 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **CAD-06** Configurar o ano inicial da lista de meses (36 meses)
 - [x] **CAD-07** Definir o peso de cada categoria de despesa, com padrão 1 (RN11)
 - [x] **CAD-08** Bloquear a exclusão de categoria ou forma de pagamento já usada e permitir desativá-la
-- [ ] **CAD-09** Criar para cada conta nova as categorias e formas de pagamento prontas (lista abaixo), que o usuário pode editar, desativar e excluir como as demais
+- [x] **CAD-09** Criar para cada conta nova as categorias e formas de pagamento prontas (lista abaixo), que o usuário pode editar, desativar e excluir como as demais
 
 ### Lançamentos
 
@@ -178,8 +178,8 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **VIS-09** Mostrar a dívida parcelada: saldo, parcelas restantes, data de quitação e parcelas dos próximos 12 meses
 - [x] **VIS-10** Mostrar avisos de dados de exemplo e de primeiro uso
 - [x] **VIS-11** Oferecer atalho para novo lançamento
-- [ ] **VIS-12** Mostrar as informações essenciais do mês em uma só tela, sem rolagem, no celular e no computador, com botões para detalhar o restante
-- [ ] **VIS-13** Encurtar as demais telas: mostrar primeiro o essencial do mês e abrir formulários, gráficos e detalhes por botão
+- [x] **VIS-12** Mostrar as informações essenciais do mês em uma só tela, sem rolagem, no celular e no computador, com botões para detalhar o restante
+- [x] **VIS-13** Encurtar as demais telas: mostrar primeiro o essencial do mês e abrir formulários, gráficos e detalhes por botão
 - [ ] **VIS-14** Usar `#303663` como cor principal (topo e menu), `#4B57B5` em botões e item selecionado e `#EEF0FA` em fundos de destaque; verde só para receitas e vermelho só para despesas e alertas
 - [ ] **VIS-15** Usar a fonte Inter, servida pelo próprio app, com valores grandes e extranegrito, títulos fortes e rótulos menores e mais claros
 - [ ] **VIS-16** Navegar no celular por barra inferior (Início, Lançamentos, Relatórios, Metas, Mais) com botão de novo lançamento, e no computador por menu lateral agrupado
@@ -192,7 +192,7 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **REL-03** Mostrar despesas por categoria no ano: realizado, meta e diferença
 - [x] **REL-04** Comparar meta e realizado dos gastos fixos e variáveis
 - [x] **REL-05** Mostrar gráficos de receitas e despesas e do saldo da reserva
-- [ ] **REL-06** Mostrar receitas e despesas do ano num gráfico de linhas, mês a mês, com os valores de cada mês abertos por botão
+- [x] **REL-06** Mostrar receitas e despesas do ano num gráfico de linhas, mês a mês, com os valores de cada mês abertos por botão
 
 ### Ajuda e termos de uso
 

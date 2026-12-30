@@ -10,8 +10,8 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | 4 | Fixos e parcelamentos | aprovada | 0 | 28/12/2026 |
 | 5 | Metas, reserva e conferência | aprovada | 0 | 28/12/2026 |
 | 6 | Painel, relatórios anuais e ajuda | aprovada | 0 | 29/12/2026 |
-| 7 | Categorias prontas e visão mensal compacta | em desenvolvimento | 0 | |
-| 8 | Novo visual | não iniciada | 0 | |
+| 7 | Categorias prontas e visão mensal compacta | aprovada | 0 | 30/12/2026 |
+| 8 | Novo visual | em desenvolvimento | 0 | |
 
 ## Itens marcados (proposta) nos requisitos
 
@@ -175,4 +175,14 @@ Uma entrada por validação: data, entrega, o que foi testado, falhas devolvidas
 - À mão: total de 2026 = soma dos 12 meses (receitas 15.500, despesas 2.300, reserva −500, saldo 13.700); RN15 (500 − 100) ÷ 5.000 = 8,0%, sem receita "—", retirada maior −90,0%; RN14 usuário com exemplos vê todos os totais em zero.
 - Manual, termos e privacidade conferidos com o que o app faz.
 - Não testado: Windows; navegadores além do Chromium; desempenho com muitos dados (o painel monta cerca de 17 meses por consulta; com poucos dados levou 0,09 s).
+- Falhas devolvidas: nenhuma.
+
+### 30/12/2026, entrega 7: aprovada na primeira validação
+
+- Diff lido (servidor, telas, testes): categorias e formas criadas na transação do cadastro, sem migração para contas antigas; consultas novas filtradas pelo usuário. Nenhum teste removido, pulado ou afrouxado; os roteiros de tela antigos ganharam só preparação e navegação. Dois valores de teste mudaram por causa de CAD-09 e do nome "(exemplo)".
+- `bash scripts/verificar.sh`: código 0 em duas execuções. Playwright 28.
+- API: 44 verificações de CAD-09, primeiro uso, "pede atenção" (RN13, atrasadas), RN11 com as 10 despesas (450,00 cada) e cadastros simultâneos. Entregas 2 (177), 3 (163), 4 (177), 5 (135) e 6 (244) repetidas, sem falha. O roteiro da entrega 4 passou a usar datas relativas a hoje.
+- Telas: 140 verificações em 390 × 844 e 1280 × 800 (essencial na primeira tela, botões de detalhar, pontos do gráfico de linhas conferidos com o servidor), capturas de todas as abas olhadas, console limpo. No celular, a visão geral caiu de cerca de 5.300 px para 874 px.
+- Não testado: roteiros de tela das entregas 2 a 6 na forma antiga (as telas mudaram; a cobertura veio dos testes de tela do projeto, que passam); leitor de tela real; Windows; navegadores além do Chromium.
+- Aceito: Categorias, Metas, Conferência e listas cheias ainda rolam no celular; o menu do celular não fecha com Esc (a entrega 8 troca a navegação); nome muito comprido sozinho em "Pede atenção" é cortado com reticências.
 - Falhas devolvidas: nenhuma.
