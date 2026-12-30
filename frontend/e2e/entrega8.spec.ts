@@ -205,10 +205,21 @@ test('mês pelas setas e pela lista, rosca e círculos com os valores do servido
   const classes = await fatias.evaluateAll((todas) => todas.map((f) => f.getAttribute('class')!.split(' ')[1]))
   expect(classes).toEqual(['tom-0', 'tom-1', 'tom-2', 'tom-demais', 'tom-demais'])
 
-  // a amostra das metas vem na ordem de urgência do servidor, e não na do nome
-  const destaque = painel.indicadores.emDestaque as { categoria: string }[]
   const metas = regiao(page, 'Metas').getByRole('listitem')
-  await expect(metas).toHaveCount(Math.min(4, destaque.length))
-  for (const [i, c] of destaque.slice(0, 4).entries()) await expect(metas.nth(i)).toContainText(c.categoria)
+  if (celular(page)) {
+    // no celular, metas e últimos lançamentos começam recolhidos, e "Ver mais" abre o detalhe
+    await expect(metas).toHaveCount(0)
+    await expect(regiao(page, 'Últimos lançamentos').getByRole('listitem')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Ver mais: Metas e reserva' }).click()
+    await expect(regiao(page, 'Metas por categoria')).toContainText('Moradia')
+    await page.getByRole('button', { name: 'Ver mais: Resumo e recentes' }).click()
+    await expect(regiao(page, 'Lançamentos recentes').getByRole('listitem')).toHaveCount(5)
+  } else {
+    // a amostra das metas vem na ordem de urgência do servidor, e não na do nome
+    const destaque = painel.indicadores.emDestaque as { categoria: string }[]
+    await expect(metas).toHaveCount(Math.min(4, destaque.length))
+    for (const [i, c] of destaque.slice(0, 4).entries()) await expect(metas.nth(i)).toContainText(c.categoria)
+    await expect(regiao(page, 'Últimos lançamentos').getByRole('listitem')).toHaveCount(5)
+  }
   await semRolagemHorizontal(page)
 })

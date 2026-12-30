@@ -68,6 +68,8 @@ export function VisaoGeral() {
 /** VIS-12: o essencial do mês em uma tela; o restante abre pelos botões de detalhar. */
 function Resumo({ mes }: { mes: string }) {
   const carga = useCarregar<Painel>(`/painel?mes=${mes}`)
+  // VIS-12: no celular, como na proposta, só faturas e gastos mostram amostra
+  const celular = useCelular()
   if (carga.erro) return <FalhaAoCarregar mensagem={carga.erro} aoTentar={carga.recarregar} />
   if (!carga.dados) return <Carregando />
   const painel = carga.dados
@@ -99,7 +101,7 @@ function Resumo({ mes }: { mes: string }) {
         <CartaoDoInicio
           titulo="Metas"
           detalhe="Metas e reserva"
-          previa={<PreviaDasMetas emDestaque={painel.indicadores.emDestaque} />}
+          previa={!celular && <PreviaDasMetas emDestaque={painel.indicadores.emDestaque} />}
         >
           <MetasEReserva indicadores={painel.indicadores} />
         </CartaoDoInicio>
@@ -119,7 +121,7 @@ function Resumo({ mes }: { mes: string }) {
         <CartaoDoInicio
           titulo="Últimos lançamentos"
           detalhe="Resumo e recentes"
-          previa={<PreviaDosLancamentos recentes={painel.recentes} />}
+          previa={!celular && <PreviaDosLancamentos recentes={painel.recentes} />}
         >
           <ResumoERecentes painel={painel} />
         </CartaoDoInicio>

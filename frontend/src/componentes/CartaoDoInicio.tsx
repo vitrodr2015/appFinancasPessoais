@@ -4,7 +4,8 @@ type Props = {
   titulo: string
   /** O que "Ver mais" abre; completa o nome do botão. */
   detalhe: string
-  previa: ReactNode
+  /** Sem amostra, o cartão começa recolhido: só o título e "Ver mais". */
+  previa?: ReactNode
   children: ReactNode
 }
 

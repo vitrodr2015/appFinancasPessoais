@@ -70,8 +70,9 @@ export function Ajuda() {
             não são despesa nem receita.
           </p>
           <p>
-            Os cartões "Faturas", "Metas", "Gastos por categoria" e "Últimos lançamentos" mostram uma amostra; "Ver
-            mais" abre o detalhe. Os botões "12 meses", "Fixos e variáveis", "Fixos e parcelas" e "Dívida parcelada" (esta
+            Os cartões "Faturas", "Metas", "Gastos por categoria" e "Últimos lançamentos" abrem o detalhe em "Ver mais".
+            Antes disso mostram uma amostra; no celular, "Metas" e "Últimos lançamentos" começam só com o título.{' '}
+            Os botões "12 meses", "Fixos e variáveis", "Fixos e parcelas" e "Dívida parcelada" (esta
             sempre a partir de hoje) abrem o restante. Nas outras telas acontece o mesmo: formulários, gráficos e detalhes
             abrem pelo botão com o nome deles.
           </p>
