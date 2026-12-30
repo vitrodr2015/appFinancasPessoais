@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { NavLink, Navigate, Outlet, Route, Routes } from 'react-router'
+import { Navigate, Outlet, Route, Routes } from 'react-router'
+import { BarraInferior, MenuLateral } from './componentes/Navegacao'
 import { useSessao } from './contextoDaSessao'
+import { useCelular } from './ganchos'
 import { Ajuda } from './paginas/Ajuda'
 import { Categorias } from './paginas/Categorias'
 import { Conferencia } from './paginas/Conferencia'
@@ -62,46 +63,19 @@ function SoSemSessao() {
 
 function AreaLogada() {
   const { sessao, sair } = useSessao()
-  const [menu, setMenu] = useState(false)
+  const celular = useCelular()
   if (!sessao) return <Navigate to="/entrar" replace />
+  const menu = { nome: sessao.usuario.nome, aoSair: () => sair() }
   return (
     // a chave recria todas as telas quando o usuário muda: nada do anterior fica na memória
-    <div key={sessao.token}>
-      <header className="topo">
-        <span className="marca">Minhas finanças</span>
-        <span className="quem">{sessao.usuario.nome}</span>
-        <button
-          type="button"
-          className="secundario botao-do-menu"
-          aria-expanded={menu}
-          aria-controls="menu"
-          onClick={() => setMenu(!menu)}
-        >
-          Menu
-        </button>
-        <button type="button" className="secundario" onClick={() => sair()}>
-          Sair
-        </button>
-        <nav id="menu" aria-label="Principal" className={menu ? 'aberto' : undefined} onClick={() => setMenu(false)}>
-          <NavLink to="/visao-geral">Visão geral</NavLink>
-          <NavLink to="/lancamentos">Lançamentos</NavLink>
-          <NavLink to="/fixos">Fixos</NavLink>
-          <NavLink to="/parcelamentos">Parcelamentos</NavLink>
-          <NavLink to="/metas">Metas</NavLink>
-          <NavLink to="/conferencia">Conferência</NavLink>
-          <NavLink to="/relatorios">Relatórios</NavLink>
-          <NavLink to="/categorias">Categorias</NavLink>
-          <NavLink to="/formas-de-pagamento">Formas de pagamento</NavLink>
-          <NavLink to="/configuracoes">Configurações</NavLink>
-          <NavLink to="/conta">Minha conta</NavLink>
-          <NavLink to="/ajuda">Ajuda</NavLink>
-        </nav>
-      </header>
-      <main>
+    <div key={sessao.token} className="moldura">
+      {!celular && <MenuLateral {...menu} />}
+      <main className="conteudo">
         <ProvedorDoMes>
           <Outlet />
         </ProvedorDoMes>
       </main>
+      {celular && <BarraInferior {...menu} />}
     </div>
   )
 }

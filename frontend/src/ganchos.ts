@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { comoErroDeApi, type Campos } from './api'
 import { useSessao } from './contextoDaSessao'
 
@@ -62,3 +62,16 @@ export function useEnvio() {
 
   return { enviando, erro, campos, enviar, limpar }
 }
+
+/** Mesma largura em que o estilo passa de celular para computador. */
+const CELULAR = '(max-width: 47.99rem)'
+
+function observarLargura(aoMudar: () => void) {
+  const consulta = window.matchMedia?.(CELULAR)
+  consulta?.addEventListener('change', aoMudar)
+  return () => consulta?.removeEventListener('change', aoMudar)
+}
+
+/** VIS-16: a navegação é outra no celular. Sem suporte à consulta (nos testes de unidade), vale o computador. */
+export const useCelular = () =>
+  useSyncExternalStore(observarLargura, () => window.matchMedia?.(CELULAR).matches ?? false)

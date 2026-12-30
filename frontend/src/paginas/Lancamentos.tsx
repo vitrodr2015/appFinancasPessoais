@@ -55,6 +55,16 @@ function DoMesEscolhido({ mes, meses }: { mes: string; meses: Meses }) {
   // o atalho da visão geral já chega com o formulário aberto
   const [novo, setNovo] = useState(pediuNovo)
 
+  // o "+" da barra inferior também vale para quem já está nesta tela
+  const [pedido, setPedido] = useState(pediuNovo)
+  if (pedido !== pediuNovo) {
+    setPedido(pediuNovo)
+    if (pediuNovo) {
+      setNovo(true)
+      setEditando(null)
+    }
+  }
+
   useEffect(() => {
     if (pediuNovo) setParametros({}, { replace: true })
   }, [pediuNovo, setParametros])
