@@ -16,7 +16,8 @@ export function Privacidade() {
         <li>
           Do seu controle: categorias, formas de pagamento (nos cartões, só o nome e os dias de fechamento e de
           vencimento), lançamentos com descrição e observação, fixos, parcelamentos, metas alteradas, plano da reserva
-          e configurações.
+          e configurações. A conta nova já recebe uma lista de categorias e de formas de pagamento comuns, que você
+          pode alterar e apagar.
         </li>
         <li>
           Da recuperação de senha: o hash do código enviado e o prazo dele, até o código ser usado, ser substituído

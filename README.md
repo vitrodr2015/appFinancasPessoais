@@ -3,10 +3,19 @@
 Controle financeiro pessoal: site em React e API em Spring Boot com MySQL.
 O que o app deve fazer está em [`docs/requisitos.md`](docs/requisitos.md).
 
-As seis entregas da versão 1 estão prontas: criar conta, entrar, recuperar a senha, excluir a conta, categorias,
+As sete entregas da versão 1 estão prontas: criar conta, entrar, recuperar a senha, excluir a conta, categorias,
 formas de pagamento, cartões, configurações, lançamentos, fixos, parcelamentos, metas, plano da reserva,
 conferência, visão geral com gráficos e indicadores, relatórios anuais, dados de exemplo, manual, termos de uso e
 política de privacidade.
+
+## Conta nova e visão do mês
+
+- A conta nova já vem com as categorias mais comuns e com "Dinheiro" e "Pix". São cadastros comuns: dá para editar,
+  desativar e excluir, e o que for excluído não volta. Contas criadas antes não recebem nada.
+- A Visão geral é a tela de entrada e mostra em uma tela o mês, receitas, despesas, saldo, reserva, o atalho de
+  novo lançamento e o que pede atenção. O resto abre pelos botões; nas outras telas, formulários, gráficos e
+  detalhes também.
+- **Primeiro uso** é a conta sem lançamento, fixo ou parcelamento próprio.
 
 ## Cartões e fatura
 
@@ -50,6 +59,8 @@ Em **Formas de pagamento**, marque "É um cartão de crédito" e informe os dias
 
 ## Visão geral, relatórios e exemplos
 
+- **Relatórios em gráfico**: receitas e despesas do ano e o saldo da reserva em linhas; os valores de cada mês abrem
+  por botão.
 - **Visão geral**: variação de receitas e despesas contra o mês anterior (anterior zero: "—"), 12 meses até o
   escolhido, despesas por categoria, metas, reserva e fixos e variáveis, com os mesmos números da conferência.
 - **Relatórios**: cada mês do ano e o total, que é a soma dos 12. Percentual poupado = (guardado − retirado) ÷
@@ -179,7 +190,7 @@ Base `/api/v1`. Fora as quatro rotas marcadas como abertas, todas pedem `Authori
 | `GET /lancamentos?mes=AAAA-MM` | | `{mes, lancamentos, automaticos, porCategoria, porFormaPagamento}` do que **conta** no mês; os totais incluem os automáticos |
 | `POST /lancamentos` | `{data, descricao, categoriaId, formaPagamentoId, valor, observacao?}` | 201 lançamento |
 | `GET`, `PUT`, `DELETE /lancamentos/{id}` | idem no `PUT` | `{id, data, descricao, categoriaId, categoria, formaPagamentoId, formaPagamento, tipo, valor, observacao, faturaVenceEm, contaEm}` |
-| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, automaticos, faturas, divida, variacao, historico, despesasPorCategoria, indicadores, natureza, primeiroUso, temExemplos}` (`quantidade` e `recentes`, 5 mais novos, só de lançamentos; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
+| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, automaticos, faturas, divida, variacao, historico, despesasPorCategoria, indicadores, natureza, primeiroUso, temExemplos, atencao}` (`quantidade` e `recentes`, 5 mais novos, só de lançamentos; `atencao`: `{faturas, categorias, atrasadas}`, já filtradas e em ordem; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
 | `GET /relatorios?ano=AAAA` | | `{ano, meses, total, categorias, natureza}`; sem `ano`, o atual |
 | `POST`, `DELETE /exemplos` | | 204; cria os exemplos (sem duplicar) e remove todos |
 | `GET`, `PUT /plano-reserva` | `{rendaInformada, tipoAporte, modo, aporte, jaGuardado, mesesDesejados}` | idem; zerado (e 6 meses) antes do primeiro `PUT` |
