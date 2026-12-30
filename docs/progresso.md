@@ -10,6 +10,7 @@ Mantido pelo coordenador. Estados: `não iniciada`, `em desenvolvimento`, `em va
 | 4 | Fixos e parcelamentos | aprovada | 0 | 28/12/2026 |
 | 5 | Metas, reserva e conferência | aprovada | 0 | 28/12/2026 |
 | 6 | Painel, relatórios anuais e ajuda | aprovada | 0 | 29/12/2026 |
+| 7 | Categorias prontas e visão mensal compacta | em desenvolvimento | 0 | |
 
 ## Itens marcados (proposta) nos requisitos
 
@@ -78,6 +79,12 @@ Entrega 6 (antes de delegar):
 - Relatórios: percentuais com 1 casa, meses futuros com o previsto, anos conforme a lista de 36 meses.
 - Indicador de meta de gastos: soma das metas contra o realizado das categorias de despesa, com o estado da RN13.
 
+Entrega 7 (pedida pelo Vitor em 30/12/2026, com CAD-09, VIS-12 e VIS-13 acrescentados aos requisitos a pedido dele):
+
+- Ele aprovou a lista de categorias e formas proposta, com peso 1.
+- Essencial do mês: mês, receitas, despesas, saldo, reserva, atalho de novo lançamento e o que pede atenção (faturas, categorias estouradas ou em atenção, parcelas atrasadas). O restante abre por botão.
+- Só contas novas recebem a lista.
+
 ## Depende do Vitor
 
 - Confirmar os itens da tabela acima.
@@ -89,7 +96,7 @@ Entrega 6 (antes de delegar):
 
 ## Pendências para as próximas entregas
 
-Nenhuma das anteriores: CAD-08 foi conferido com uso real e as tabelas novas entram na exclusão da conta. As 6 entregas previstas estão aprovadas.
+Nenhuma das anteriores: CAD-08 foi conferido com uso real e as tabelas novas entram na exclusão da conta. A entrega 7 foi acrescentada depois.
 
 ## Registro
 

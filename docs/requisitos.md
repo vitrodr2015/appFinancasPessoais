@@ -57,6 +57,15 @@ Estas regras são o núcleo do sistema, e cada uma deve ter teste unitário. Os 
 4. Separar tudo por tipo: Receita, Despesa, Guardar e Retirar.
 5. Calcular totais, saldo, metas e indicadores.
 
+Categorias prontas, todas com peso 1:
+
+- Despesa fixa: Moradia, Água, Luz, Internet e telefone
+- Despesa variável: Alimentação, Transporte, Saúde, Educação, Lazer, Outros
+- Receita: Salário (fixa), Outras receitas (variável)
+- Reserva: Guardar na reserva (Guardar), Retirar da reserva (Retirar)
+
+Formas de pagamento prontas: Dinheiro e Pix. Contas já existentes não recebem a lista. Com ela, o primeiro uso de VIS-10 passa a ser a conta ainda sem lançamento, fixo ou parcelamento.
+
 ### Lançamentos, cartões, fixos e parcelas
 
 | Regra | Comportamento | Exemplo |
@@ -115,6 +124,7 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **CAD-06** Configurar o ano inicial da lista de meses (36 meses)
 - [x] **CAD-07** Definir o peso de cada categoria de despesa, com padrão 1 (RN11)
 - [x] **CAD-08** Bloquear a exclusão de categoria ou forma de pagamento já usada e permitir desativá-la
+- [ ] **CAD-09** Criar para cada conta nova as categorias e formas de pagamento prontas (lista abaixo), que o usuário pode editar, desativar e excluir como as demais
 
 ### Lançamentos
 
@@ -168,6 +178,8 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **VIS-09** Mostrar a dívida parcelada: saldo, parcelas restantes, data de quitação e parcelas dos próximos 12 meses
 - [x] **VIS-10** Mostrar avisos de dados de exemplo e de primeiro uso
 - [x] **VIS-11** Oferecer atalho para novo lançamento
+- [ ] **VIS-12** Mostrar as informações essenciais do mês em uma só tela, sem rolagem, no celular e no computador, com botões para detalhar o restante
+- [ ] **VIS-13** Encurtar as demais telas: mostrar primeiro o essencial do mês e abrir formulários, gráficos e detalhes por botão
 
 ### Relatórios
 
@@ -214,7 +226,7 @@ Configuracao foi acrescentada porque CAD-05 e CAD-06 não tinham onde ser gravad
 
 ## Ordem de desenvolvimento
 
-São seis etapas, e cada uma usa o que a anterior entregou. Os critérios de pronto são **(proposta)**.
+São sete etapas, e cada uma usa o que a anterior entregou. Os critérios de pronto são **(proposta)**.
 
 | Etapa | Entrega | Requisitos | Pronto quando |
 | --- | --- | --- | --- |
@@ -224,3 +236,4 @@ São seis etapas, e cada uma usa o que a anterior entregou. Os critérios de pro
 | 4 | Fixos e parcelamentos | FIX, PAR, LAN-06, VIS-09 | Trocar um fixo ou uma parcela por lançamento não duplica o valor, e o saldo a pagar segue RN16 |
 | 5 | Metas, reserva e conferência | MET, CON | Os exemplos de RN09 a RN13 dão os valores deste documento |
 | 6 | Painel, relatórios anuais e ajuda | VIS-03 a VIS-07, VIS-10, REL, AJU | O total anual é igual à soma dos 12 meses, e RN14 e RN15 são respeitadas |
+| 7 | Categorias prontas e visão mensal compacta | CAD-09, VIS-12, VIS-13 | Uma conta nova já consegue lançar, e o essencial do mês aparece sem rolar em 390 × 844 e 1280 × 800 |
