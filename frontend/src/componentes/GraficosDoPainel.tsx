@@ -63,45 +63,54 @@ export function TextoDaVariacao({ variacao, mesAnterior }: { variacao: Variacao;
   )
 }
 
-/** VIS-04 a VIS-07. */
-export function GraficosDoPainel({ dados }: { dados: Graficos }) {
-  const { historico, despesasPorCategoria, indicadores, natureza } = dados
+/** VIS-04. */
+export function Historico({ historico }: Pick<Graficos, 'historico'>) {
+  return (
+    <section className="cartao" aria-labelledby="titulo-historico">
+      <h2 id="titulo-historico">Receitas e despesas em 12 meses</h2>
+      <Barras
+        itens={historico.map((m) => ({
+          chave: m.mes,
+          rotulo: formatarMes(m.mes),
+          series: [
+            { nome: 'Receitas', valor: m.receitas, barra: m.barraReceitas, tom: 'receita' },
+            { nome: 'Despesas', valor: m.despesas, barra: m.barraDespesas, tom: 'despesa' },
+          ],
+        }))}
+      />
+    </section>
+  )
+}
+
+/** VIS-05. */
+export function DespesasPorCategoria({ despesasPorCategoria }: Pick<Graficos, 'despesasPorCategoria'>) {
+  return (
+    <section className="cartao" aria-labelledby="titulo-despesas-categoria">
+      <h2 id="titulo-despesas-categoria">Despesas por categoria</h2>
+      {despesasPorCategoria.length === 0 ? (
+        <p className="vazio">Sem despesas neste mês.</p>
+      ) : (
+        <ul className="barras">
+          {despesasPorCategoria.map((d) => (
+            <li key={d.categoriaId} className="serie">
+              <span>
+                {d.categoria}: {formatarReais(d.total)} ({porCento(d.percentual)})
+              </span>
+              <Barra tamanho={d.barra} tom="despesa" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** VIS-06. */
+export function MetasEReserva({ indicadores }: Pick<Graficos, 'indicadores'>) {
   const { metaDeGastos, reserva, categorias } = indicadores
 
   return (
     <>
-      <section className="cartao" aria-labelledby="titulo-historico">
-        <h2 id="titulo-historico">Receitas e despesas em 12 meses</h2>
-        <Barras
-          itens={historico.map((m) => ({
-            chave: m.mes,
-            rotulo: formatarMes(m.mes),
-            series: [
-              { nome: 'Receitas', valor: m.receitas, barra: m.barraReceitas, tom: 'receita' },
-              { nome: 'Despesas', valor: m.despesas, barra: m.barraDespesas, tom: 'despesa' },
-            ],
-          }))}
-        />
-      </section>
-
-      <section className="cartao" aria-labelledby="titulo-despesas-categoria">
-        <h2 id="titulo-despesas-categoria">Despesas por categoria</h2>
-        {despesasPorCategoria.length === 0 ? (
-          <p className="vazio">Sem despesas neste mês.</p>
-        ) : (
-          <ul className="barras">
-            {despesasPorCategoria.map((d) => (
-              <li key={d.categoriaId} className="serie">
-                <span>
-                  {d.categoria}: {formatarReais(d.total)} ({porCento(d.percentual)})
-                </span>
-                <Barra tamanho={d.barra} tom="despesa" />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
       <section className="cartao" aria-labelledby="titulo-meta-de-gastos">
         <h2 id="titulo-meta-de-gastos">Meta de gastos</h2>
         <p>
@@ -156,20 +165,25 @@ export function GraficosDoPainel({ dados }: { dados: Graficos }) {
           </ul>
         )}
       </section>
-
-      <section className="cartao" aria-labelledby="titulo-natureza">
-        <h2 id="titulo-natureza">Fixos e variáveis: meta e realizado</h2>
-        <Barras
-          itens={natureza.map((n) => ({
-            chave: n.natureza,
-            rotulo: NATUREZAS[n.natureza],
-            series: [
-              { nome: 'Meta', valor: n.meta, barra: n.barraMeta, tom: 'neutro' },
-              { nome: 'Realizado', valor: n.realizado, barra: n.barraRealizado, tom: 'despesa' },
-            ],
-          }))}
-        />
-      </section>
     </>
+  )
+}
+
+/** VIS-07. */
+export function FixosEVariaveis({ natureza }: Pick<Graficos, 'natureza'>) {
+  return (
+    <section className="cartao" aria-labelledby="titulo-natureza">
+      <h2 id="titulo-natureza">Fixos e variáveis: meta e realizado</h2>
+      <Barras
+        itens={natureza.map((n) => ({
+          chave: n.natureza,
+          rotulo: NATUREZAS[n.natureza],
+          series: [
+            { nome: 'Meta', valor: n.meta, barra: n.barraMeta, tom: 'neutro' },
+            { nome: 'Realizado', valor: n.realizado, barra: n.barraRealizado, tom: 'despesa' },
+          ],
+        }))}
+      />
+    </section>
   )
 }

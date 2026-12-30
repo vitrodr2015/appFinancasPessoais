@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { NavLink, Navigate, Outlet, Route, Routes } from 'react-router'
 import { useSessao } from './contextoDaSessao'
 import { Ajuda } from './paginas/Ajuda'
@@ -55,11 +56,13 @@ export function App() {
 
 function SoSemSessao() {
   const { sessao } = useSessao()
-  return sessao ? <Navigate to="/categorias" replace /> : <Outlet />
+  // VIS-12: quem entra ou cria a conta cai na visão do mês
+  return sessao ? <Navigate to="/visao-geral" replace /> : <Outlet />
 }
 
 function AreaLogada() {
   const { sessao, sair } = useSessao()
+  const [menu, setMenu] = useState(false)
   if (!sessao) return <Navigate to="/entrar" replace />
   return (
     // a chave recria todas as telas quando o usuário muda: nada do anterior fica na memória
@@ -67,10 +70,19 @@ function AreaLogada() {
       <header className="topo">
         <span className="marca">Minhas finanças</span>
         <span className="quem">{sessao.usuario.nome}</span>
+        <button
+          type="button"
+          className="secundario botao-do-menu"
+          aria-expanded={menu}
+          aria-controls="menu"
+          onClick={() => setMenu(!menu)}
+        >
+          Menu
+        </button>
         <button type="button" className="secundario" onClick={() => sair()}>
           Sair
         </button>
-        <nav aria-label="Principal">
+        <nav id="menu" aria-label="Principal" className={menu ? 'aberto' : undefined} onClick={() => setMenu(false)}>
           <NavLink to="/visao-geral">Visão geral</NavLink>
           <NavLink to="/lancamentos">Lançamentos</NavLink>
           <NavLink to="/fixos">Fixos</NavLink>
