@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { comoErroDeApi, type Campos } from '../api'
 import { useSessao } from '../contextoDaSessao'
 import { useCarregar, useEnvio } from '../ganchos'
+import { inicial } from '../inicial'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from './Avisos'
 import { AvisoDeExemplos, SeloExemplo } from './Exemplos'
 import { Gaveta } from './Gaveta'
@@ -138,7 +139,7 @@ export function Cadastro<T extends Registro, F>(props: Props<T, F>) {
                   .filter(Boolean)
                   .join(' ')}
               >
-                <div className="titulo-item">
+                <div className="titulo-item" {...inicial(registro.nome, registro.id)}>
                   <strong>{registro.nome}</strong>
                   {!registro.ativa && <span className="selo">Inativa</span>}
                   {registro.exemplo && <SeloExemplo />}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { CartaoDoInicio } from '../componentes/CartaoDoInicio'
 import { Carregando, FalhaAoCarregar } from '../componentes/Avisos'
 import { ComMes } from '../componentes/ComMes'
 import { DividaParcelada, type Divida } from '../componentes/DividaParcelada'
@@ -17,8 +18,10 @@ import {
 import { ItemDeLancamento } from '../componentes/ItemDeLancamento'
 import { ItensAutomaticos } from '../componentes/ItensAutomaticos'
 import { PedeAtencao, type Atencao } from '../componentes/PedeAtencao'
+import { PreviaDasFaturas, PreviaDasMetas, PreviaDosGastos, PreviaDosLancamentos } from '../componentes/Previas'
+import { useSessao } from '../contextoDaSessao'
 import { formatarData, formatarReais } from '../formatos'
-import { useCarregar } from '../ganchos'
+import { useCarregar, useCelular } from '../ganchos'
 import type { ItemAutomatico, Lancamento } from '../lancamento'
 
 type Painel = Graficos & {
@@ -39,16 +42,26 @@ type Painel = Graficos & {
 }
 
 export function VisaoGeral() {
+  const { sessao } = useSessao()
+  const celular = useCelular()
+  // só o primeiro nome, para a saudação não tomar a faixa
+  const [primeiroNome] = sessao!.usuario.nome.trim().split(/\s+/)
   return (
-    <>
-      <div className="cabecalho">
-        <h1>Visão geral</h1>
-        <Link className="botao" to="/lancamentos?novo=1">
-          Novo lançamento
-        </Link>
-      </div>
-      <ComMes>{(mes) => <Resumo mes={mes} />}</ComMes>
-    </>
+    <div className="inicio">
+      <ComMes
+        titulo={<h1>Olá, {primeiroNome}</h1>}
+        // no celular, o "+" da barra inferior faz este papel
+        acao={
+          !celular && (
+            <Link className="botao novo-lancamento" to="/lancamentos?novo=1">
+              Novo lançamento
+            </Link>
+          )
+        }
+      >
+        {(mes) => <Resumo mes={mes} />}
+      </ComMes>
+    </div>
   )
 }
 
@@ -62,43 +75,60 @@ function Resumo({ mes }: { mes: string }) {
 
   return (
     <>
-      <AvisoDeUso primeiroUso={painel.primeiroUso} temExemplos={painel.temExemplos} aoMudar={carga.recarregar} />
-
       <div className="indicadores">
-        <Indicador titulo="Receitas" valor={painel.receitas}>
-          {variacao(painel.variacao.receitas)}
-        </Indicador>
-        <Indicador titulo="Despesas" valor={painel.despesas}>
-          {variacao(painel.variacao.despesas)}
-        </Indicador>
-        <Indicador titulo="Saldo após a reserva" valor={painel.saldo} />
-        <Indicador titulo="Reserva do mês" valor={painel.reservaDoMes} />
+        <Indicador titulo="Saldo após a reserva" tipo="saldo" valor={painel.saldo} />
+        <div className="demais">
+          <Indicador titulo="Receitas" tipo="receita" valor={painel.receitas}>
+            {variacao(painel.variacao.receitas)}
+          </Indicador>
+          <Indicador titulo="Despesas" tipo="despesa" valor={painel.despesas}>
+            {variacao(painel.variacao.despesas)}
+          </Indicador>
+          <Indicador titulo="Reserva do mês" tipo="reserva" valor={painel.reservaDoMes} />
+        </div>
       </div>
 
+      <AvisoDeUso primeiroUso={painel.primeiroUso} temExemplos={painel.temExemplos} aoMudar={carga.recarregar} />
+
       <PedeAtencao atencao={painel.atencao} />
+
+      <div className="destaques">
+        <CartaoDoInicio titulo="Faturas" detalhe="Faturas do mês" previa={<PreviaDasFaturas faturas={painel.faturas} />}>
+          <Faturas faturas={painel.faturas} />
+        </CartaoDoInicio>
+        <CartaoDoInicio
+          titulo="Metas"
+          detalhe="Metas e reserva"
+          previa={<PreviaDasMetas categorias={painel.indicadores.categorias} />}
+        >
+          <MetasEReserva indicadores={painel.indicadores} />
+        </CartaoDoInicio>
+        <CartaoDoInicio
+          titulo="Gastos por categoria"
+          detalhe="Despesas por categoria"
+          previa={<PreviaDosGastos despesasPorCategoria={painel.despesasPorCategoria} total={painel.despesas} />}
+        >
+          <DespesasPorCategoria despesasPorCategoria={painel.despesasPorCategoria} />
+        </CartaoDoInicio>
+        <CartaoDoInicio
+          titulo="Últimos lançamentos"
+          detalhe="Resumo e recentes"
+          previa={<PreviaDosLancamentos recentes={painel.recentes} />}
+        >
+          <ResumoERecentes painel={painel} />
+        </CartaoDoInicio>
+      </div>
 
       <section aria-labelledby="titulo-detalhar">
         <h2 id="titulo-detalhar" className="so-leitor">
           Detalhar o mês
         </h2>
         <div className="gavetas">
-          <Gaveta rotulo="Resumo e recentes">
-            <ResumoERecentes painel={painel} />
-          </Gaveta>
           <Gaveta rotulo="12 meses">
             <Historico historico={painel.historico} />
           </Gaveta>
-          <Gaveta rotulo="Despesas por categoria">
-            <DespesasPorCategoria despesasPorCategoria={painel.despesasPorCategoria} />
-          </Gaveta>
-          <Gaveta rotulo="Metas e reserva">
-            <MetasEReserva indicadores={painel.indicadores} />
-          </Gaveta>
           <Gaveta rotulo="Fixos e variáveis">
             <FixosEVariaveis natureza={painel.natureza} />
-          </Gaveta>
-          <Gaveta rotulo="Faturas do mês">
-            <Faturas faturas={painel.faturas} />
           </Gaveta>
           <Gaveta rotulo="Fixos e parcelas">
             <ItensAutomaticos itens={painel.automaticos} />
@@ -175,13 +205,21 @@ function Faturas({ faturas }: { faturas: Painel['faturas'] }) {
   )
 }
 
-function Indicador({ titulo, valor, children }: { titulo: string; valor: string; children?: ReactNode }) {
+type PropsDoIndicador = {
+  titulo: string
+  tipo: 'saldo' | 'receita' | 'despesa' | 'reserva'
+  valor: string
+  children?: ReactNode
+}
+
+function Indicador({ titulo, tipo, valor, children }: PropsDoIndicador) {
   const negativo = valor.startsWith('-')
   const texto = formatarReais(valor)
   // valor muito comprido diminui a letra em vez de quebrar os dígitos
-  const classes = ['numero', negativo && 'negativo', texto.length > 18 && 'longo'].filter(Boolean).join(' ')
+  const tamanho = texto.length > 18 ? 'enorme' : texto.length > 12 && 'longo'
+  const classes = ['numero', negativo && 'negativo', tamanho].filter(Boolean).join(' ')
   return (
-    <section className="cartao" aria-label={titulo}>
+    <section className={`cartao ${tipo}`} aria-label={titulo}>
       <h2>{titulo}</h2>
       <p className={classes}>{texto}</p>
       {negativo && <small className="negativo">Valor negativo</small>}

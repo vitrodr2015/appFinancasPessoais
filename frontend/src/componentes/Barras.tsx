@@ -1,7 +1,7 @@
 import { formatarReais } from '../formatos'
 
 /** {@code barra} vem pronta do servidor, de 0 a 100: a tela só desenha. */
-export type Serie = { nome: string; valor: string; barra: string; tom: 'receita' | 'despesa' | 'neutro' }
+export type Serie = { nome: string; valor: string; barra: string; tom: 'receita' | 'despesa' | 'neutro' | 'atencao' }
 
 /** Gráfico de barras deitadas. Cada barra tem o valor escrito ao lado, que é o texto equivalente dela. */
 export function Barras({ itens }: { itens: { chave: string; rotulo: string; series: Serie[] }[] }) {

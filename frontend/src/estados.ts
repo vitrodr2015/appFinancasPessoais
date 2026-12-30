@@ -16,3 +16,7 @@ export const SELOS: Record<Estado, string> = {
 }
 
 export const NATUREZAS = { FIXA: 'Gastos fixos', VARIAVEL: 'Gastos variáveis' }
+
+/** A barra de uma meta muda de cor junto com o selo do estado. */
+export const tomDoEstado = (estado: Estado) =>
+  estado === 'ESTOUROU' ? 'despesa' : estado === 'ATENCAO' ? 'atencao' : 'neutro'

@@ -3,13 +3,16 @@ import { Link } from 'react-router'
 import { comoErroDeApi, inteiroOuTexto } from '../api'
 import { dicaDoValor } from '../cadastros'
 import { Carregando, Erro, FalhaAoCarregar, Sucesso } from '../componentes/Avisos'
+import { Barra } from '../componentes/Barras'
 import { Campo, Selecao } from '../componentes/Campo'
 import { ComMes } from '../componentes/ComMes'
 import { Gaveta } from '../componentes/Gaveta'
 import { Valores } from '../componentes/Valores'
 import { useSessao } from '../contextoDaSessao'
+import { tomDoEstado, type Estado } from '../estados'
 import { formatarMes, formatarReais, valorParaCampo, valorParaEnvio } from '../formatos'
 import { useCarregar, useEnvio } from '../ganchos'
+import { inicial } from '../inicial'
 
 type Plano = {
   rendaInformada: string
@@ -39,6 +42,9 @@ type MetasDoMes = {
   parcelas: string
   categorias: MetaDaCategoria[]
 }
+
+/** VIS-17: o gasto de cada meta e o tamanho da barra, os mesmos da conferência. */
+type Gasto = { categoriaId: number; realizado: string; estado: Estado; barra: string }
 
 type Totais = { mes: string | null; renda: string; aporte: string; metas: string; parcelas: string }
 
@@ -178,12 +184,25 @@ function FormularioDoPlano({ inicial, aoSalvar }: { inicial: Plano; aoSalvar: ()
 
 function DoMes({ mes, anos }: { mes: string; anos: string[] }) {
   const carga = useCarregar<MetasDoMes>(`/metas?mes=${mes}`)
+  const gastos = useCarregar<{ categorias: Gasto[] }>(`/conferencia?mes=${mes}`)
   const [sucesso, setSucesso] = useState('')
   const [alteracoes, setAlteracoes] = useState(0)
 
   function conteudo() {
-    if (carga.erro) return <FalhaAoCarregar mensagem={carga.erro} aoTentar={carga.recarregar} />
-    if (!carga.dados) return <Carregando />
+    const falha = carga.erro || gastos.erro
+    if (falha) {
+      return (
+        <FalhaAoCarregar
+          mensagem={falha}
+          aoTentar={() => {
+            carga.recarregar()
+            gastos.recarregar()
+          }}
+        />
+      )
+    }
+    if (!carga.dados || !gastos.dados) return <Carregando />
+    const porCategoria = new Map(gastos.dados.categorias.map((g) => [g.categoriaId, g]))
     const metas = carga.dados
     return (
       <>
@@ -219,6 +238,7 @@ function DoMes({ mes, anos }: { mes: string; anos: string[] }) {
                 <Categoria
                   key={`${c.categoriaId} ${c.meta} ${c.editada}`}
                   categoria={c}
+                  gasto={porCategoria.get(c.categoriaId)}
                   mes={mes}
                   aoComecar={() => setSucesso('')}
                   aoMudar={(mensagem, novas) => {
@@ -226,6 +246,7 @@ function DoMes({ mes, anos }: { mes: string; anos: string[] }) {
                     setAlteracoes((n) => n + 1)
                     if (novas) carga.definir(novas)
                     else carga.recarregar()
+                    gastos.recarregar()
                   }}
                 />
               ))}
@@ -245,13 +266,14 @@ function DoMes({ mes, anos }: { mes: string; anos: string[] }) {
 
 type PropsDaCategoria = {
   categoria: MetaDaCategoria
+  gasto?: Gasto
   mes: string
   aoComecar: () => void
   /** Sem as metas novas, a tela busca de novo. */
   aoMudar: (mensagem: string, novas?: MetasDoMes) => void
 }
 
-function Categoria({ categoria: c, mes, aoComecar, aoMudar }: PropsDaCategoria) {
+function Categoria({ categoria: c, gasto, mes, aoComecar, aoMudar }: PropsDaCategoria) {
   const { api } = useSessao()
   const envio = useEnvio()
   const [valor, setValor] = useState(() => valorParaCampo(c.meta))
@@ -288,7 +310,7 @@ function Categoria({ categoria: c, mes, aoComecar, aoMudar }: PropsDaCategoria) 
 
   return (
     <li className={c.ativa ? 'cartao' : 'cartao inativa'}>
-      <div className="titulo-item">
+      <div className="titulo-item" {...inicial(c.categoria, c.categoriaId)}>
         <strong>{c.categoria}</strong>
         {!c.ativa && <span className="selo">Inativa</span>}
         {c.editada && <span className="selo">Editada</span>}
@@ -297,6 +319,12 @@ function Categoria({ categoria: c, mes, aoComecar, aoMudar }: PropsDaCategoria) 
         </small>
       </div>
       <span className="valor">{formatarReais(c.meta)}</span>
+      {gasto && (
+        <div className="gasto-da-meta">
+          <small className="dica">Gasto no mês: {formatarReais(gasto.realizado)}</small>
+          <Barra tamanho={gasto.barra} tom={tomDoEstado(gasto.estado)} />
+        </div>
+      )}
       {editavel && (
         <Gaveta rotulo="Editar meta" nome={`Editar meta de ${c.categoria}`}>
           <form className="linha-de-meta" onSubmit={salvar} noValidate>

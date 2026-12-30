@@ -9,6 +9,7 @@ import { AvisoDeExemplos, SeloExemplo } from '../componentes/Exemplos'
 import { Gaveta } from '../componentes/Gaveta'
 import { useSessao } from '../contextoDaSessao'
 import { formatarData, formatarReais, valorParaCampo, valorParaEnvio } from '../formatos'
+import { inicial } from '../inicial'
 import { useCarregar, useEnvio } from '../ganchos'
 import type { Categoria, Forma } from '../lancamento'
 
@@ -178,7 +179,7 @@ export function Parcelamentos() {
 function Contrato({ contrato: p }: { contrato: Parcelamento }) {
   return (
     <>
-      <div className="titulo-item">
+      <div className="titulo-item" {...inicial(p.nome, p.id)}>
         <strong>{p.nome}</strong>
         {p.exemplo && <SeloExemplo />}
         {p.exemplo && <small>Não entra em nenhuma conta.</small>}

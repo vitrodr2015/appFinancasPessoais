@@ -1,5 +1,6 @@
 import { formatarData, formatarReais } from '../formatos'
-import { TIPOS, type ItemAutomatico } from '../lancamento'
+import { inicial } from '../inicial'
+import { classeDoTipo, TIPOS, type ItemAutomatico } from '../lancamento'
 import { SeloExemplo } from './Exemplos'
 
 /** LAN-06: os fixos e as parcelas incluídos no mês. */
@@ -15,7 +16,10 @@ export function ItensAutomaticos({ itens }: { itens: ItemAutomatico[] }) {
         <ul className="lista lado">
           {itens.map((item) => (
             <li key={`${item.origem}-${item.origemId}-${item.data}`} className="cartao">
-              <div className="titulo-item">
+              <div
+                className="titulo-item"
+                {...inicial(item.descricao, item.tipo === 'RECEITA' ? 'receita' : item.origemId)}
+              >
                 <strong>{item.descricao}</strong>
                 <span className="selo">{item.origem === 'FIXO' ? 'Fixo' : 'Parcela'}</span>
                 {item.exemplo && <SeloExemplo />}
@@ -26,7 +30,7 @@ export function ItensAutomaticos({ itens }: { itens: ItemAutomatico[] }) {
                 <small>{quando(item)}</small>
                 {item.exemplo && <small>Não entra em nenhuma conta.</small>}
               </div>
-              <span className="valor">{formatarReais(item.valor)}</span>
+              <span className={`valor ${classeDoTipo(item.tipo)}`}>{formatarReais(item.valor)}</span>
             </li>
           ))}
         </ul>

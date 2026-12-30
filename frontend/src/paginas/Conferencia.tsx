@@ -1,11 +1,13 @@
 import { Link } from 'react-router'
 import { Carregando, FalhaAoCarregar } from '../componentes/Avisos'
+import { Barra } from '../componentes/Barras'
 import { ComMes } from '../componentes/ComMes'
 import { Gaveta } from '../componentes/Gaveta'
 import { Valores } from '../componentes/Valores'
-import { ESTADOS, NATUREZAS, SELOS, type Estado } from '../estados'
+import { ESTADOS, NATUREZAS, SELOS, tomDoEstado, type Estado } from '../estados'
 import { formatarDecimal, formatarMes, formatarReais } from '../formatos'
 import { useCarregar } from '../ganchos'
+import { inicial } from '../inicial'
 
 type Categoria = {
   categoriaId: number
@@ -18,6 +20,7 @@ type Categoria = {
   estado: Estado
   parcelas: string
   livre: string
+  barra: string
 }
 
 type Dados = {
@@ -130,7 +133,7 @@ function DoMes({ mes }: { mes: string }) {
           <ul className="lista colunas">
             {categorias.map((c) => (
               <li key={c.categoriaId} className={c.ativa ? 'cartao' : 'cartao inativa'}>
-                <div className="titulo-item">
+                <div className="titulo-item" {...inicial(c.categoria, c.categoriaId)}>
                   <strong>{c.categoria}</strong>
                   <span className={SELOS[c.estado]}>{ESTADOS[c.estado]}</span>
                   {!c.ativa && <span className="selo">Inativa</span>}
@@ -138,6 +141,7 @@ function DoMes({ mes }: { mes: string }) {
                 <span>
                   {formatarReais(c.realizado)} de {formatarReais(c.meta)}
                 </span>
+                <Barra tamanho={c.barra} tom={tomDoEstado(c.estado)} />
                 <Gaveta rotulo="Detalhar" nome={`Detalhar ${c.categoria}`}>
                   <Valores
                     itens={[

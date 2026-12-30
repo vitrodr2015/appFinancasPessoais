@@ -19,7 +19,7 @@ export function PedeAtencao({ atencao }: { atencao: Atencao }) {
   const nada = faturas.length === 0 && categorias.length === 0 && atrasadas.length === 0
 
   return (
-    <section className="cartao atencoes" aria-labelledby="titulo-atencao">
+    <section className={nada ? 'cartao atencoes' : 'cartao atencoes ha-atencao'} aria-labelledby="titulo-atencao">
       <h2 id="titulo-atencao">Pede atenção</h2>
       {nada ? (
         <p className="vazio">Nada por enquanto: sem faturas, metas estouradas ou parcelas atrasadas.</p>

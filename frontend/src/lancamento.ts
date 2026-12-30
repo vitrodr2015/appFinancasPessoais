@@ -54,3 +54,6 @@ export type ItemAutomatico = {
   atrasada: boolean
   exemplo?: boolean
 }
+
+/** VIS-14: verde e "+" só em receita, vermelho e "−" só em despesa; o sinal é desenhado pelo estilo. */
+export const classeDoTipo = (tipo: Tipo) => (tipo === 'RECEITA' ? 'receita' : tipo === 'DESPESA' ? 'despesa' : '')

@@ -11,7 +11,8 @@ import { Gaveta } from '../componentes/Gaveta'
 import { useSessao } from '../contextoDaSessao'
 import { formatarData, formatarMes, formatarReais, valorParaCampo, valorParaEnvio } from '../formatos'
 import { useCarregar, useEnvio } from '../ganchos'
-import { TIPOS, type Categoria, type Forma, type Tipo } from '../lancamento'
+import { classeDoTipo, TIPOS, type Categoria, type Forma, type Tipo } from '../lancamento'
+import { inicial } from '../inicial'
 
 type Situacao = 'CONTA' | 'TROCADO' | 'FATURA_SEGUINTE' | 'FORA_DO_PERIODO'
 
@@ -145,7 +146,7 @@ function DoMes({ mes }: { mes: string }) {
           <ul className="lista lado">
             {lista.dados.fixos.map((f) => (
               <li key={f.id} className="cartao">
-                <div className="titulo-item">
+                <div className="titulo-item" {...inicial(f.nome, f.tipo === 'RECEITA' ? 'receita' : f.id)}>
                   <strong>{f.nome}</strong>
                   {f.exemplo && <SeloExemplo />}
                   <small>
@@ -154,7 +155,7 @@ function DoMes({ mes }: { mes: string }) {
                   </small>
                   <small className="situacao">{f.exemplo ? 'Não entra em nenhuma conta.' : situacao(f, mes)}</small>
                 </div>
-                <span className="valor">{formatarReais(f.valor)}</span>
+                <span className={`valor ${classeDoTipo(f.tipo)}`}>{formatarReais(f.valor)}</span>
                 {!f.exemplo && (
                   <AcoesDoItem
                     nome={f.nome}

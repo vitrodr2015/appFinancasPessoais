@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ESTADOS, NATUREZAS, SELOS, type Estado } from '../estados'
+import { ESTADOS, NATUREZAS, SELOS, tomDoEstado, type Estado } from '../estados'
 import { formatarDecimal, formatarMes, formatarReais } from '../formatos'
 import { Barra, Barras } from './Barras'
 import { Valores } from './Valores'
@@ -15,6 +15,9 @@ export type Graficos = {
     total: string
     percentual: string
     barra: string
+    /** VIS-17: trecho desta categoria na rosca, de 0 a 100. */
+    inicio: string
+    fatia: string
   }[]
   indicadores: {
     metaDeGastos: { meta: string; realizado: string; percentual: string | null; estado: Estado; barra: string }
@@ -123,7 +126,7 @@ export function MetasEReserva({ indicadores }: Pick<Graficos, 'indicadores'>) {
             ['Percentual usado', porCento(metaDeGastos.percentual)],
           ]}
         />
-        <Barra tamanho={metaDeGastos.barra} tom="neutro" />
+        <Barra tamanho={metaDeGastos.barra} tom={tomDoEstado(metaDeGastos.estado)} />
       </section>
 
       <section className="cartao" aria-labelledby="titulo-indicador-reserva">
@@ -140,7 +143,7 @@ export function MetasEReserva({ indicadores }: Pick<Graficos, 'indicadores'>) {
             ['Cobertura em meses', reserva.cobertura === null ? '—' : formatarDecimal(reserva.cobertura)],
           ]}
         />
-        <Barra tamanho={reserva.barra} tom="receita" />
+        <Barra tamanho={reserva.barra} tom="neutro" />
       </section>
 
       <section className="cartao" aria-labelledby="titulo-metas-categoria">
@@ -159,7 +162,7 @@ export function MetasEReserva({ indicadores }: Pick<Graficos, 'indicadores'>) {
                 <span>
                   {formatarReais(c.realizado)} de {formatarReais(c.meta)} ({porCento(c.percentual)})
                 </span>
-                <Barra tamanho={c.barra} tom="neutro" />
+                <Barra tamanho={c.barra} tom={tomDoEstado(c.estado)} />
               </li>
             ))}
           </ul>
