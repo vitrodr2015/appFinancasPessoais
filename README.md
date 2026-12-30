@@ -197,7 +197,7 @@ Base `/api/v1`. Fora as quatro rotas marcadas como abertas, todas pedem `Authori
 | `GET /lancamentos?mes=AAAA-MM` | | `{mes, lancamentos, automaticos, porCategoria, porFormaPagamento}` do que **conta** no mês; os totais incluem os automáticos |
 | `POST /lancamentos` | `{data, descricao, categoriaId, formaPagamentoId, valor, observacao?}` | 201 lançamento |
 | `GET`, `PUT`, `DELETE /lancamentos/{id}` | idem no `PUT` | `{id, data, descricao, categoriaId, categoria, formaPagamentoId, formaPagamento, tipo, valor, observacao, faturaVenceEm, contaEm}` |
-| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, automaticos, faturas, divida, variacao, historico, despesasPorCategoria, indicadores, natureza, primeiroUso, temExemplos, atencao}` (`quantidade` e `recentes`, 5 mais novos, só de lançamentos; `atencao`: `{faturas, categorias, atrasadas}`, já filtradas e em ordem; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
+| `GET /painel?mes=AAAA-MM` | | `{mes, receitas, despesas, guardado, retirado, reservaDoMes, saldo, quantidade, recentes, automaticos, faturas, divida, variacao, historico, despesasPorCategoria, demaisDespesas, indicadores, natureza, primeiroUso, temExemplos, atencao}` (`quantidade` e `recentes`, 5 mais novos, só de lançamentos; `atencao`: `{faturas, categorias, atrasadas}`, já filtradas e em ordem; `faturas`: `{formaPagamentoId, cartao, venceEm, total}`) |
 | `GET /relatorios?ano=AAAA` | | `{ano, meses, total, categorias, natureza}`; sem `ano`, o atual |
 | `POST`, `DELETE /exemplos` | | 204; cria os exemplos (sem duplicar) e remove todos |
 | `GET`, `PUT /plano-reserva` | `{rendaInformada, tipoAporte, modo, aporte, jaGuardado, mesesDesejados}` | idem; zerado (e 6 meses) antes do primeiro `PUT` |
@@ -228,7 +228,8 @@ Os dias do cartão são inteiros, obrigatórios com `cartao: true` e ignorados c
 
 Nos gráficos, os campos `barra...` são o comprimento de cada barra, de 0 a 100, já calculado pelo servidor. Na rosca,
 `despesasPorCategoria[].inicio` e `fatia` dizem onde começa e quanto ocupa cada categoria, também de 0 a 100; na
-conferência, `categorias[].barra` é o realizado contra a meta.
+conferência, `categorias[].barra` é o realizado contra a meta. `demaisDespesas` (`{quantidade, total, percentual}`
+ou `null`) soma o que passa das 3 maiores, e `indicadores.emDestaque` traz as metas da mais urgente para a menos.
 Categorias, formas, lançamentos, fixos, parcelamentos e automáticos trazem `exemplo: true` quando são de
 demonstração; alterar um deles dá 409, e usá-lo em um registro, 400.
 

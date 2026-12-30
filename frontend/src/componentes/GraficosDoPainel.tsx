@@ -6,6 +6,16 @@ import { Valores } from './Valores'
 
 export type Variacao = { valor: string; percentual: string | null }
 
+type MetaNoIndicador = {
+  categoriaId: number
+  categoria: string
+  meta: string
+  realizado: string
+  percentual: string | null
+  estado: Estado
+  barra: string
+}
+
 export type Graficos = {
   variacao: { mesAnterior: string; receitas: Variacao; despesas: Variacao }
   historico: { mes: string; receitas: string; despesas: string; barraReceitas: string; barraDespesas: string }[]
@@ -19,6 +29,8 @@ export type Graficos = {
     inicio: string
     fatia: string
   }[]
+  /** VIS-17: o que passa das maiores, já somado; nulo quando todas cabem na amostra. */
+  demaisDespesas: { quantidade: number; total: string; percentual: string } | null
   indicadores: {
     metaDeGastos: { meta: string; realizado: string; percentual: string | null; estado: Estado; barra: string }
     reserva: {
@@ -29,15 +41,9 @@ export type Graficos = {
       percentual: string | null
       barra: string
     }
-    categorias: {
-      categoriaId: number
-      categoria: string
-      meta: string
-      realizado: string
-      percentual: string | null
-      estado: Estado
-      barra: string
-    }[]
+    categorias: MetaNoIndicador[]
+    /** As que têm meta ou gasto, da mais urgente para a menos. */
+    emDestaque: MetaNoIndicador[]
   }
   natureza: {
     natureza: keyof typeof NATUREZAS

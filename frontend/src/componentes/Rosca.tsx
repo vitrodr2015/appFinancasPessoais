@@ -1,4 +1,5 @@
-import { tomDaFatia } from '../inicial'
+
+import { MAIORES } from '../inicial'
 
 type Fatia = { categoriaId: number; inicio: string; fatia: string }
 
@@ -15,7 +16,7 @@ export function Rosca({ fatias, total }: { fatias: Fatia[]; total: string }) {
           {fatias.map((f, i) => (
             <circle
               key={f.categoriaId}
-              className={`fatia tom-${tomDaFatia(i, fatias.length)}`}
+              className={`fatia ${i < MAIORES ? `tom-${i}` : 'tom-demais'}`}
               cx="21"
               cy="21"
               r={RAIO}

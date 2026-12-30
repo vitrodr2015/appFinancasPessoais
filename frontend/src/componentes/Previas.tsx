@@ -1,6 +1,6 @@
 import { ESTADOS, SELOS, tomDoEstado } from '../estados'
 import { formatarData, formatarDecimal, formatarReais } from '../formatos'
-import { inicial, tomDaFatia } from '../inicial'
+import { inicial, MAIORES } from '../inicial'
 import { classeDoTipo, type Lancamento } from '../lancamento'
 import { Barra } from './Barras'
 import { SeloExemplo } from './Exemplos'
@@ -30,11 +30,11 @@ export function PreviaDasFaturas({
   )
 }
 
-/** Cabem poucas na amostra: as que têm meta ou gasto, na ordem do servidor. */
+/** Cabem poucas na amostra: as primeiras da ordem de urgência do servidor. */
 const METAS_NA_AMOSTRA = 4
 
-export function PreviaDasMetas({ categorias }: { categorias: Graficos['indicadores']['categorias'] }) {
-  const comMeta = categorias.filter((c) => c.estado !== 'SEM_META').slice(0, METAS_NA_AMOSTRA)
+export function PreviaDasMetas({ emDestaque }: { emDestaque: Graficos['indicadores']['emDestaque'] }) {
+  const comMeta = emDestaque.slice(0, METAS_NA_AMOSTRA)
   if (comMeta.length === 0) return <p className="vazio">Sem metas neste mês.</p>
   return (
     <ul className="metas">
@@ -54,9 +54,11 @@ export function PreviaDasMetas({ categorias }: { categorias: Graficos['indicador
 
 export function PreviaDosGastos({
   despesasPorCategoria,
+  demaisDespesas,
   total,
 }: {
   despesasPorCategoria: Graficos['despesasPorCategoria']
+  demaisDespesas: Graficos['demaisDespesas']
   total: string
 }) {
   if (despesasPorCategoria.length === 0) return <p className="vazio">Sem despesas neste mês.</p>
@@ -64,8 +66,8 @@ export function PreviaDosGastos({
     <>
       <Rosca fatias={despesasPorCategoria} total={formatarReais(total)} />
       <ul className="linhas">
-        {despesasPorCategoria.map((d, i) => (
-          <li key={d.categoriaId} {...inicial(d.categoria, tomDaFatia(i, despesasPorCategoria.length))}>
+        {despesasPorCategoria.slice(0, MAIORES).map((d, i) => (
+          <li key={d.categoriaId} {...inicial(d.categoria, i)}>
             <span className="nome">
               <strong>{d.categoria}</strong>
               <small>{formatarDecimal(d.percentual)}% dos gastos</small>
@@ -73,6 +75,15 @@ export function PreviaDosGastos({
             <strong className="valor">{formatarReais(d.total)}</strong>
           </li>
         ))}
+        {demaisDespesas && (
+          <li {...inicial('+', 'demais')}>
+            <span className="nome">
+              <strong>Demais categorias ({demaisDespesas.quantidade})</strong>
+              <small>{formatarDecimal(demaisDespesas.percentual)}% dos gastos</small>
+            </span>
+            <strong className="valor">{formatarReais(demaisDespesas.total)}</strong>
+          </li>
+        )}
       </ul>
     </>
   )

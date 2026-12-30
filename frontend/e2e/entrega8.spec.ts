@@ -195,11 +195,20 @@ test('mês pelas setas e pela lista, rosca e círculos com os valores do servido
     await expect(fatias.nth(i)).toHaveAttribute('stroke-dasharray', `${despesa.fatia} 100`)
     await expect(fatias.nth(i)).toHaveAttribute('stroke-dashoffset', `-${despesa.inicio}`)
   }
-  // o texto equivalente, na mesma ordem
-  await expect(gastos.getByRole('listitem')).toHaveCount(5)
-  await expect(gastos.getByRole('listitem').first()).toContainText(/Moradia33,3% dos gastosR\$\s500,00/)
-  await expect(gastos.getByRole('listitem').first()).toHaveAttribute('data-inicial', 'M')
-  // a primeira e a última fatia se encostam: cores diferentes
-  expect(await fatias.first().getAttribute('class')).not.toBe(await fatias.last().getAttribute('class'))
+  // o texto equivalente: as 3 maiores, uma a uma, e as demais somadas pelo servidor
+  const linhas = gastos.getByRole('listitem')
+  await expect(linhas).toHaveCount(4)
+  await expect(linhas.first()).toContainText(/Moradia33,3% dos gastosR\$\s500,00/)
+  await expect(linhas.first()).toHaveAttribute('data-inicial', 'M')
+  await expect(linhas.last()).toContainText(/Demais categorias \(2\)20,0% dos gastosR\$\s300,00/)
+  // na rosca, o que não tem linha própria usa um tom neutro só, diferente das 3 cores
+  const classes = await fatias.evaluateAll((todas) => todas.map((f) => f.getAttribute('class')!.split(' ')[1]))
+  expect(classes).toEqual(['tom-0', 'tom-1', 'tom-2', 'tom-demais', 'tom-demais'])
+
+  // a amostra das metas vem na ordem de urgência do servidor, e não na do nome
+  const destaque = painel.indicadores.emDestaque as { categoria: string }[]
+  const metas = regiao(page, 'Metas').getByRole('listitem')
+  await expect(metas).toHaveCount(Math.min(4, destaque.length))
+  for (const [i, c] of destaque.slice(0, 4).entries()) await expect(metas.nth(i)).toContainText(c.categoria)
   await semRolagemHorizontal(page)
 })

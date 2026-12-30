@@ -163,4 +163,69 @@ class GraficosDoPainelTest extends TesteDeMetas {
         assertThat(texto(duas.get(1), "inicio")).isEqualTo("100.0");
         assertThat(texto(duas.get(1), "fatia")).isEqualTo("0.0");
     }
+
+    /** Um mês com 7 categorias com gasto e 3 sem, todas com meta de 450. */
+    private Pessoa mesComSeteGastos() {
+        var ana = novaPessoa();
+        long pix = forma(ana, "Pix");
+        String[][] gastos = {{"Água", null}, {"Alimentação", "440"}, {"Educação", null}, {"Internet e telefone", "110"},
+                {"Lazer", "700"}, {"Luz", null}, {"Moradia", "1190"}, {"Outros", "50"}, {"Saúde", "80"},
+                {"Transporte", "90"}};
+        for (String[] gasto : gastos) {
+            long categoria = categoria(ana, gasto[0], "DESPESA");
+            put(METAS, ana, meta(categoria, "2027-03", "450"));
+            if (gasto[1] != null) {
+                lancar(ana, "2027-03-05", categoria, pix, gasto[1]);
+            }
+        }
+        return ana;
+    }
+
+    /** VIS-06 e VIS-17: a amostra das metas começa pelas estouradas, depois atenção, depois o maior uso. */
+    @Test
+    void metasEmDestaqueVemDaMaisUrgenteParaAMenos() {
+        var indicadores = ok(PAINEL + "?mes=2027-03", mesComSeteGastos()).path("indicadores");
+
+        assertThat(indicadores.path("emDestaque").valueStream().map(c -> texto(c, "categoria")))
+                .containsExactly("Moradia", "Lazer", "Alimentação", "Internet e telefone", "Transporte", "Saúde",
+                        "Outros", "Água", "Educação", "Luz");
+        // o detalhe continua em ordem de nome
+        assertThat(indicadores.path("categorias").valueStream().map(c -> texto(c, "categoria")))
+                .startsWith("Água", "Alimentação", "Educação");
+    }
+
+    @Test
+    void metasEmDestaqueDeixamDeForaAsSemMetaESemGasto() {
+        var ana = novaPessoa();
+        despesa(ana, "Parada", 0, "VARIAVEL");
+        long zerada = despesa(ana, "Zerada com gasto", 0, "VARIAVEL");
+        lancar(ana, "2027-03-05", zerada, forma(ana, "Pix"), "1");
+
+        var destaque = ok(PAINEL + "?mes=2027-03", ana).path("indicadores").path("emDestaque");
+
+        assertThat(destaque.valueStream().map(c -> texto(c, "categoria"))).containsExactly("Zerada com gasto");
+    }
+
+    /** VIS-17: o que passa das 3 maiores vai somado numa linha só. */
+    @Test
+    void demaisDespesasSomamOQuePassaDasTresMaiores() {
+        var painel = ok(PAINEL + "?mes=2027-03", mesComSeteGastos());
+
+        var demais = painel.path("demaisDespesas");
+        assertThat(demais.path("quantidade").asInt()).isEqualTo(4);
+        assertThat(texto(demais, "total")).isEqualTo("330.00");
+        assertThat(texto(demais, "percentual")).isEqualTo("12.4");
+    }
+
+    @Test
+    void comAteTresCategoriasNaoHaDemaisDespesas() {
+        var ana = novaPessoa();
+        long pix = forma(ana, "Pix");
+        for (String nome : new String[] {"A", "B", "C"}) {
+            lancar(ana, "2027-03-05", categoria(ana, nome, "DESPESA"), pix, "10");
+        }
+
+        assertThat(ok(PAINEL + "?mes=2027-03", ana).path("demaisDespesas").isNull()).isTrue();
+        assertThat(ok(PAINEL + "?mes=2027-03", novaPessoa()).path("demaisDespesas").isNull()).isTrue();
+    }
 }

@@ -13,6 +13,22 @@ import java.util.List;
  */
 record Atencao(List<Fatura> faturas, List<Conferencia.Categoria> categorias, List<ParcelaAtrasada> atrasadas) {
 
+    /** Estouradas, atenção, dentro; em cada grupo, da maior proporção usada para a menor. */
+    static final Comparator<Conferencia.Categoria> DA_MAIS_URGENTE = Comparator
+            .comparingInt((Conferencia.Categoria c) -> urgencia(c.estado()))
+            // sem percentual é meta zero com gasto, que vem na frente
+            .thenComparing(Conferencia.Categoria::percentual,
+                    Comparator.nullsFirst(Comparator.<BigDecimal>reverseOrder()));
+
+    private static int urgencia(EstadoDaCategoria estado) {
+        return switch (estado) {
+            case ESTOUROU -> 0;
+            case ATENCAO -> 1;
+            case DENTRO -> 2;
+            case SEM_META -> 3;
+        };
+    }
+
     static Atencao de(List<Fatura> faturas, Conferencia conferencia, List<ParcelaAtrasada> atrasadas) {
         return new Atencao(
                 faturas.stream()
@@ -22,11 +38,7 @@ record Atencao(List<Fatura> faturas, List<Conferencia.Categoria> categorias, Lis
                 conferencia.categorias().stream()
                         .filter(c -> c.estado() == EstadoDaCategoria.ESTOUROU
                                 || c.estado() == EstadoDaCategoria.ATENCAO)
-                        .sorted(Comparator
-                                .comparing((Conferencia.Categoria c) -> c.estado() != EstadoDaCategoria.ESTOUROU)
-                                // sem percentual é meta zero com gasto, que vem na frente
-                                .thenComparing(Conferencia.Categoria::percentual,
-                                        Comparator.nullsFirst(Comparator.<BigDecimal>reverseOrder())))
+                        .sorted(DA_MAIS_URGENTE)
                         .toList(),
                 atrasadas);
     }

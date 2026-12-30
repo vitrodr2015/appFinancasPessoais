@@ -99,14 +99,20 @@ function Resumo({ mes }: { mes: string }) {
         <CartaoDoInicio
           titulo="Metas"
           detalhe="Metas e reserva"
-          previa={<PreviaDasMetas categorias={painel.indicadores.categorias} />}
+          previa={<PreviaDasMetas emDestaque={painel.indicadores.emDestaque} />}
         >
           <MetasEReserva indicadores={painel.indicadores} />
         </CartaoDoInicio>
         <CartaoDoInicio
           titulo="Gastos por categoria"
           detalhe="Despesas por categoria"
-          previa={<PreviaDosGastos despesasPorCategoria={painel.despesasPorCategoria} total={painel.despesas} />}
+          previa={
+            <PreviaDosGastos
+              despesasPorCategoria={painel.despesasPorCategoria}
+              demaisDespesas={painel.demaisDespesas}
+              total={painel.despesas}
+            />
+          }
         >
           <DespesasPorCategoria despesasPorCategoria={painel.despesasPorCategoria} />
         </CartaoDoInicio>

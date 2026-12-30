@@ -24,6 +24,8 @@ import java.util.stream.IntStream;
 final class Graficos {
 
     static final int MESES = 12;
+    /** Quantas categorias a amostra dos gastos mostra uma a uma. */
+    static final int MAIORES = 3;
     private static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2);
 
     /** {@code percentual} é nulo quando o mês anterior foi zero. */
@@ -69,7 +71,15 @@ final class Graficos {
             @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal barra) {
     }
 
-    record Indicadores(MetaDeGastos metaDeGastos, Reserva reserva, List<Conferencia.Categoria> categorias) {
+    /** {@code emDestaque}: as categorias com meta ou gasto, da mais urgente para a menos, para a amostra. */
+    record Indicadores(MetaDeGastos metaDeGastos, Reserva reserva, List<Conferencia.Categoria> categorias,
+            List<Conferencia.Categoria> emDestaque) {
+    }
+
+    /** As categorias além das maiores, somadas: na tela inicial viram uma linha e uma cor só. */
+    record DemaisDespesas(int quantidade,
+            @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal total,
+            @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal percentual) {
     }
 
     record PorNatureza(Natureza natureza,
@@ -118,6 +128,16 @@ final class Graficos {
         return linhas;
     }
 
+    /** {@code null} quando todas as categorias cabem na amostra. {@code categorias} vem da maior para a menor. */
+    static DemaisDespesas demaisDespesas(List<DespesaDaCategoria> categorias, BigDecimal despesas) {
+        if (categorias.size() <= MAIORES) {
+            return null;
+        }
+        List<DespesaDaCategoria> demais = categorias.subList(MAIORES, categorias.size());
+        BigDecimal total = demais.stream().map(DespesaDaCategoria::total).reduce(ZERO, BigDecimal::add);
+        return new DemaisDespesas(demais.size(), total, Percentual.de(total, despesas));
+    }
+
     static Indicadores indicadores(Conferencia conferencia, int limite) {
         BigDecimal meta = conferencia.categorias().stream().map(Conferencia.Categoria::meta)
                 .reduce(ZERO, BigDecimal::add);
@@ -132,7 +152,11 @@ final class Graficos {
                 ? BigDecimal.ZERO.setScale(1)
                 : Percentual.barraDaMeta(reserva.guardado(), reserva.meta());
 
-        return new Indicadores(gastos, new Reserva(reserva, percentual, barra), conferencia.categorias());
+        return new Indicadores(gastos, new Reserva(reserva, percentual, barra), conferencia.categorias(),
+                conferencia.categorias().stream()
+                        .filter(c -> c.estado() != EstadoDaCategoria.SEM_META)
+                        .sorted(Atencao.DA_MAIS_URGENTE)
+                        .toList());
     }
 
     static List<PorNatureza> porNatureza(Conferencia conferencia) {

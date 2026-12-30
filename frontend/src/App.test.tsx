@@ -182,10 +182,12 @@ const graficos = {
   variacao: { mesAnterior: '2027-02', receitas: semVariacao, despesas: semVariacao },
   historico: [],
   despesasPorCategoria: [],
+  demaisDespesas: null,
   indicadores: {
     metaDeGastos: { meta: '0.00', realizado: '0.00', percentual: null, estado: 'SEM_META', barra: '0.0' },
     reserva: { meta: null, guardado: '0.00', falta: null, cobertura: null, percentual: null, barra: '0.0' },
     categorias: [],
+    emDestaque: [],
   },
   natureza: [],
 }

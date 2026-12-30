@@ -41,6 +41,7 @@ class PainelController {
     record Painel(String mes, @JsonUnwrapped ResumoDoMes resumo, int quantidade, List<LancamentoDto> recentes,
             List<ItemAutomatico> automaticos, List<Fatura> faturas, Divida divida, Graficos.Comparacao variacao,
             List<Graficos.MesDoHistorico> historico, List<Graficos.DespesaDaCategoria> despesasPorCategoria,
+            Graficos.DemaisDespesas demaisDespesas,
             Graficos.Indicadores indicadores, List<Graficos.PorNatureza> natureza, boolean primeiroUso,
             boolean temExemplos, Atencao atencao) {
     }
@@ -89,6 +90,7 @@ class PainelController {
         List<FormaPagamento> todasFormas = formas.listar(usuarioId);
 
         List<Fatura> faturas = Fatura.doMes(todasFormas, itens, escolhido);
+        List<Graficos.DespesaDaCategoria> porCategoria = Graficos.despesasPorCategoria(itens, resumo.despesas());
 
         return new Painel(escolhido.toString(), resumo, montado.lancamentos().size(),
                 montado.lancamentosParaListar().stream().limit(RECENTES).toList(), montado.automaticosParaListar(),
@@ -97,7 +99,8 @@ class PainelController {
                         Graficos.Variacao.entre(anterior.receitas(), resumo.receitas()),
                         Graficos.Variacao.entre(anterior.despesas(), resumo.despesas())),
                 Graficos.historico(escolhido, historico),
-                Graficos.despesasPorCategoria(itens, resumo.despesas()),
+                porCategoria,
+                Graficos.demaisDespesas(porCategoria, resumo.despesas()),
                 Graficos.indicadores(conferido, configuracoes.consultar(usuarioId).getLimiteAtencao()),
                 Graficos.porNatureza(conferido),
                 // VIS-10: primeiro uso é não ter lançamento, fixo ou parcelamento próprio
