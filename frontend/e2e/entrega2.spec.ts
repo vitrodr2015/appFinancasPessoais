@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
+import { abrir, abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
 
 /** Hoje no fuso do app, que na virada do mês difere do UTC. */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -14,6 +14,7 @@ const reais = (texto: string) => new RegExp(`${texto.startsWith('-') ? '-' : ''}
 const indicador = (page: Page, nome: string) => page.getByRole('region', { name: nome, exact: true })
 
 async function cadastrar(page: Page, nome: string, tipo?: string) {
+  await abrir(page, (await page.getByRole('heading', { level: 1 }).textContent()) === 'Categorias' ? 'Nova categoria' : 'Nova forma de pagamento')
   await page.getByLabel('Nome', { exact: true }).fill(nome)
   if (tipo) await page.getByLabel('Tipo', { exact: true }).selectOption(tipo)
   await page.getByRole('button', { name: 'Adicionar' }).click()
@@ -21,6 +22,7 @@ async function cadastrar(page: Page, nome: string, tipo?: string) {
 }
 
 async function lancar(page: Page, descricao: string, categoria: string, valor: string) {
+  await abrir(page, 'Novo lançamento')
   await page.getByLabel('Descrição', { exact: true }).fill(descricao)
   await page.getByLabel('Categoria', { exact: true }).selectOption(categoria)
   await page.getByLabel('Forma de pagamento', { exact: true }).selectOption('Pix')
@@ -37,6 +39,7 @@ test('lançamentos e resumo do mês', async ({ page }) => {
   for (const nome of ['Receitas', 'Despesas', 'Saldo após a reserva', 'Reserva do mês']) {
     await expect(indicador(page, nome)).toContainText(reais('0,00'))
   }
+  await abrir(page, 'Resumo e recentes')
   await expect(page.getByText('Nenhum lançamento neste mês.')).toBeVisible()
   await semRolagemHorizontal(page)
 
@@ -81,6 +84,7 @@ test('lançamentos e resumo do mês', async ({ page }) => {
   await lancar(page, 'Feira', 'Mercado (Despesa)', '3200')
   await lancar(page, 'Poupança', 'Guardei (Guardar)', '500')
   await lancar(page, 'Resgate', 'Saque (Retirar)', '100.00')
+  await abrir(page, 'Totais do mês')
   await expect(page.getByRole('region', { name: 'Totais por categoria' })).toContainText(reais('3.200,00'))
   await expect(page.getByRole('region', { name: 'Totais por forma de pagamento' })).toContainText(reais('5.000,00'))
   await semRolagemHorizontal(page)
@@ -118,6 +122,7 @@ test('lançamentos e resumo do mês', async ({ page }) => {
   // o mês escolhido vale para as duas telas
   await page.getByLabel('Mês', { exact: true }).selectOption(seguinte)
   await expect(page.getByRole('button', { name: new RegExp(`^Editar ${longa}`) })).toBeVisible()
+  await abrir(page, 'Novo lançamento')
   await expect(page.getByLabel('Data', { exact: true })).toHaveValue('')
   await abrirTela(page, 'Visão geral')
   await expect(page.getByLabel('Mês', { exact: true })).toHaveValue(seguinte)

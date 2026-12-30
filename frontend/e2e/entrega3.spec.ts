@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
+import { abrir, abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
 
 /** Os meses da compra são relativos a hoje, no fuso do app, para o teste valer em qualquer data. */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -15,6 +15,7 @@ const br = (data: string) => data.split('-').reverse().join('/')
 const reais = (texto: string) => new RegExp(`R\\$\\s${texto.replaceAll('.', '\\.')}`)
 
 async function criarCartao(page: Page, nome: string, fechamento: string, vencimento: string) {
+  await abrir(page, 'Nova forma de pagamento')
   await page.getByLabel('Nome', { exact: true }).fill(nome)
   await page.getByLabel('É um cartão de crédito').check()
   await page.getByLabel('Dia do fechamento').fill(fechamento)
@@ -28,9 +29,11 @@ test('cartões, faturas e o mês em que a compra conta', async ({ page }) => {
   const seguinte = somarMeses(mes, 1)
 
   await abrirTela(page, 'Visão geral')
+  await abrir(page, 'Faturas do mês')
   await expect(page.getByRole('region', { name: 'Faturas do mês' })).toContainText('Nenhum cartão.')
 
   await abrirTela(page, 'Categorias')
+  await abrir(page, 'Nova categoria')
   await page.getByLabel('Nome', { exact: true }).fill('Mercado')
   await page.getByRole('button', { name: 'Adicionar' }).click()
 
@@ -54,6 +57,7 @@ test('cartões, faturas e o mês em que a compra conta', async ({ page }) => {
   await semRolagemHorizontal(page)
 
   await abrirTela(page, 'Lançamentos')
+  await abrir(page, 'Novo lançamento')
   await page.getByLabel('Descrição', { exact: true }).fill('Feira no cartão')
   await page.getByLabel('Categoria', { exact: true }).selectOption('Mercado (Despesa)')
   await page.getByLabel('Forma de pagamento', { exact: true }).selectOption('Azul')
@@ -72,10 +76,12 @@ test('cartões, faturas e o mês em que a compra conta', async ({ page }) => {
   const item = page.getByRole('listitem').filter({ hasText: 'Feira no cartão' })
   await expect(item).toContainText(br(hoje()))
   await expect(item).toContainText(`Fatura que vence em ${br(`${seguinte}-10`)}: entra em ${br(seguinte)}`)
+  await abrir(page, 'Totais do mês')
   await expect(page.getByRole('region', { name: 'Totais por forma de pagamento' })).toContainText('Azul (cartão)')
   await semRolagemHorizontal(page)
 
   await abrirTela(page, 'Visão geral')
+  await abrir(page, 'Faturas do mês')
   const faturas = page.getByRole('region', { name: 'Faturas do mês' })
   await expect(faturas.locator('.linha').filter({ hasText: 'Azul' })).toContainText(reais('1.234,56'))
   await expect(faturas.locator('.linha').filter({ hasText: 'Azul' })).toContainText(`vence em ${br(`${seguinte}-10`)}`)

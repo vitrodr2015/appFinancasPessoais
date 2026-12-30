@@ -1,4 +1,4 @@
-import { abrirTela, criarConta, expect, semRolagemHorizontal, SENHA, test } from './apoio'
+import { abrir, abrirTela, criarConta, expect, semRolagemHorizontal, SENHA, test } from './apoio'
 import type { Page } from '@playwright/test'
 
 const EMAILS = `http://127.0.0.1:${process.env.MAILPIT_PORTA_WEB ?? '18025'}/api/v1`
@@ -18,6 +18,7 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
   await expect(page.getByText('Nada cadastrado ainda')).toBeVisible()
 
   // erro por campo
+  await abrir(page, 'Nova categoria')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByLabel('Nome')).toHaveAccessibleDescription('Informe o nome.')
 
@@ -34,6 +35,7 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
   await page.getByRole('button', { name: 'Salvar alterações' }).click()
   await expect(page.getByText('Despesa · Fixa · Peso 4')).toBeVisible()
 
+  await abrir(page, 'Nova categoria')
   await page.getByLabel('Nome').fill(' agua ')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByRole('alert')).toContainText('já tem uma categoria')
@@ -44,9 +46,11 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
   await expect(page.getByText('Inativa', { exact: true })).toBeHidden()
 
   await abrirTela(page, 'Formas de pagamento')
+  await abrir(page, 'Nova forma de pagamento')
   await page.getByLabel('Nome').fill('Pix')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByRole('button', { name: 'Editar Pix' })).toBeVisible()
+  await abrir(page, 'Nova forma de pagamento')
   await page.getByLabel('Nome').fill('Dinheiro')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await page.getByRole('button', { name: 'Excluir Dinheiro' }).click()
@@ -69,6 +73,7 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
   await expect(page.getByText('Configurações salvas.')).toBeVisible()
   await page.reload()
   await expect(page.getByLabel('Limite de atenção da meta (%)')).toHaveValue('70')
+  await abrir(page, 'Meses disponíveis (36)')
   await expect(page.getByRole('listitem')).toHaveCount(36)
   await expect(page.getByRole('listitem').first()).toHaveText('janeiro de 2030')
   await expect(page.getByRole('listitem').last()).toHaveText('dezembro de 2032')
@@ -81,6 +86,7 @@ test('cadastros de um usuário e isolamento do outro', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Sair' }).click()
   await entrar(page, email, SENHA)
+  await abrirTela(page, 'Categorias')
   await expect(page.getByRole('button', { name: 'Editar Água' })).toBeVisible()
 })
 
@@ -122,6 +128,7 @@ test('recupera a senha pelo e-mail e exclui a conta', async ({ page, request }) 
 
   await abrirTela(page, 'Minha conta')
   await semRolagemHorizontal(page)
+  await abrir(page, 'Excluir conta')
   await page.getByLabel('Sua senha').fill('errada-123')
   await page.getByRole('button', { name: 'Excluir minha conta' }).click()
   await page.getByRole('button', { name: 'Sim, apagar tudo' }).click()

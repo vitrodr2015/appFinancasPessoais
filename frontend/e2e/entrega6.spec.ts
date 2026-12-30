@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
+import { abrir, abrirTela, criarConta, expect, semRolagemHorizontal, test } from './apoio'
 
 /** As datas são relativas a hoje, no fuso do app, para o teste valer em qualquer dia. */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -19,6 +19,7 @@ const linha = (bloco: ReturnType<Page['locator']>, rotulo: string) =>
   bloco.locator('.linha').filter({ has: bloco.page().getByText(rotulo, { exact: true }) })
 
 async function lancar(page: Page, descricao: string, data: string, categoria: string, valor: string) {
+  await abrir(page, 'Novo lançamento')
   await page.getByLabel('Data', { exact: true }).fill(data)
   await page.getByLabel('Descrição', { exact: true }).fill(descricao)
   await page.getByLabel('Categoria', { exact: true }).selectOption(categoria)
@@ -65,8 +66,11 @@ test('primeiro uso e dados de exemplo', async ({ page }) => {
   for (const nome of ['Receitas', 'Despesas', 'Saldo após a reserva', 'Reserva do mês']) {
     await expect(regiao(page, nome).locator('.numero')).toHaveText(reais('0,00'))
   }
+  await abrir(page, 'Resumo e recentes')
   await expect(page.getByText('Exemplo', { exact: true }).first()).toBeVisible()
+  await abrir(page, 'Dívida parcelada')
   await expect(regiao(page, 'Dívida parcelada')).toContainText('Nenhum parcelamento.')
+  await abrir(page, 'Despesas por categoria')
   await expect(regiao(page, 'Despesas por categoria')).toContainText('Sem despesas neste mês.')
   await semRolagemHorizontal(page)
 
@@ -100,12 +104,14 @@ test('gráficos da visão geral e relatórios do ano', async ({ page }) => {
     ['Salário', 'Receita'],
     ['Guardei', 'Guardar'],
   ] as const) {
+    await abrir(page, 'Nova categoria')
     await page.getByLabel('Nome', { exact: true }).fill(nome)
     await page.getByLabel('Tipo', { exact: true }).selectOption(tipo)
     await page.getByRole('button', { name: 'Adicionar' }).click()
     await expect(page.getByRole('button', { name: `Editar ${nome}` })).toBeVisible()
   }
   await abrirTela(page, 'Formas de pagamento')
+  await abrir(page, 'Nova forma de pagamento')
   await page.getByLabel('Nome', { exact: true }).fill('Pix')
   await page.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByRole('button', { name: 'Editar Pix' })).toBeVisible()
@@ -120,6 +126,10 @@ test('gráficos da visão geral e relatórios do ano', async ({ page }) => {
   await expect(regiao(page, 'Primeiros passos')).toBeHidden()
   await expect(regiao(page, 'Receitas')).toContainText(new RegExp(`Contra ${br(anterior)}: \\+R\\$\\s1\\.000,00 \\(\\+25,0%\\)`))
   await expect(regiao(page, 'Despesas')).toContainText('(—)')
+  await abrir(page, '12 meses')
+  await abrir(page, 'Despesas por categoria')
+  await abrir(page, 'Metas e reserva')
+  await abrir(page, 'Fixos e variáveis')
   const historico = regiao(page, 'Receitas e despesas em 12 meses')
   await expect(historico.getByRole('listitem')).toHaveCount(12)
   await expect(historico.getByRole('listitem').last()).toContainText(reais('5.000,00'))
@@ -138,6 +148,10 @@ test('gráficos da visão geral e relatórios do ano', async ({ page }) => {
   await expect(linha(total, 'Receitas')).toContainText(reais(viraOAno ? '5.000,00' : '9.000,00'))
   await expect(linha(total, 'Despesas')).toContainText(reais('1.234,56'))
   await expect(linha(total, 'Saldo da reserva')).toContainText(reais('400,00'))
+  await abrir(page, 'Valores mês a mês')
+  await abrir(page, 'Saldo da reserva')
+  await abrir(page, 'Despesas por categoria')
+  await abrir(page, 'Fixos e variáveis')
   const doMes = regiao(page, 'Mês a mês').getByRole('listitem').filter({ hasText: br(mes) })
   await expect(linha(doMes, 'Percentual poupado')).toContainText('8,0%')
   await expect(regiao(page, 'Mês a mês').getByRole('listitem')).toHaveCount(12)
