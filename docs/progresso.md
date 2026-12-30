@@ -84,6 +84,7 @@ Entrega 7 (pedida pelo Vitor em 30/12/2026, com CAD-09, VIS-12 e VIS-13 acrescen
 - Ele aprovou a lista de categorias e formas proposta, com peso 1.
 - Essencial do mês: mês, receitas, despesas, saldo, reserva, atalho de novo lançamento e o que pede atenção (faturas, categorias estouradas ou em atenção, parcelas atrasadas). O restante abre por botão.
 - Só contas novas recebem a lista.
+- Durante a entrega o Vitor pediu o relatório em gráfico de linhas (REL-06). Os valores mês a mês continuam disponíveis por botão, porque REL-02 os pede.
 
 ## Depende do Vitor
 

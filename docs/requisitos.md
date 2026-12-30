@@ -188,6 +188,7 @@ Cada item tem um código para ser citado em tarefas e testes, e pode ser marcado
 - [x] **REL-03** Mostrar despesas por categoria no ano: realizado, meta e diferença
 - [x] **REL-04** Comparar meta e realizado dos gastos fixos e variáveis
 - [x] **REL-05** Mostrar gráficos de receitas e despesas e do saldo da reserva
+- [ ] **REL-06** Mostrar receitas e despesas do ano num gráfico de linhas, mês a mês, com os valores de cada mês abertos por botão
 
 ### Ajuda e termos de uso
 
@@ -236,4 +237,4 @@ São sete etapas, e cada uma usa o que a anterior entregou. Os critérios de pro
 | 4 | Fixos e parcelamentos | FIX, PAR, LAN-06, VIS-09 | Trocar um fixo ou uma parcela por lançamento não duplica o valor, e o saldo a pagar segue RN16 |
 | 5 | Metas, reserva e conferência | MET, CON | Os exemplos de RN09 a RN13 dão os valores deste documento |
 | 6 | Painel, relatórios anuais e ajuda | VIS-03 a VIS-07, VIS-10, REL, AJU | O total anual é igual à soma dos 12 meses, e RN14 e RN15 são respeitadas |
-| 7 | Categorias prontas e visão mensal compacta | CAD-09, VIS-12, VIS-13 | Uma conta nova já consegue lançar, e o essencial do mês aparece sem rolar em 390 × 844 e 1280 × 800 |
+| 7 | Categorias prontas e visão mensal compacta | CAD-09, VIS-12, VIS-13, REL-06 | Uma conta nova já consegue lançar, e o essencial do mês aparece sem rolar em 390 × 844 e 1280 × 800 |

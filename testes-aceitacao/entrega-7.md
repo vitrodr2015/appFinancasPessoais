@@ -33,6 +33,13 @@ Pronto quando: uma conta nova já consegue lançar, e o essencial do mês aparec
 | C02 | Medir a altura de cada aba antes e depois | Bem menor; o menu do celular não ocupa a primeira tela |
 | C03 | Criar, editar e excluir em cada aba com formulário | Funciona; erros por campo visíveis; editar abre o formulário |
 
+## Relatório em linhas (REL-06, pedido durante a entrega)
+| Nº | Ação | Esperado |
+| --- | --- | --- |
+| E01 | Abrir Relatórios em 390 e 1280 px | Um gráfico com duas linhas (receitas e despesas), 12 meses, legenda que não depende só de cor, sem rolagem horizontal |
+| E02 | Conferir os pontos com o relatório do servidor | Posição proporcional ao valor de cada mês; ano vazio e um valor muito maior que os outros não quebram o desenho |
+| E03 | Abrir os valores mês a mês | Botão mostra os 12 meses (REL-02); há texto equivalente para leitor de tela |
+
 ## Regressão
 | Nº | Ação | Esperado |
 | --- | --- | --- |
